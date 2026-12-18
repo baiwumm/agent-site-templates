@@ -10,6 +10,16 @@
   },
   "license": "MIT",
   "type": "module",
+  "keywords": [
+    "templates",
+    "website-templates",
+    "ai",
+    "coding-agents",
+    "github-pages"
+  ],
+  "bugs": {
+    "url": "https://github.com/baiwumm/agent-site-templates/issues"
+  },
   "engines": {
     "node": ">=20"
   },
