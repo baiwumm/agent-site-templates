@@ -186,5 +186,7 @@ templates/<slug>/
 - `_site/<slug>/`：模板演示（旧的 `_site/templates/<slug>/` 仅保留跳转页）
 - `_site/previews/<slug>.<ext>`：预览图
 - `_site/templates.json`：机器可读的目录，包含演示、源码、prompt 和预览链接
+- `_site/sitemap.xml`、`_site/robots.txt`、`_site/404.html`：站点级 SEO 与错误页
+- `_site/og.png`：社交分享卡片，来自 `site/public/`
 
 不要手动修改这些生成文件。

@@ -149,6 +149,7 @@ function main() {
 
   const tokens = {
     SITE_URL: escapeHtml(siteUrl),
+    OG_IMAGE_URL: escapeHtml(new URL('og.png', siteUrl).href),
     REPO_URL: escapeHtml(repoUrl),
     WORKFLOW_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/docs/workflow.md`),
     AGENT_WORKFLOW_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/docs/agent-workflow.md`),
@@ -162,19 +163,13 @@ function main() {
   };
 
   const pagePath = path.join(SITE_DIR, 'page.html');
-  let html = readFileSync(pagePath, 'utf8');
-
-  for (const [key, value] of Object.entries(tokens)) {
-    html = html.replaceAll(`{{${key}}}`, value);
-  }
+  let html = applyTokens(readFileSync(pagePath, 'utf8'), tokens);
 
   const galleryToken = '{{GALLERY_CONTENT}}';
-  const unresolvedTokens = [...html.matchAll(/\{\{([A-Z0-9_]+)\}\}/g)]
-    .map(([token]) => token)
-    .filter((token) => token !== galleryToken);
+  const unresolvedTokens = findUnresolvedTokens(html).filter((token) => token !== galleryToken);
 
   if (unresolvedTokens.length > 0) {
-    fail(`Unresolved page tokens: ${[...new Set(unresolvedTokens)].join(', ')}`);
+    fail(`Unresolved page tokens: ${unresolvedTokens.join(', ')}`);
   }
 
   if (!html.includes(galleryToken)) {
@@ -183,6 +178,18 @@ function main() {
 
   html = html.replaceAll(galleryToken, galleryContent);
   writeFileSync(path.join(OUTPUT_DIR, 'index.html'), html);
+
+  const notFoundPath = path.join(SITE_DIR, '404.html');
+  if (existsSync(notFoundPath)) {
+    const notFoundHtml = applyTokens(readFileSync(notFoundPath, 'utf8'), tokens);
+    const unresolvedNotFound = findUnresolvedTokens(notFoundHtml);
+
+    if (unresolvedNotFound.length > 0) {
+      fail(`Unresolved 404 tokens: ${unresolvedNotFound.join(', ')}`);
+    }
+
+    writeFileSync(path.join(OUTPUT_DIR, '404.html'), notFoundHtml);
+  }
 
   for (const asset of ['styles.css', 'app.js']) {
     copyFileSync(path.join(SITE_DIR, asset), path.join(OUTPUT_DIR, asset));
@@ -219,6 +226,9 @@ function main() {
     path.join(OUTPUT_DIR, 'templates.json'),
     `${JSON.stringify(catalog, null, 2)}\n`,
   );
+
+  writeSitemap(templates, siteUrl, latestDate);
+  writeRobots(siteUrl);
 
   if (templates.length === 0) {
     console.log('\nNo templates yet. Built the empty gallery → _site/');
@@ -317,7 +327,7 @@ function renderGallery(templates, { repoUrl: repositoryUrl }) {
           <div class="gallery-toolbar">
             <label class="search" for="template-search">
               <span class="sr-only">Search templates</span>
-              <input id="template-search" type="search" placeholder="Search title, category or tag…" autocomplete="off" />
+              <input id="template-search" type="search" placeholder="Search title, description, stack or tag…" autocomplete="off" />
             </label>
             ${renderFilters(templates)}
           </div>
@@ -425,6 +435,63 @@ function compareRecords(a, b) {
 function formatDate(value) {
   const [year, month, day] = value.split('-').map(Number);
   return dateFormatter.format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function applyTokens(template, tokens) {
+  let result = template;
+
+  for (const [key, value] of Object.entries(tokens)) {
+    result = result.replaceAll(`{{${key}}}`, value);
+  }
+
+  return result;
+}
+
+function findUnresolvedTokens(template) {
+  return [...new Set([...template.matchAll(/\{\{([A-Z0-9_]+)\}\}/g)].map(([token]) => token))];
+}
+
+function writeSitemap(templates, siteUrl, latestDate) {
+  const entries = [
+    { loc: siteUrl, lastmod: latestDate },
+    ...templates.map((template) => ({
+      loc: new URL(template.livePath, siteUrl).href,
+      lastmod: template.createdAt,
+    })),
+  ];
+
+  const body = entries
+    .map(({ loc, lastmod }) =>
+      [
+        '  <url>',
+        `    <loc>${escapeHtml(loc)}</loc>`,
+        ...(lastmod ? [`    <lastmod>${escapeHtml(lastmod)}</lastmod>`] : []),
+        '  </url>',
+      ].join('\n'),
+    )
+    .join('\n');
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    body,
+    '</urlset>',
+    '',
+  ].join('\n');
+
+  writeFileSync(path.join(OUTPUT_DIR, 'sitemap.xml'), xml);
+}
+
+function writeRobots(siteUrl) {
+  const robots = [
+    'User-agent: *',
+    'Allow: /',
+    '',
+    `Sitemap: ${new URL('sitemap.xml', siteUrl).href}`,
+    '',
+  ].join('\n');
+
+  writeFileSync(path.join(OUTPUT_DIR, 'robots.txt'), robots);
 }
 
 function escapeHtml(value) {

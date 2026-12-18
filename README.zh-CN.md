@@ -13,7 +13,7 @@
   <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml/badge.svg?branch=main&style=flat-square" alt="CI" /></a>
   <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/pages.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/pages.yml/badge.svg?branch=main&style=flat-square" alt="Pages 部署" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-15120f?style=flat-square" alt="MIT 许可证" /></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D20-15120f?style=flat-square" alt="Node.js 20 或更高版本" />
+  <img src="https://img.shields.io/badge/node-%3E%3D20.19-15120f?style=flat-square" alt="Node.js 20.19 或更高版本" />
   <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-15120f?style=flat-square" alt="欢迎提交 PR" /></a>
 </p>
 
@@ -76,7 +76,7 @@ Gallery 旁还会发布机器可读的 `templates.json`，包含每个模板的�
 
 ## 快速开始
 
-前置：Node.js 20+ 与 npm。仓库根目录没有依赖，脚本只使用 Node 标准库。
+前置：Node.js 20.19+ 或 22.12+（Vite 8 要求 `^20.19.0 || >=22.12.0`）与 npm。仓库根目录没有依赖，脚本只使用 Node 标准库。
 
 ```bash
 # 校验所有模板的元数据与必需文件

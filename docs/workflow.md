@@ -141,6 +141,8 @@ CI 会在 PR 上运行 `npm run validate` 和 `npm run build`。未通过检查�
   - `_site/<slug>/`：模板演示（旧的 `_site/templates/<slug>/` 仅保留跳转页）
   - `_site/previews/<slug>.<ext>`：预览图
   - `_site/templates.json`：机器可读的模板目录
+  - `_site/sitemap.xml`、`_site/robots.txt`、`_site/404.html`：站点级 SEO 与错误页
+  - `_site/og.png`：社交分享卡片，来自 `site/public/`
 
 首次发布前，仓库管理员需要在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。启用后，`main` 每次更新都会自动发布。
 

@@ -13,7 +13,7 @@
   <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml/badge.svg?branch=main&style=flat-square" alt="CI" /></a>
   <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/pages.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/pages.yml/badge.svg?branch=main&style=flat-square" alt="Pages deployment" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-15120f?style=flat-square" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D20-15120f?style=flat-square" alt="Node.js 20 or newer" />
+  <img src="https://img.shields.io/badge/node-%3E%3D20.19-15120f?style=flat-square" alt="Node.js 20.19 or newer" />
   <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-15120f?style=flat-square" alt="Pull requests welcome" /></a>
 </p>
 
@@ -80,8 +80,8 @@ prompt and preview links for every entry.
 
 ## Quick start
 
-Requirements: Node.js 20+ and npm. The repository root has no dependencies; the scripts use only
-Node's standard library.
+Requirements: Node.js 20.19+ or 22.12+ (Vite 8 requires `^20.19.0 || >=22.12.0`) and npm. The
+repository root has no dependencies; the scripts use only Node's standard library.
 
 ```bash
 # Validate every template's metadata and required files
@@ -104,7 +104,8 @@ its own `build` script; a static template is copied as-is.
   run; a preview between 1 MB and 2 MB is a warning, above 2 MB is an error.
 - **Build** ([`scripts/build-site.mjs`](scripts/build-site.mjs)) copies or builds each template into
   `_site/<slug>/`, copies previews to `_site/previews/`, renders the gallery from `meta.json`, and
-  writes `_site/templates.json`.
+  writes `_site/templates.json`. It also emits `sitemap.xml`, `robots.txt`, and a branded
+  `404.html` for GitHub Pages.
 - **Demo paths are relative.** The site is published on a sub-path (`/<slug>/`), so a template that
   uses a bundled absolute path such as `/assets/app.js` breaks once deployed. Vite templates set
   `base: './'`; other frameworks need the equivalent.

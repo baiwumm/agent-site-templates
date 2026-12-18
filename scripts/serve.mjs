@@ -62,6 +62,17 @@ const server = createServer((request, response) => {
     const finalStat = statOrNull(target);
 
     if (!finalStat?.isFile()) {
+      const notFound = path.join(OUTPUT_DIR, '404.html');
+
+      if (existsSync(notFound)) {
+        response.writeHead(404, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        createReadStream(notFound).pipe(response);
+        return;
+      }
+
       sendText(response, 404, 'Not found');
       return;
     }
