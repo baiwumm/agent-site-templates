@@ -146,7 +146,7 @@ templates/<slug>/
 - `package.json` 必须定义 `scripts.build`。
 - 构建时在模板目录执行 `npm ci`，再执行 `npm run build`。
 - `meta.entry` 相对于 `buildOutput`（默认 `dist`）必须存在。
-- 构建产物中的所有本地资源路径必须是相对路径，因为演示会部署在 `/agent-site-templates/<slug>/` 子路径下。使用 Vite 时设置 `base: './'`；其他框架也需正确配置。
+- 构建产物中的所有本地资源路径必须是相对路径，因为演示会部署在站点根目录下的 `/<slug>/`（当前为 `https://templates.baiwumm.com/<slug>/`）。使用 Vite 时设置 `base: './'`；其他框架也需正确配置。
 - `node_modules/` 和构建输出目录不要提交到 git。
 - 使用 `npm` 作为包管理器，并提交 `package-lock.json`。
 

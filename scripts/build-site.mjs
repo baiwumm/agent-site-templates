@@ -23,7 +23,7 @@ import {
 } from './lib/repo.mjs';
 
 const DEFAULT_REPO_URL = 'https://github.com/baiwumm/agent-site-templates.git';
-const DEFAULT_SITE_URL = 'https://baiwumm.github.io/agent-site-templates/';
+const DEFAULT_SITE_URL = 'https://templates.baiwumm.com/';
 
 // Demos live at /<slug>/ on the site root, so these names stay reserved.
 const RESERVED_SLUGS = new Set([
