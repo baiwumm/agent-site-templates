@@ -36,6 +36,8 @@ It is not a docs generator, a pricing page, or a multi-route marketing site — 
 
 ## Run it
 
+Requires Node.js 20.19+ (Vite 8 needs `^20.19.0 || >=22.12.0`) and npm.
+
 ```bash
 cd templates/open-source-project-homepage
 npm install

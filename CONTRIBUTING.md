@@ -40,7 +40,8 @@ Do not ask an agent to generate several templates in one task. One template, one
 
 ## Environment
 
-Requirements: Node.js 20+ and npm. The repository root has no dependencies and no install step.
+Requirements: Node.js 20.19+ or 22.12+ (Vite 8 requires `^20.19.0 || >=22.12.0`) and npm. The
+repository root has no dependencies and no install step.
 
 ```bash
 npm run validate   # schema + structural checks for every template

@@ -8,7 +8,7 @@
 | Build gallery + templates | `npm run build` |
 | Preview after build | `npm run preview` |
 
-Use Node.js 20+ and npm. The root has no dependencies; do not add root dependencies for template work.
+Use Node.js 20.19+ or 22.12+ and npm. The root has no dependencies; do not add root dependencies for template work.
 
 ## Before adding a template
 
