@@ -69,7 +69,7 @@ templates/<slug>/
 - 动画要尊重 `prefers-reduced-motion`。
 - 不加入统计脚本、追踪代码、密钥、个人数据或失效的外链。
 - 不复制任何参考站点的文案、布局、logo 或图片。
-- **子路径部署很关键**：演示地址是 `https://baiwumm.github.io/agent-site-templates/templates/<slug>/`。构建产物不得使用根绝对路径引用本地资源（例如 `/assets/app.js`）；请使用相对路径。Vite 可设置 `base: './'`；其他框架也要按子路径配置。
+- **子路径部署很关键**：演示地址是 `https://baiwumm.github.io/agent-site-templates/<slug>/`。构建产物不得使用根绝对路径引用本地资源（例如 `/assets/app.js`）；请使用相对路径。Vite 可设置 `base: './'`；其他框架也要按子路径配置。
 - 预览图必须来自本模板自己的构建结果，不能截取参考站。
 - `prompt.md` 写真实使用的需求/提示词，能让另一个 Agent 复现这个模板；不要写空泛的占位话。
 - 模板内的 `README.md` 说明结构、交互、本地运行方式、素材来源和已知限制。
@@ -79,7 +79,7 @@ templates/<slug>/
 ```bash
 npm run build
 npm run preview
-# 打开 http://127.0.0.1:4173/templates/<slug>/
+# 打开 http://127.0.0.1:4173/<slug>/
 ```
 
 截取 1440×900 的首屏，优先保存为 WebP；建议 1 MB 以内，硬性上限 2 MB。
@@ -128,7 +128,7 @@ CI 会在 PR 上运行 `npm run validate` 和 `npm run build`。未通过检查�
 - `.github/workflows/pages.yml`：在 `main` 和手动触发时构建，并把 `_site/` 发布到 GitHub Pages。
 - 构建脚本会逐个安装并构建项目型模板（`npm ci && npm run build`），然后生成：
   - `_site/index.html`：Gallery
-  - `_site/templates/<slug>/`：模板演示
+  - `_site/<slug>/`：模板演示（旧的 `_site/templates/<slug>/` 仅保留跳转页）
   - `_site/previews/<slug>.<ext>`：预览图
   - `_site/templates.json`：机器可读的模板目录
 
