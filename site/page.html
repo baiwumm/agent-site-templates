@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Site Templates — Original sites, built by agents</title>
+    <meta
+      name="description"
+      content="An open-source library of original website templates designed and built with AI coding agents, with prompts, source code, and live demos."
+    />
+    <meta name="theme-color" content="#f1eee6" />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href="{{SITE_URL}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Agent Site Templates" />
+    <meta
+      property="og:description"
+      content="Original website templates designed and built with AI coding agents."
+    />
+    <meta property="og:url" content="{{SITE_URL}}" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#templates">Skip to the template library</a>
+
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href="./" aria-label="Agent Site Templates — home">
+          <span class="brand__mark" aria-hidden="true">A<span>.</span></span>
+          <span class="brand__name">Agent Site Templates</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#templates">Templates</a>
+          <a href="#workflow">Workflow</a>
+          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Docs</a>
+          <a class="button button--small" href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero__inner">
+          <div class="hero__copy">
+            <p class="eyebrow">An open-source template library</p>
+            <h1 id="hero-title">Original sites.<br /><em>Built by agents.</em></h1>
+            <p class="hero__lede">
+              A growing collection of website templates designed and built with AI coding agents — each one ships with a reusable brief, source code, metadata, and a live demo.
+            </p>
+            <div class="hero__actions">
+              <a class="button" href="#templates">Browse the library</a>
+              <a class="arrow-link" href="#workflow">See how it works <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+
+          <aside class="spec-card" aria-label="Repository overview">
+            <div class="spec-card__top">
+              <span>Repo / 001</span>
+              <span class="status-dot"><span aria-hidden="true"></span>{{STATUS_LABEL}}</span>
+            </div>
+            <dl class="spec-card__list">
+              <div>
+                <dt>Templates</dt>
+                <dd>{{TEMPLATE_COUNT}}</dd>
+              </div>
+              <div>
+                <dt>Categories</dt>
+                <dd>{{CATEGORY_COUNT}}</dd>
+              </div>
+              <div>
+                <dt>Last update</dt>
+                <dd>{{LAST_UPDATED}}</dd>
+              </div>
+              <div>
+                <dt>License</dt>
+                <dd>MIT</dd>
+              </div>
+            </dl>
+            <p class="spec-card__note">
+              Every entry starts from an original brief. No paid template kits, prompts, or assets are copied here.
+            </p>
+            <div class="spec-card__foot">agent-site-templates</div>
+          </aside>
+        </div>
+      </section>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__track">
+          <div class="ticker__group">
+            <span>Original work</span>
+            <span>Prompt included</span>
+            <span>Source included</span>
+            <span>Live demo</span>
+            <span>Open source</span>
+          </div>
+          <div class="ticker__group">
+            <span>Original work</span>
+            <span>Prompt included</span>
+            <span>Source included</span>
+            <span>Live demo</span>
+            <span>Open source</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="section" id="templates" aria-labelledby="templates-title">
+        <div class="wrap">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">The index</p>
+              <h2 id="templates-title">Template library</h2>
+            </div>
+            <p class="section__note">Each card links to a live demo, the source, and the prompt that produced it.</p>
+          </div>
+          {{GALLERY_CONTENT}}
+        </div>
+      </section>
+
+      <section class="section section--ink" id="workflow" aria-labelledby="workflow-title">
+        <div class="wrap">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">The process</p>
+              <h2 id="workflow-title">From brief to live demo.</h2>
+            </div>
+            <p class="section__note">One template, one branch, one pull request. Reproducible by anyone.</p>
+          </div>
+
+          <ol class="steps">
+            <li class="step">
+              <span class="step__num">01</span>
+              <div class="step__content">
+                <h3>Brief</h3>
+                <p>Start with an original idea and write it down: audience, sections, interactions, and visual direction.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num">02</span>
+              <div class="step__content">
+                <h3>Build</h3>
+                <p>Hand the brief to a coding agent. It implements the site, writes <code>prompt.md</code>, and records metadata in <code>meta.json</code>.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num">03</span>
+              <div class="step__content">
+                <h3>Check</h3>
+                <p>Run the validator and the production build. Review responsiveness, accessibility, assets, and source compliance.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num">04</span>
+              <div class="step__content">
+                <h3>Ship</h3>
+                <p>Merge to <code>main</code>. CI rebuilds the gallery and the demo goes live on GitHub Pages.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="workflow__actions">
+            <a class="button button--light" href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Read the full workflow</a>
+            <a class="arrow-link arrow-link--light" href="{{AGENT_WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Agent brief <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <div>
+          <p class="footer__eyebrow">Agent Site Templates</p>
+          <p class="footer__line">Built with agents.<br /><em>Curated by humans.</em></p>
+        </div>
+        <div class="footer__links">
+          <a href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Workflow</a>
+          <a href="{{LICENSE_URL}}" target="_blank" rel="noopener noreferrer">MIT License</a>
+          <a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">Issues</a>
+        </div>
+        <p class="footer__meta">© {{YEAR}} Agent Site Templates · Template licenses are declared per template.</p>
+      </div>
+    </footer>
+  </body>
+</html>

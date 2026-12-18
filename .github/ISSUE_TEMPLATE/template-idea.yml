@@ -1,0 +1,35 @@
+name: Template idea
+description: Propose a new website template for the library.
+title: "[Template] "
+labels: ["template", "idea"]
+body:
+  - type: markdown
+    attributes:
+      render: plain
+    content: >-
+      Describe the template you want. One idea per issue.
+  - type: textarea
+    id: pitch
+    attributes:
+      label: What is this template?
+      description: The audience, the purpose, and the sections or interactions it should include.
+      placeholder: A portfolio site for freelance illustrators, with a project archive and a contact section…
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference or inspiration (optional)
+      description: >-
+        Links to style references are welcome. Remember the source policy: only the concept is
+        inspired — never copy prompts, code, design files, or assets from paid kits or templates.
+      placeholder: "https://example.com/style-reference"
+    validations:
+      required: false
+  - type: textarea
+    id: stack
+    attributes:
+      label: Preferred stack (optional)
+      placeholder: "Static HTML, or Vite + React"
+    validations:
+      required: false

@@ -1,0 +1,447 @@
+#!/usr/bin/env node
+
+import { spawnSync } from 'node:child_process';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import path from 'node:path';
+
+import {
+  CATEGORY_LABELS,
+  OUTPUT_DIR,
+  REPO_ROOT,
+  SITE_DIR,
+  TEMPLATES_DIR,
+  validateRepository,
+} from './lib/repo.mjs';
+
+const DEFAULT_REPO_URL = 'https://github.com/baiwumm/agent-site-templates.git';
+const DEFAULT_SITE_URL = 'https://baiwumm.github.io/agent-site-templates/';
+
+const packageJson = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+const rawRepository = typeof packageJson.repository === 'string'
+  ? packageJson.repository
+  : packageJson.repository?.url;
+const repoUrl = normalizeRepoUrl(rawRepository ?? DEFAULT_REPO_URL);
+const siteUrl = ensureTrailingSlash(packageJson.homepage ?? DEFAULT_SITE_URL);
+const mainBranch = 'main';
+
+const EXCLUDED_STATIC_DIRS = new Set([
+  'node_modules',
+  '.git',
+  '.github',
+  '_site',
+  'dist',
+  '.vite',
+  '.next',
+  '.astro',
+  '.svelte-kit',
+]);
+
+const EXCLUDED_STATIC_ROOT_FILES = new Set([
+  'meta.json',
+  'README.md',
+  'prompt.md',
+  'CREDITS.md',
+  'package.json',
+  'package-lock.json',
+  '.gitignore',
+  '.gitattributes',
+  '.editorconfig',
+  '.DS_Store',
+  'Thumbs.db',
+]);
+
+const dateFormatter = new Intl.DateTimeFormat('en', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+main();
+
+function main() {
+  const report = validateRepository();
+
+  if (report.errors.length > 0) {
+    console.error('Template validation failed. Run "npm run validate" for the full report:');
+    for (const error of report.errors) {
+      console.error(`  - ${error}`);
+    }
+    process.exit(1);
+  }
+
+  for (const warning of report.warnings) {
+    console.warn(`  ! ${warning}`);
+  }
+
+  rmSync(OUTPUT_DIR, { recursive: true, force: true });
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  writeFileSync(path.join(OUTPUT_DIR, '.nojekyll'), '');
+
+  const previewsDir = path.join(OUTPUT_DIR, 'previews');
+  mkdirSync(previewsDir, { recursive: true });
+
+  const records = [];
+
+  for (const result of report.results) {
+    const { meta, slug } = result;
+    const templateDir = path.join(TEMPLATES_DIR, slug);
+    const demoDir = path.join(OUTPUT_DIR, 'templates', slug);
+
+    console.log(`\n▸ Building templates/${slug}`);
+    mkdirSync(demoDir, { recursive: true });
+    buildTemplate(templateDir, demoDir, meta);
+
+    const previewExt = path.extname(meta.preview).toLowerCase();
+    const previewFile = `${slug}${previewExt}`;
+    copyFileSync(path.join(templateDir, meta.preview), path.join(previewsDir, previewFile));
+
+    records.push({
+      ...meta,
+      livePath: `templates/${slug}/`,
+      previewPath: `previews/${previewFile}`,
+      sourceUrl: `${repoUrl}/tree/${mainBranch}/templates/${slug}`,
+      promptUrl: `${repoUrl}/blob/${mainBranch}/templates/${slug}/prompt.md`,
+    });
+  }
+
+  const templates = records.sort(compareRecords);
+  const galleryContent = renderGallery(templates, { repoUrl });
+  const latestDate = templates
+    .map((template) => template.createdAt)
+    .sort((a, b) => b.localeCompare(a))[0];
+  const categoryCount = new Set(templates.map((template) => template.category)).size;
+
+  const tokens = {
+    SITE_URL: escapeHtml(siteUrl),
+    REPO_URL: escapeHtml(repoUrl),
+    WORKFLOW_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/docs/workflow.md`),
+    AGENT_WORKFLOW_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/docs/agent-workflow.md`),
+    LICENSE_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/LICENSE`),
+    ISSUES_URL: escapeHtml(`${repoUrl}/issues`),
+    TEMPLATE_COUNT: String(templates.length),
+    CATEGORY_COUNT: String(categoryCount),
+    LAST_UPDATED: latestDate ? escapeHtml(formatDate(latestDate)) : '—',
+    STATUS_LABEL: templates.length > 0 ? 'Live' : 'Building',
+    YEAR: String(new Date().getFullYear()),
+  };
+
+  const pagePath = path.join(SITE_DIR, 'page.html');
+  let html = readFileSync(pagePath, 'utf8');
+
+  for (const [key, value] of Object.entries(tokens)) {
+    html = html.replaceAll(`{{${key}}}`, value);
+  }
+
+  const galleryToken = '{{GALLERY_CONTENT}}';
+  const unresolvedTokens = [...html.matchAll(/\{\{([A-Z0-9_]+)\}\}/g)]
+    .map(([token]) => token)
+    .filter((token) => token !== galleryToken);
+
+  if (unresolvedTokens.length > 0) {
+    fail(`Unresolved page tokens: ${[...new Set(unresolvedTokens)].join(', ')}`);
+  }
+
+  if (!html.includes(galleryToken)) {
+    fail('site/page.html is missing {{GALLERY_CONTENT}}');
+  }
+
+  html = html.replaceAll(galleryToken, galleryContent);
+  writeFileSync(path.join(OUTPUT_DIR, 'index.html'), html);
+
+  for (const asset of ['styles.css', 'app.js']) {
+    copyFileSync(path.join(SITE_DIR, asset), path.join(OUTPUT_DIR, asset));
+  }
+
+  const publicDir = path.join(SITE_DIR, 'public');
+  if (existsSync(publicDir)) {
+    cpSync(publicDir, OUTPUT_DIR, { recursive: true });
+  }
+
+  const catalog = {
+    site: siteUrl,
+    generatedAt: new Date().toISOString(),
+    count: templates.length,
+    templates: templates.map((template) => ({
+      slug: template.slug,
+      title: template.title,
+      description: template.description,
+      category: template.category,
+      tags: template.tags,
+      stack: template.stack,
+      createdAt: template.createdAt,
+      featured: Boolean(template.featured),
+      license: template.license,
+      source: template.source,
+      demoUrl: new URL(template.livePath, siteUrl).href,
+      sourceUrl: template.sourceUrl,
+      promptUrl: template.promptUrl,
+      previewUrl: new URL(template.previewPath, siteUrl).href,
+    })),
+  };
+
+  writeFileSync(
+    path.join(OUTPUT_DIR, 'templates.json'),
+    `${JSON.stringify(catalog, null, 2)}\n`,
+  );
+
+  if (templates.length === 0) {
+    console.log('\nNo templates yet. Built the empty gallery → _site/');
+  } else {
+    console.log(`\nBuilt ${templates.length} template${templates.length === 1 ? '' : 's'} and the gallery → _site/`);
+  }
+}
+
+function buildTemplate(templateDir, demoDir, meta) {
+  const packagePath = path.join(templateDir, 'package.json');
+  const packageStat = statOrNull(packagePath);
+  const isProject = Boolean(packageStat?.isFile());
+
+  let sourceDir = templateDir;
+
+  if (isProject) {
+    console.log('  installing dependencies (npm ci)');
+    runNpm(['ci', '--no-audit', '--no-fund'], templateDir, `npm ci failed in templates/${meta.slug}`);
+
+    console.log('  running production build (npm run build)');
+    runNpm(['run', 'build'], templateDir, `npm run build failed in templates/${meta.slug}`);
+
+    sourceDir = path.join(templateDir, meta.buildOutput ?? 'dist');
+
+    if (!statOrNull(sourceDir)?.isDirectory()) {
+      fail(`templates/${meta.slug}: build output folder not found: ${meta.buildOutput ?? 'dist'}`);
+    }
+  }
+
+  const entryPath = path.join(sourceDir, meta.entry);
+
+  if (!statOrNull(entryPath)?.isFile()) {
+    fail(
+      `templates/${meta.slug}: entry not found in ${
+        isProject ? 'build output' : 'template folder'
+      }: ${meta.entry}`,
+    );
+  }
+
+  if (isProject) {
+    cpSync(sourceDir, demoDir, { recursive: true });
+    return;
+  }
+
+  const previewPath = path.resolve(templateDir, meta.preview);
+
+  cpSync(templateDir, demoDir, {
+    recursive: true,
+    filter: (source) => shouldCopyStatic(source, templateDir, previewPath),
+  });
+}
+
+function shouldCopyStatic(source, root, previewPath) {
+  const resolved = path.resolve(source);
+
+  if (resolved === previewPath) return false;
+
+  const relative = path.relative(root, source);
+  if (relative === '') return true;
+
+  const segments = relative.split(path.sep);
+
+  if (segments.some((segment) => EXCLUDED_STATIC_DIRS.has(segment))) return false;
+  if (segments.some((segment) => segment.startsWith('.env'))) return false;
+  if (segments.length === 1 && EXCLUDED_STATIC_ROOT_FILES.has(segments[0])) return false;
+
+  return true;
+}
+
+function runNpm(args, cwd, failureMessage) {
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const result = spawnSync(npm, args, {
+    cwd,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+
+  if (result.error) {
+    fail(`${failureMessage}: ${result.error.message}`);
+  }
+
+  if (result.status !== 0) {
+    fail(`${failureMessage} (exit code ${result.status ?? 'unknown'})`);
+  }
+}
+
+function renderGallery(templates, { repoUrl: repositoryUrl }) {
+  if (templates.length === 0) {
+    return renderEmptyState(repositoryUrl);
+  }
+
+  const cards = templates.map(renderCard).join('\n');
+  const countLabel = templates.length === 1 ? 'template' : 'templates';
+
+  return `
+          <div class="gallery-toolbar">
+            <label class="search" for="template-search">
+              <span class="sr-only">Search templates</span>
+              <input id="template-search" type="search" placeholder="Search title, category or tag…" autocomplete="off" />
+            </label>
+            ${renderFilters(templates)}
+          </div>
+          <p class="gallery-status" id="gallery-status" aria-live="polite">Showing ${templates.length} of ${templates.length} ${countLabel}</p>
+          <div class="template-grid" id="template-grid">
+            ${cards}
+          </div>
+          <p class="gallery-empty" id="gallery-empty" hidden>
+            No templates match those filters.
+            <button class="link-button" id="clear-filters" type="button">Clear filters</button>
+          </p>
+        `;
+}
+
+function renderFilters(templates) {
+  const counts = new Map();
+
+  for (const template of templates) {
+    counts.set(template.category, (counts.get(template.category) ?? 0) + 1);
+  }
+
+  const categoryButtons = [...counts.entries()]
+    .sort(([a], [b]) =>
+      (CATEGORY_LABELS[a] ?? a).localeCompare(CATEGORY_LABELS[b] ?? b, 'en'),
+    )
+    .map(([category, count]) => `
+              <button class="filter" type="button" data-filter="${escapeHtml(category)}" aria-pressed="false">
+                ${escapeHtml(CATEGORY_LABELS[category] ?? category)} <span class="filter__count">${count}</span>
+              </button>`);
+
+  return `
+            <div class="filters" role="group" aria-label="Filter templates by category">
+              <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">
+                All <span class="filter__count">${templates.length}</span>
+              </button>${categoryButtons.join('')}
+            </div>`;
+}
+
+function renderCard(template) {
+  const tags = template.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join('');
+  const searchText = [
+    template.title,
+    template.description,
+    CATEGORY_LABELS[template.category] ?? template.category,
+    template.category,
+    ...template.tags,
+    ...template.stack,
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  return `
+            <article class="template-card" data-category="${escapeHtml(template.category)}" data-search="${escapeHtml(searchText)}">
+              <a class="template-card__media" href="${escapeHtml(template.livePath)}" target="_blank" rel="noreferrer" aria-label="Open the live demo of ${escapeHtml(template.title)}">
+                <img src="${escapeHtml(template.previewPath)}" alt="${escapeHtml(template.title)} preview" loading="lazy" decoding="async" width="1440" height="900" />
+              </a>
+              <div class="template-card__body">
+                <div class="template-card__meta">
+                  <span class="pill">${escapeHtml(CATEGORY_LABELS[template.category] ?? template.category)}</span>
+                  <time class="template-card__date" datetime="${escapeHtml(template.createdAt)}">${escapeHtml(formatDate(template.createdAt))}</time>
+                </div>
+                <h3 class="template-card__title">
+                  <a href="${escapeHtml(template.livePath)}" target="_blank" rel="noreferrer">${escapeHtml(template.title)}</a>
+                </h3>
+                <p class="template-card__desc">${escapeHtml(template.description)}</p>
+                <div class="template-card__tags">${tags}</div>
+                <div class="template-card__links">
+                  <a href="${escapeHtml(template.livePath)}" target="_blank" rel="noreferrer">Live demo ↗</a>
+                  <a href="${escapeHtml(template.sourceUrl)}" target="_blank" rel="noreferrer">Source ↗</a>
+                  <a href="${escapeHtml(template.promptUrl)}" target="_blank" rel="noreferrer">Prompt ↗</a>
+                </div>
+              </div>
+            </article>`;
+}
+
+function renderEmptyState(repositoryUrl) {
+  const cells = Array.from({ length: 9 }, (_, index) =>
+    `<span aria-hidden="true">${index === 4 ? '✦' : '+'}</span>`,
+  ).join('');
+
+  return `
+          <div class="empty-state">
+            <div class="empty-state__art" aria-hidden="true">${cells}</div>
+            <div class="empty-state__text">
+              <p class="eyebrow">New work in progress</p>
+              <h3>The first template is on the workbench.</h3>
+              <p>The scaffold, gallery, and deployment pipeline are ready. The first entries will appear here with their prompts, source code, and live demos.</p>
+              <div class="empty-state__actions">
+                <a class="button" href="${escapeHtml(repositoryUrl)}/blob/${mainBranch}/docs/workflow.md" target="_blank" rel="noreferrer">Read the workflow</a>
+                <a class="arrow-link" href="${escapeHtml(repositoryUrl)}/issues/new?template=template-idea.yml" target="_blank" rel="noreferrer">Propose a template <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </div>
+        `;
+}
+
+function compareRecords(a, b) {
+  return (
+    Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+    b.createdAt.localeCompare(a.createdAt) ||
+    a.title.localeCompare(b.title, 'en')
+  );
+}
+
+function formatDate(value) {
+  const [year, month, day] = value.split('-').map(Number);
+  return dateFormatter.format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => {
+    switch (character) {
+      case '&':
+        return '&amp;';
+      case '<':
+        return '&lt;';
+      case '>':
+        return '&gt;';
+      case '"':
+        return '&quot;';
+      case "'":
+        return '&#39;';
+      default:
+        return character;
+    }
+  });
+}
+
+function normalizeRepoUrl(value) {
+  return String(value)
+    .replace(/^git\+/, '')
+    .replace(/^git@github\.com:/, 'https://github.com/')
+    .replace(/\.git$/, '')
+    .replace(/\/+$/, '');
+}
+
+function ensureTrailingSlash(value) {
+  const stringValue = String(value);
+  return stringValue.endsWith('/') ? stringValue : `${stringValue}/`;
+}
+
+function statOrNull(filePath) {
+  try {
+    return statSync(filePath);
+  } catch {
+    return null;
+  }
+}
+
+function fail(message) {
+  console.error(`\n✗ ${message}`);
+  process.exit(1);
+}
