@@ -169,20 +169,16 @@ code {
 }
 
 .brand__mark {
-  display: inline-block;
+  display: block;
   flex: none;
   width: 34px;
   height: 34px;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  line-height: 34px;
-  text-align: center;
 }
 
-.brand__mark span {
-  color: var(--accent-bright);
+.brand__mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .brand__name {
