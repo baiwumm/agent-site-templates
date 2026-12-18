@@ -1,35 +1,131 @@
 name: Template idea
-description: Propose a new website template for the library.
+description: Propose a new original website template for the library
 title: "[Template] "
 labels: ["template", "idea"]
 body:
   - type: markdown
     attributes:
-      render: plain
-    content: >-
-      Describe the template you want. One idea per issue.
-  - type: textarea
-    id: pitch
+      value: |
+        Describe **one** template you would like to see in the library. The issue is where the
+        slug, category, scope, and visual direction get agreed on before a build starts.
+
+        - Read the [workflow](https://github.com/baiwumm/agent-site-templates/blob/main/docs/workflow.md)
+          and the [template spec](https://github.com/baiwumm/agent-site-templates/blob/main/docs/template-spec.md)
+          first.
+        - Paid prompts, source, build kits, screenshots, and brand assets must never be copied here.
+          A link is only a high-level reference; the implementation stays original
+          ([licensing policy](https://github.com/baiwumm/agent-site-templates/blob/main/docs/licensing.md)).
+        - One idea per issue. A PR carries one template.
+
+  - type: input
+    id: working-title
     attributes:
-      label: What is this template?
-      description: The audience, the purpose, and the sections or interactions it should include.
-      placeholder: A portfolio site for freelance illustrators, with a project archive and a contact section…
+      label: Working title
+      description: Used for the template's `title` field. It can change before merge.
+      placeholder: Aurora Landing
     validations:
       required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Must be one of the categories in the template spec.
+      options:
+        - landing-page
+        - portfolio
+        - saas
+        - dashboard
+        - ecommerce
+        - mobile-app
+        - presentation
+        - resume
+        - blog
+        - 3d-webgl
+        - interactive
+        - other
+        - Not sure yet
+    validations:
+      required: true
+
+  - type: textarea
+    id: concept
+    attributes:
+      label: Concept and audience
+      description: What the site is for, who it is for, and the one-line positioning.
+      placeholder: A portfolio for freelance illustrators with a project archive and an inquiry form.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Sections and interactions
+      description: >-
+        The core experience plus 3–5 supporting sections, the key interactions, and how the layout
+        behaves on mobile. Keep the first version small enough to finish.
+      placeholder: |
+        Hero with a project carousel (drag + arrow keys)
+        Project archive with category filters
+        About, services, contact
+        Mobile: carousel becomes a stacked list
+    validations:
+      required: true
+
+  - type: textarea
+    id: visual
+    attributes:
+      label: Visual direction
+      description: Layout language, typography, color, motion. "Like site X" is not enough — describe what you actually want.
+    validations:
+      required: true
+
   - type: textarea
     id: reference
     attributes:
       label: Reference or inspiration (optional)
       description: >-
-        Links to style references are welcome. Remember the source policy: only the concept is
-        inspired — never copy prompts, code, design files, or assets from paid kits or templates.
-      placeholder: "https://example.com/style-reference"
+        URLs are welcome as high-level inspiration only. Do not paste prompts, copy, screenshots, or
+        assets from a paid template or a commercial gallery.
+
+  - type: textarea
+    id: assets
+    attributes:
+      label: Assets and sources
+      description: >-
+        Where will images, illustrations, fonts, and icons come from? Confirm each is original,
+        generated, or permissively licensed and redistributable.
     validations:
-      required: false
+      required: true
+
   - type: textarea
     id: stack
     attributes:
       label: Preferred stack (optional)
-      placeholder: "Static HTML, or Vite + React"
+      description: Static HTML/CSS/JS is the default. Only ask for a build step when an interaction needs it.
+      placeholder: Static HTML + CSS, or Vite + React
+
+  - type: dropdown
+    id: build
+    attributes:
+      label: Who builds it?
+      options:
+        - I plan to build it myself
+        - I plan to build it with a coding agent
+        - I am proposing the idea only
     validations:
-      required: false
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and the template library for a similar idea.
+          required: true
+        - label: This is one template idea, not a bundle of several.
+          required: true
+        - label: I did not copy a paid prompt, source file, design kit, screenshot, or brand asset into this issue.
+          required: true
+        - label: The assets I plan to use are original, generated, or permissively licensed.
+          required: true

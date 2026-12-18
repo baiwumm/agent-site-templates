@@ -1,0 +1,97 @@
+name: 🐛 Bug report
+description: Report a reproducible problem in the gallery, the build pipeline, or a template demo
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. This form is for **reproducible problems**.
+
+        - Questions about the workflow, the spec, or a rejected PR belong in
+          [CONTRIBUTING.md](https://github.com/baiwumm/agent-site-templates/blob/main/CONTRIBUTING.md)
+          or the relevant doc.
+        - Template ideas go to the **Template idea** form.
+        - Security problems must go through
+          [private reporting](https://github.com/baiwumm/agent-site-templates/security/advisories/new),
+          never a public issue.
+
+        **Never paste secrets** — tokens, credentials, `.env` values, or personal data. Redact logs
+        and screenshots before attaching them.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where does the problem happen?
+      options:
+        - Gallery page (search, filters, layout, links)
+        - Template demo (a built site under /<slug>/)
+        - Validation or build scripts
+        - GitHub Pages deployment
+        - Documentation
+        - GitHub configuration (issue forms, PR template, workflows)
+    validations:
+      required: true
+
+  - type: input
+    id: template
+    attributes:
+      label: Template slug or URL
+      description: For demo problems only — the folder name under templates/ or the live URL.
+      placeholder: open-source-project-homepage
+
+  - type: input
+    id: url
+    attributes:
+      label: Where it happens
+      description: The page URL, or "local" with the command you ran.
+      placeholder: https://templates.baiwumm.com/open-source-project-homepage/
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps that someone else can follow without guessing.
+      placeholder: |
+        1. Open the gallery page.
+        2. Set the category filter to "Landing page".
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+      description: What you expected, what happened, and the exact error message.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and OS for site problems; Node version and OS if you ran the scripts locally.
+      placeholder: Chrome 131 / Windows 11, Node 20.11
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Only the lines that matter. Remove secrets, tokens, and local absolute paths first.
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and the documentation.
+          required: true
+        - label: I reproduced this on the latest `main` or the live deployment, not a stale fork.
+          required: true
+        - label: I removed every secret and personal detail from this report.
+          required: true

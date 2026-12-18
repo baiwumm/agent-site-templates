@@ -1,0 +1,68 @@
+name: 💡 Feature request
+description: Suggest an improvement to the gallery, the build pipeline, the docs, or the workflow
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for improvements to the repository itself — the gallery, validation and build
+        scripts, documentation, CI, or contribution process.
+
+        Want a **new website template**? Use the **Template idea** form instead.
+        Describe the problem before the proposal; that makes the discussion much easier.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gallery page (search, filters, layout, accessibility)
+        - Validation and build scripts
+        - Schema and template spec
+        - Documentation
+        - CI and Pages deployment
+        - Issue forms, PR template, repository configuration
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: The situation you hit today, who else runs into it, and what it costs them.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What you would change, and where in the repository it lives.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other options, including doing nothing, and why they are worse.
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Mockups, links, related issues or pull requests.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and the documentation.
+          required: true
+        - label: This is one request, not several bundled together.
+          required: true
+        - label: This is about the repository or gallery, not a request for a new template.
+          required: true

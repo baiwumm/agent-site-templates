@@ -1,0 +1,39 @@
+version: 2
+
+updates:
+  # The gallery, validator, and build scripts have no root npm dependencies, so there is nothing
+  # for Dependabot to update at `/`. Each project template owns its own package-lock.json and is
+  # bumped inside a template PR, which also re-runs validate and build.
+  #
+  # To opt a project template into weekly npm updates, add an entry like:
+  #
+  #   - package-ecosystem: npm
+  #     directory: /templates/<slug>
+  #     schedule:
+  #       interval: weekly
+  #       day: monday
+  #       time: "09:00"
+  #       timezone: Asia/Shanghai
+  #     open-pull-requests-limit: 3
+  #     commit-message:
+  #       prefix: "chore(deps)"
+  #
+  # Keep that entry in sync when the template folder is renamed or removed.
+
+  # Workflow actions are pinned by major tag; this keeps them current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
