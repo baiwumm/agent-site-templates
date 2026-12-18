@@ -77,9 +77,11 @@ The gallery is built and published with GitHub Actions:
 - `.github/workflows/ci.yml` validates and builds on every push and pull request.
 - `.github/workflows/pages.yml` builds `_site/` on `main` and deploys it to GitHub Pages.
 
-Once the first `pages.yml` run finishes, set **Settings → Pages → Source** to
-**GitHub Actions**. Subpath URLs (`https://<user>.github.io/<repo>/`) work with the
-relative paths used by the gallery and demos.
+Before the first deploy, set **Settings → Pages → Source** to **GitHub Actions**
+(a one-time step; `configure-pages` cannot enable it without a personal access
+token). After that, every push to `main` publishes the gallery. Subpath URLs
+(`https://<user>.github.io/<repo>/`) work with the relative paths used by the
+gallery and demos.
 
 ## Source and licensing policy
 
