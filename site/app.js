@@ -9,6 +9,7 @@ if (searchInput && filterButtons.length > 0 && cards.length > 0) {
   let activeCategory = 'all';
   let query = '';
   const total = cards.length;
+  const statusTemplate = status?.dataset.statusTemplate ?? 'Showing {visible} of {total} templates';
 
   const applyFilters = () => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -27,7 +28,9 @@ if (searchInput && filterButtons.length > 0 && cards.length > 0) {
     }
 
     if (status) {
-      status.textContent = `Showing ${visible} of ${total} template${total === 1 ? '' : 's'}`;
+      status.textContent = statusTemplate
+        .replaceAll('{visible}', String(visible))
+        .replaceAll('{total}', String(total));
     }
 
     if (emptyMessage) {

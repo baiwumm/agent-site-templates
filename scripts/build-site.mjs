@@ -21,6 +21,7 @@ import {
   TEMPLATES_DIR,
   validateRepository,
 } from './lib/repo.mjs';
+import { locales } from '../site/locales/index.mjs';
 
 const DEFAULT_REPO_URL = 'https://github.com/baiwumm/agent-site-templates.git';
 const DEFAULT_SITE_URL = 'https://templates.baiwumm.com/';
@@ -71,12 +72,7 @@ const EXCLUDED_STATIC_ROOT_FILES = new Set([
   'Thumbs.db',
 ]);
 
-const dateFormatter = new Intl.DateTimeFormat('en', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const dateFormatters = new Map();
 
 main();
 
@@ -141,15 +137,14 @@ function main() {
   }
 
   const templates = records.sort(compareRecords);
-  const galleryContent = renderGallery(templates, { repoUrl });
   const latestDate = templates
     .map((template) => template.createdAt)
     .sort((a, b) => b.localeCompare(a))[0];
   const categoryCount = new Set(templates.map((template) => template.category)).size;
 
-  const tokens = {
+  const commonTokens = {
     SITE_URL: escapeHtml(siteUrl),
-    OG_IMAGE_URL: escapeHtml(new URL('og.png', siteUrl).href),
+    SITE_URL_ZH: escapeHtml(new URL('zh/', siteUrl).href),
     REPO_URL: escapeHtml(repoUrl),
     WORKFLOW_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/docs/workflow.md`),
     AGENT_WORKFLOW_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/docs/agent-workflow.md`),
@@ -157,31 +152,59 @@ function main() {
     ISSUES_URL: escapeHtml(`${repoUrl}/issues`),
     TEMPLATE_COUNT: String(templates.length),
     CATEGORY_COUNT: String(categoryCount),
-    LAST_UPDATED: latestDate ? escapeHtml(formatDate(latestDate)) : '—',
-    STATUS_LABEL: templates.length > 0 ? 'Live' : 'Building',
     YEAR: String(new Date().getFullYear()),
   };
 
   const pagePath = path.join(SITE_DIR, 'page.html');
-  let html = applyTokens(readFileSync(pagePath, 'utf8'), tokens);
+  const pageTemplate = readFileSync(pagePath, 'utf8');
 
-  const galleryToken = '{{GALLERY_CONTENT}}';
-  const unresolvedTokens = findUnresolvedTokens(html).filter((token) => token !== galleryToken);
-
-  if (unresolvedTokens.length > 0) {
-    fail(`Unresolved page tokens: ${unresolvedTokens.join(', ')}`);
-  }
-
-  if (!html.includes(galleryToken)) {
+  if (!pageTemplate.includes('{{GALLERY_CONTENT}}')) {
     fail('site/page.html is missing {{GALLERY_CONTENT}}');
   }
 
-  html = html.replaceAll(galleryToken, galleryContent);
-  writeFileSync(path.join(OUTPUT_DIR, 'index.html'), html);
+  for (const locale of locales) {
+    const otherLocale = locales.find((candidate) => candidate !== locale) ?? locale;
+    const assetPrefix = locale.route ? '../' : './';
+    const switchUrl = otherLocale.route
+      ? `${assetPrefix}${otherLocale.route.replace(/\/$/, '')}/`
+      : assetPrefix;
+
+    const tokens = {
+      ...commonTokens,
+      ...flattenMessages(locale.messages),
+      HTML_LANG: locale.htmlLang,
+      ASSET_PREFIX: assetPrefix,
+      HOME_URL: assetPrefix,
+      CANONICAL_URL: escapeHtml(new URL(locale.route, siteUrl).href),
+      HREFLANG_EN: escapeHtml(siteUrl),
+      HREFLANG_ZH: escapeHtml(new URL('zh/', siteUrl).href),
+      HREFLANG_DEFAULT: escapeHtml(siteUrl),
+      LANG_SWITCH_URL: escapeHtml(switchUrl),
+      LANG_SWITCH_LANG: escapeHtml(otherLocale.htmlLang),
+      OG_IMAGE_URL: escapeHtml(new URL(locale.ogImage, siteUrl).href),
+      LAST_UPDATED: latestDate ? escapeHtml(formatDate(latestDate, locale.dateLocale)) : '—',
+      GALLERY_CONTENT: renderGallery(templates, {
+        repoUrl,
+        locale,
+        assetPrefix,
+      }),
+    };
+
+    let html = applyTokens(pageTemplate, tokens);
+    const unresolved = findUnresolvedTokens(html);
+
+    if (unresolved.length > 0) {
+      fail(`Unresolved ${locale.code} page tokens: ${unresolved.join(', ')}`);
+    }
+
+    const localeDir = path.join(OUTPUT_DIR, locale.route);
+    mkdirSync(localeDir, { recursive: true });
+    writeFileSync(path.join(localeDir, 'index.html'), html);
+  }
 
   const notFoundPath = path.join(SITE_DIR, '404.html');
   if (existsSync(notFoundPath)) {
-    const notFoundHtml = applyTokens(readFileSync(notFoundPath, 'utf8'), tokens);
+    const notFoundHtml = applyTokens(readFileSync(notFoundPath, 'utf8'), commonTokens);
     const unresolvedNotFound = findUnresolvedTokens(notFoundHtml);
 
     if (unresolvedNotFound.length > 0) {
@@ -227,7 +250,7 @@ function main() {
     `${JSON.stringify(catalog, null, 2)}\n`,
   );
 
-  writeSitemap(templates, siteUrl, latestDate);
+  writeSitemap(templates, siteUrl, latestDate, locales);
   writeRobots(siteUrl);
 
   if (templates.length === 0) {
@@ -315,63 +338,75 @@ function runNpm(args, cwd, failureMessage) {
   }
 }
 
-function renderGallery(templates, { repoUrl: repositoryUrl }) {
+function renderGallery(templates, { repoUrl: repositoryUrl, locale, assetPrefix }) {
+  const labels = locale.messages.gallery;
+
   if (templates.length === 0) {
-    return renderEmptyState(repositoryUrl);
+    return renderEmptyState(repositoryUrl, locale);
   }
 
-  const cards = templates.map(renderCard).join('\n');
-  const countLabel = templates.length === 1 ? 'template' : 'templates';
+  const cards = templates
+    .map((template) => renderCard(template, { locale, assetPrefix }))
+    .join('\n');
+  const statusTemplate = templates.length === 1 ? labels.status_one : labels.status_other;
+  const statusText = formatStatus(statusTemplate, templates.length, templates.length);
 
   return `
           <div class="gallery-toolbar">
             <label class="search" for="template-search">
-              <span class="sr-only">Search templates</span>
-              <input id="template-search" type="search" placeholder="Search title, description, stack or tag…" autocomplete="off" />
+              <span class="sr-only">${escapeHtml(labels.search_label)}</span>
+              <input id="template-search" type="search" placeholder="${escapeHtml(labels.search_placeholder)}" autocomplete="off" />
             </label>
-            ${renderFilters(templates)}
+            ${renderFilters(templates, locale)}
           </div>
-          <p class="gallery-status" id="gallery-status" aria-live="polite">Showing ${templates.length} of ${templates.length} ${countLabel}</p>
+          <p class="gallery-status" id="gallery-status" aria-live="polite" data-status-template="${escapeHtml(statusTemplate)}">${escapeHtml(statusText)}</p>
           <div class="template-grid" id="template-grid">
             ${cards}
           </div>
           <p class="gallery-empty" id="gallery-empty" hidden>
-            No templates match those filters.
-            <button class="link-button" id="clear-filters" type="button">Clear filters</button>
+            ${escapeHtml(labels.empty)}
+            <button class="link-button" id="clear-filters" type="button">${escapeHtml(labels.clear)}</button>
           </p>
         `;
 }
 
-function renderFilters(templates) {
+function renderFilters(templates, locale) {
   const counts = new Map();
+  const categoryLabel = (category) =>
+    locale.categories[category] ?? CATEGORY_LABELS[category] ?? category;
 
   for (const template of templates) {
     counts.set(template.category, (counts.get(template.category) ?? 0) + 1);
   }
 
   const categoryButtons = [...counts.entries()]
-    .sort(([a], [b]) =>
-      (CATEGORY_LABELS[a] ?? a).localeCompare(CATEGORY_LABELS[b] ?? b, 'en'),
-    )
+    .sort(([a], [b]) => categoryLabel(a).localeCompare(categoryLabel(b), locale.dateLocale))
     .map(([category, count]) => `
               <button class="filter" type="button" data-filter="${escapeHtml(category)}" aria-pressed="false">
-                ${escapeHtml(CATEGORY_LABELS[category] ?? category)} <span class="filter__count">${count}</span>
+                ${escapeHtml(categoryLabel(category))} <span class="filter__count">${count}</span>
               </button>`);
 
   return `
-            <div class="filters" role="group" aria-label="Filter templates by category">
+            <div class="filters" role="group" aria-label="${escapeHtml(locale.messages.gallery.filter_aria)}">
               <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">
-                All <span class="filter__count">${templates.length}</span>
+                ${escapeHtml(locale.messages.gallery.all)} <span class="filter__count">${templates.length}</span>
               </button>${categoryButtons.join('')}
             </div>`;
 }
 
-function renderCard(template) {
+function renderCard(template, { locale, assetPrefix }) {
+  const labels = locale.messages.gallery;
+  const categoryLabel =
+    locale.categories[template.category] ?? CATEGORY_LABELS[template.category] ?? template.category;
+  const demoHref = `${assetPrefix}${template.livePath}`;
+  const previewHref = `${assetPrefix}${template.previewPath}`;
+  const openDemo = labels.open_demo.replaceAll('{title}', template.title);
+  const previewAlt = labels.preview_alt.replaceAll('{title}', template.title);
   const tags = template.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join('');
   const searchText = [
     template.title,
     template.description,
-    CATEGORY_LABELS[template.category] ?? template.category,
+    categoryLabel,
     template.category,
     ...template.tags,
     ...template.stack,
@@ -381,29 +416,30 @@ function renderCard(template) {
 
   return `
             <article class="template-card" data-category="${escapeHtml(template.category)}" data-search="${escapeHtml(searchText)}">
-              <a class="template-card__media" href="${escapeHtml(template.livePath)}" target="_blank" rel="noreferrer" aria-label="Open the live demo of ${escapeHtml(template.title)}">
-                <img src="${escapeHtml(template.previewPath)}" alt="${escapeHtml(template.title)} preview" loading="lazy" decoding="async" width="1440" height="900" />
+              <a class="template-card__media" href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(openDemo)}">
+                <img src="${escapeHtml(previewHref)}" alt="${escapeHtml(previewAlt)}" loading="lazy" decoding="async" width="1440" height="900" />
               </a>
               <div class="template-card__body">
                 <div class="template-card__meta">
-                  <span class="pill">${escapeHtml(CATEGORY_LABELS[template.category] ?? template.category)}</span>
-                  <time class="template-card__date" datetime="${escapeHtml(template.createdAt)}">${escapeHtml(formatDate(template.createdAt))}</time>
+                  <span class="pill">${escapeHtml(categoryLabel)}</span>
+                  <time class="template-card__date" datetime="${escapeHtml(template.createdAt)}">${escapeHtml(formatDate(template.createdAt, locale.dateLocale))}</time>
                 </div>
                 <h3 class="template-card__title">
-                  <a href="${escapeHtml(template.livePath)}" target="_blank" rel="noreferrer">${escapeHtml(template.title)}</a>
+                  <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(template.title)}</a>
                 </h3>
                 <p class="template-card__desc">${escapeHtml(template.description)}</p>
                 <div class="template-card__tags">${tags}</div>
                 <div class="template-card__links">
-                  <a href="${escapeHtml(template.livePath)}" target="_blank" rel="noreferrer">Live demo ↗</a>
-                  <a href="${escapeHtml(template.sourceUrl)}" target="_blank" rel="noreferrer">Source ↗</a>
-                  <a href="${escapeHtml(template.promptUrl)}" target="_blank" rel="noreferrer">Prompt ↗</a>
+                  <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(labels.live)}</a>
+                  <a href="${escapeHtml(template.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.source)}</a>
+                  <a href="${escapeHtml(template.promptUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.prompt)}</a>
                 </div>
               </div>
             </article>`;
 }
 
-function renderEmptyState(repositoryUrl) {
+function renderEmptyState(repositoryUrl, locale) {
+  const labels = locale.messages.empty_state;
   const cells = Array.from({ length: 9 }, (_, index) =>
     `<span aria-hidden="true">${index === 4 ? '✦' : '+'}</span>`,
   ).join('');
@@ -412,12 +448,12 @@ function renderEmptyState(repositoryUrl) {
           <div class="empty-state">
             <div class="empty-state__art" aria-hidden="true">${cells}</div>
             <div class="empty-state__text">
-              <p class="eyebrow">New work in progress</p>
-              <h3>The first template is on the workbench.</h3>
-              <p>The scaffold, gallery, and deployment pipeline are ready. The first entries will appear here with their prompts, source code, and live demos.</p>
+              <p class="eyebrow">${escapeHtml(labels.eyebrow)}</p>
+              <h3>${escapeHtml(labels.title)}</h3>
+              <p>${escapeHtml(labels.body)}</p>
               <div class="empty-state__actions">
-                <a class="button" href="${escapeHtml(repositoryUrl)}/blob/${mainBranch}/docs/workflow.md" target="_blank" rel="noreferrer">Read the workflow</a>
-                <a class="arrow-link" href="${escapeHtml(repositoryUrl)}/issues/new?template=template-idea.yml" target="_blank" rel="noreferrer">Propose a template <span aria-hidden="true">↗</span></a>
+                <a class="button" href="${escapeHtml(repositoryUrl)}/blob/${mainBranch}/docs/workflow.md" target="_blank" rel="noreferrer">${escapeHtml(labels.workflow)}</a>
+                <a class="arrow-link" href="${escapeHtml(repositoryUrl)}/issues/new?template=template-idea.yml" target="_blank" rel="noreferrer">${escapeHtml(labels.propose)} <span aria-hidden="true">↗</span></a>
               </div>
             </div>
           </div>
@@ -432,9 +468,48 @@ function compareRecords(a, b) {
   );
 }
 
-function formatDate(value) {
+function formatDate(value, locale = 'en') {
   const [year, month, day] = value.split('-').map(Number);
-  return dateFormatter.format(new Date(Date.UTC(year, month - 1, day)));
+  let formatter = dateFormatters.get(locale);
+
+  if (!formatter) {
+    const options = locale.startsWith('zh')
+      ? { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }
+      : { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' };
+
+    formatter = new Intl.DateTimeFormat(locale, options);
+    dateFormatters.set(locale, formatter);
+  }
+
+  return formatter.format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function formatStatus(template, visible, total) {
+  return template.replaceAll('{visible}', String(visible)).replaceAll('{total}', String(total));
+}
+
+function flattenMessages(messages) {
+  const tokens = {};
+  const year = String(new Date().getFullYear());
+
+  const walk = (value, path) => {
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => walk(item, `${path}_${index + 1}`));
+      return;
+    }
+
+    if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) {
+        walk(child, path ? `${path}_${key}` : key);
+      }
+      return;
+    }
+
+    tokens[`T_${path.toUpperCase()}`] = String(value).replaceAll('{year}', year);
+  };
+
+  walk(messages, '');
+  return tokens;
 }
 
 function applyTokens(template, tokens) {
@@ -451,9 +526,12 @@ function findUnresolvedTokens(template) {
   return [...new Set([...template.matchAll(/\{\{([A-Z0-9_]+)\}\}/g)].map(([token]) => token))];
 }
 
-function writeSitemap(templates, siteUrl, latestDate) {
+function writeSitemap(templates, siteUrl, latestDate, locales) {
   const entries = [
-    { loc: siteUrl, lastmod: latestDate },
+    ...locales.map((locale) => ({
+      loc: new URL(locale.route, siteUrl).href,
+      lastmod: latestDate,
+    })),
     ...templates.map((template) => ({
       loc: new URL(template.livePath, siteUrl).href,
       lastmod: template.createdAt,

@@ -1,57 +1,65 @@
 <!doctype html>
-<html lang="en">
+<!--
+  One template, rendered twice by scripts/build-site.mjs:
+  English at / and Chinese at /zh/. UI copy lives in site/locales/.
+-->
+<html lang="{{HTML_LANG}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Agent Site Templates — Original sites, built by agents</title>
-    <meta
-      name="description"
-      content="An open-source library of original website templates designed and built with AI coding agents, with prompts, source code, and live demos."
-    />
+    <title>{{T_SEO_TITLE}}</title>
+    <meta name="description" content="{{T_SEO_DESCRIPTION}}" />
     <meta name="theme-color" content="#f1eee6" />
     <meta name="color-scheme" content="light" />
-    <link rel="canonical" href="{{SITE_URL}}" />
+    <link rel="canonical" href="{{CANONICAL_URL}}" />
+    <link rel="alternate" hreflang="en" href="{{HREFLANG_EN}}" />
+    <link rel="alternate" hreflang="zh-Hans" href="{{HREFLANG_ZH}}" />
+    <link rel="alternate" hreflang="x-default" href="{{HREFLANG_DEFAULT}}" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Agent Site Templates" />
-    <meta
-      property="og:description"
-      content="Original website templates designed and built with AI coding agents."
-    />
-    <meta property="og:url" content="{{SITE_URL}}" />
+    <meta property="og:title" content="{{T_SEO_OG_TITLE}}" />
+    <meta property="og:description" content="{{T_SEO_OG_DESCRIPTION}}" />
+    <meta property="og:url" content="{{CANONICAL_URL}}" />
     <meta property="og:site_name" content="Agent Site Templates" />
     <meta property="og:image" content="{{OG_IMAGE_URL}}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Agent Site Templates — original websites, built by agents"
-    />
+    <meta property="og:image:alt" content="{{T_SEO_OG_IMAGE_ALT}}" />
+    <meta property="og:locale" content="{{T_SEO_OG_LOCALE}}" />
+    <meta property="og:locale:alternate" content="{{T_SEO_OG_LOCALE_ALT}}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Agent Site Templates" />
-    <meta
-      name="twitter:description"
-      content="Original website templates designed and built with AI coding agents."
-    />
+    <meta name="twitter:title" content="{{T_SEO_TWITTER_TITLE}}" />
+    <meta name="twitter:description" content="{{T_SEO_TWITTER_DESCRIPTION}}" />
     <meta name="twitter:image" content="{{OG_IMAGE_URL}}" />
-    <link rel="alternate" type="application/json" href="templates.json" title="Template catalog" />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
-    <script type="module" src="app.js"></script>
+    <link
+      rel="alternate"
+      type="application/json"
+      href="{{ASSET_PREFIX}}templates.json"
+      title="Template catalog"
+    />
+    <link rel="icon" href="{{ASSET_PREFIX}}favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="{{ASSET_PREFIX}}styles.css" />
+    <script type="module" src="{{ASSET_PREFIX}}app.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#templates">Skip to the template library</a>
+    <a class="skip-link" href="#templates">{{T_SKIP}}</a>
 
     <header class="site-header">
       <div class="wrap site-header__inner">
-        <a class="brand" href="./" aria-label="A. Agent Site Templates — home">
+        <a class="brand" href="{{HOME_URL}}" aria-label="{{T_BRAND_HOME}}">
           <span class="brand__mark" aria-hidden="true">A<span>.</span></span>
-          <span class="brand__name">Agent Site Templates</span>
+          <span class="brand__name">{{T_BRAND_NAME}}</span>
         </a>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="#templates">Templates</a>
-          <a href="#workflow">Workflow</a>
-          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Docs</a>
-          <a class="button button--small" href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <nav class="site-nav" aria-label="{{T_NAV_ARIA}}">
+          <a href="#templates">{{T_NAV_TEMPLATES}}</a>
+          <a href="#workflow">{{T_NAV_WORKFLOW}}</a>
+          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">{{T_NAV_DOCS}}</a>
+          <a
+            class="lang-switch"
+            href="{{LANG_SWITCH_URL}}"
+            hreflang="{{LANG_SWITCH_LANG}}"
+            lang="{{LANG_SWITCH_LANG}}"
+          >{{T_NAV_LANG_SWITCH}}</a>
+          <a class="button button--small" href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">{{T_NAV_GITHUB}}</a>
         </nav>
       </div>
     </header>
@@ -60,44 +68,40 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="wrap hero__inner">
           <div class="hero__copy">
-            <p class="eyebrow">An open-source template library</p>
-            <h1 id="hero-title">Original sites.<br /><em>Built by agents.</em></h1>
-            <p class="hero__lede">
-              A growing collection of website templates designed and built with AI coding agents — each one ships with a reusable brief, source code, metadata, and a live demo.
-            </p>
+            <p class="eyebrow">{{T_HERO_EYEBROW}}</p>
+            <h1 id="hero-title">{{T_HERO_TITLE_HTML}}</h1>
+            <p class="hero__lede">{{T_HERO_LEDE}}</p>
             <div class="hero__actions">
-              <a class="button" href="#templates">Browse the library</a>
-              <a class="arrow-link" href="#workflow">See how it works <span aria-hidden="true">→</span></a>
+              <a class="button" href="#templates">{{T_HERO_BROWSE}}</a>
+              <a class="arrow-link" href="#workflow">{{T_HERO_HOW}} <span aria-hidden="true">→</span></a>
             </div>
           </div>
 
-          <aside class="spec-card" aria-label="Repository overview">
+          <aside class="spec-card" aria-label="{{T_HERO_REPO_ARIA}}">
             <div class="spec-card__top">
-              <span>Repo / 001</span>
-              <span class="status-dot"><span aria-hidden="true"></span>{{STATUS_LABEL}}</span>
+              <span>{{T_SPEC_REPO}}</span>
+              <span class="status-dot"><span aria-hidden="true"></span>{{T_STATUS_LIVE}}</span>
             </div>
             <dl class="spec-card__list">
               <div>
-                <dt>Templates</dt>
+                <dt>{{T_SPEC_TEMPLATES}}</dt>
                 <dd>{{TEMPLATE_COUNT}}</dd>
               </div>
               <div>
-                <dt>Categories</dt>
+                <dt>{{T_SPEC_CATEGORIES}}</dt>
                 <dd>{{CATEGORY_COUNT}}</dd>
               </div>
               <div>
-                <dt>Last update</dt>
+                <dt>{{T_SPEC_LAST_UPDATE}}</dt>
                 <dd>{{LAST_UPDATED}}</dd>
               </div>
               <div>
-                <dt>License</dt>
+                <dt>{{T_SPEC_LICENSE}}</dt>
                 <dd>MIT</dd>
               </div>
             </dl>
-            <p class="spec-card__note">
-              Every entry starts from an original brief. No paid template kits, prompts, or assets are copied here.
-            </p>
-            <div class="spec-card__foot">agent-site-templates</div>
+            <p class="spec-card__note">{{T_SPEC_NOTE}}</p>
+            <div class="spec-card__foot">{{T_SPEC_FOOT}}</div>
           </aside>
         </div>
       </section>
@@ -105,18 +109,18 @@
       <div class="ticker" aria-hidden="true">
         <div class="ticker__track">
           <div class="ticker__group">
-            <span>Original work</span>
-            <span>Prompt included</span>
-            <span>Source included</span>
-            <span>Live demo</span>
-            <span>Open source</span>
+            <span>{{T_TICKER_1}}</span>
+            <span>{{T_TICKER_2}}</span>
+            <span>{{T_TICKER_3}}</span>
+            <span>{{T_TICKER_4}}</span>
+            <span>{{T_TICKER_5}}</span>
           </div>
           <div class="ticker__group">
-            <span>Original work</span>
-            <span>Prompt included</span>
-            <span>Source included</span>
-            <span>Live demo</span>
-            <span>Open source</span>
+            <span>{{T_TICKER_1}}</span>
+            <span>{{T_TICKER_2}}</span>
+            <span>{{T_TICKER_3}}</span>
+            <span>{{T_TICKER_4}}</span>
+            <span>{{T_TICKER_5}}</span>
           </div>
         </div>
       </div>
@@ -125,10 +129,10 @@
         <div class="wrap">
           <div class="section__head">
             <div>
-              <p class="eyebrow">The index</p>
-              <h2 id="templates-title">Template library</h2>
+              <p class="eyebrow">{{T_GALLERY_EYEBROW}}</p>
+              <h2 id="templates-title">{{T_GALLERY_TITLE}}</h2>
             </div>
-            <p class="section__note">Each card links to a live demo, the source, and the prompt that produced it.</p>
+            <p class="section__note">{{T_GALLERY_NOTE}}</p>
           </div>
           {{GALLERY_CONTENT}}
         </div>
@@ -138,46 +142,46 @@
         <div class="wrap">
           <div class="section__head">
             <div>
-              <p class="eyebrow">The process</p>
-              <h2 id="workflow-title">From brief to live demo.</h2>
+              <p class="eyebrow">{{T_WORKFLOW_EYEBROW}}</p>
+              <h2 id="workflow-title">{{T_WORKFLOW_TITLE}}</h2>
             </div>
-            <p class="section__note">One template, one branch, one pull request. Reproducible by anyone.</p>
+            <p class="section__note">{{T_WORKFLOW_NOTE}}</p>
           </div>
 
           <ol class="steps">
             <li class="step">
               <span class="step__num">01</span>
               <div class="step__content">
-                <h3>Brief</h3>
-                <p>Start with an original idea and write it down: audience, sections, interactions, and visual direction.</p>
+                <h3>{{T_WORKFLOW_STEPS_1_TITLE}}</h3>
+                <p>{{T_WORKFLOW_STEPS_1_BODY}}</p>
               </div>
             </li>
             <li class="step">
               <span class="step__num">02</span>
               <div class="step__content">
-                <h3>Build</h3>
-                <p>Hand the brief to a coding agent. It implements the site, writes <code>prompt.md</code>, and records metadata in <code>meta.json</code>.</p>
+                <h3>{{T_WORKFLOW_STEPS_2_TITLE}}</h3>
+                <p>{{T_WORKFLOW_STEPS_2_BODY}}</p>
               </div>
             </li>
             <li class="step">
               <span class="step__num">03</span>
               <div class="step__content">
-                <h3>Check</h3>
-                <p>Run the validator and the production build. Review responsiveness, accessibility, assets, and source compliance.</p>
+                <h3>{{T_WORKFLOW_STEPS_3_TITLE}}</h3>
+                <p>{{T_WORKFLOW_STEPS_3_BODY}}</p>
               </div>
             </li>
             <li class="step">
               <span class="step__num">04</span>
               <div class="step__content">
-                <h3>Ship</h3>
-                <p>Merge to <code>main</code>. CI rebuilds the gallery and the demo goes live on GitHub Pages.</p>
+                <h3>{{T_WORKFLOW_STEPS_4_TITLE}}</h3>
+                <p>{{T_WORKFLOW_STEPS_4_BODY}}</p>
               </div>
             </li>
           </ol>
 
           <div class="workflow__actions">
-            <a class="button button--light" href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Read the full workflow</a>
-            <a class="arrow-link arrow-link--light" href="{{AGENT_WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Agent brief <span aria-hidden="true">↗</span></a>
+            <a class="button button--light" href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">{{T_WORKFLOW_READ}}</a>
+            <a class="arrow-link arrow-link--light" href="{{AGENT_WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">{{T_WORKFLOW_AGENT}} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </section>
@@ -186,16 +190,16 @@
     <footer class="site-footer">
       <div class="wrap site-footer__inner">
         <div>
-          <p class="footer__eyebrow">Agent Site Templates</p>
-          <p class="footer__line">Built with agents.<br /><em>Curated by humans.</em></p>
+          <p class="footer__eyebrow">{{T_FOOTER_EYEBROW}}</p>
+          <p class="footer__line">{{T_FOOTER_LINE_HTML}}</p>
         </div>
         <div class="footer__links">
-          <a href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Workflow</a>
-          <a href="{{LICENSE_URL}}" target="_blank" rel="noopener noreferrer">MIT License</a>
-          <a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">{{T_FOOTER_GITHUB}}</a>
+          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">{{T_FOOTER_WORKFLOW}}</a>
+          <a href="{{LICENSE_URL}}" target="_blank" rel="noopener noreferrer">{{T_FOOTER_LICENSE}}</a>
+          <a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">{{T_FOOTER_ISSUES}}</a>
         </div>
-        <p class="footer__meta">© {{YEAR}} Agent Site Templates · Template licenses are declared per template.</p>
+        <p class="footer__meta">{{T_FOOTER_META}}</p>
       </div>
     </footer>
   </body>
