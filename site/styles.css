@@ -169,8 +169,7 @@ code {
 }
 
 .brand__mark {
-  display: grid;
-  place-items: center;
+  display: inline-block;
   flex: none;
   width: 34px;
   height: 34px;
@@ -178,7 +177,8 @@ code {
   color: var(--paper);
   font-family: var(--serif);
   font-size: 1.2rem;
-  line-height: 1;
+  line-height: 34px;
+  text-align: center;
 }
 
 .brand__mark span {
