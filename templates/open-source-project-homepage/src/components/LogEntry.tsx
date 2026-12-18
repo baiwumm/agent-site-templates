@@ -18,20 +18,22 @@ type Props = {
 export function LogEntry({ entry, open, onToggle }: Props) {
   const reduce = useReducedMotion()
   const panelId = `log-${entry.version.replace(/\./g, '-')}`
+  const triggerId = `${panelId}-trigger`
 
   return (
     <article className="log-entry" data-open={open}>
       <h3>
         <button
           type="button"
+          id={triggerId}
           className="log-header"
-          aria-label={`Version ${entry.version}: ${entry.summary}`}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={onToggle}
         >
           <span className="log-version">
             <span className="log-dot" data-kind={entry.kind} aria-hidden="true" />
+            <span className="sr-only">Version </span>
             {entry.version}
           </span>
           <span className="log-summary">{entry.summary}</span>
@@ -44,6 +46,10 @@ export function LogEntry({ entry, open, onToggle }: Props) {
       <motion.div
         className="log-body"
         id={panelId}
+        role="region"
+        aria-labelledby={triggerId}
+        aria-hidden={!open}
+        inert={!open}
         initial={false}
         animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
         transition={reduce ? { duration: 0 } : { duration: 0.24, ease: EASE_IO }}

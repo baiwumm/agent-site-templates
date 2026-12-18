@@ -31,11 +31,14 @@ function Counter({ value, suffix, caption }: { value: number; suffix: string; ca
 
   return (
     <div className="counter" ref={ref}>
-      <p className="counter-figure">
+      <p className="counter-figure" aria-hidden="true">
         {display.toFixed(decimals)}
         {suffix}
         <span className="counter-dot" aria-hidden="true" />
       </p>
+      <span className="sr-only">
+        {`${value.toFixed(decimals)}${suffix}`}
+      </span>
       <p className="counter-caption">{caption}</p>
     </div>
   )

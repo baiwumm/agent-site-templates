@@ -10,6 +10,7 @@
   --color-term-green: #2f9e44;
   --color-term-green-deep: #237a34;
   --color-amber-dot: #d9822b;
+  --color-amber-ink: #a3561b;
 
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   --font-sans: 'Overpass', system-ui, -apple-system, sans-serif;
@@ -467,7 +468,7 @@
   }
 
   .copy-btn[data-copied='true'] {
-    color: var(--color-term-green);
+    color: var(--color-term-green-deep);
     border-color: color-mix(in oklab, var(--color-term-green) 45%, transparent);
     background: color-mix(in oklab, var(--color-term-green) 8%, var(--color-card));
   }
@@ -622,14 +623,14 @@
     font-weight: 700;
   }
   .tok-str {
-    color: var(--color-amber-dot);
+    color: var(--color-amber-ink);
   }
   .tok-fn {
     color: var(--color-ink);
     font-weight: 700;
   }
   .tok-num {
-    color: var(--color-amber-dot);
+    color: var(--color-amber-ink);
   }
   .tok-com {
     color: var(--color-slate-green);

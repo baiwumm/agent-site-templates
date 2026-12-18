@@ -22,11 +22,9 @@ export function TocMock() {
   return (
     <div
       className="toc"
-      aria-label="Documentation table of contents"
+      aria-hidden="true"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
       {docs.toc.map((row, index) => {
         const isActive = index === active
