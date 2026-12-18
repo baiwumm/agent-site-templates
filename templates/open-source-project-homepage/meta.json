@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/template.schema.json",
+  "slug": "open-source-project-homepage",
+  "title": "Open Source Project Homepage",
+  "description": "An animated open-source project landing page: typed install strip, language-tabbed code sample, feature grid, maintainer avatars, docs and sponsor cards, and a changelog accordion.",
+  "category": "landing-page",
+  "tags": ["open-source", "developer-tools", "documentation", "animation", "light"],
+  "createdAt": "2026-12-18",
+  "stack": ["vite", "react", "typescript", "tailwindcss", "motion"],
+  "source": {
+    "type": "inspired-by",
+    "url": "https://vibefather.ai/t/open-source-project-homepage"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "buildOutput": "dist"
+}
