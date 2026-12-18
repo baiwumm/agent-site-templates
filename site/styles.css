@@ -1009,6 +1009,25 @@ h1 em {
   line-height: 1.6;
 }
 
+/* Wide screens: the big footer line owns the left column and the links
+   anchor the right edge, so the row does not end in empty space. */
+@media (min-width: 860px) {
+  .site-footer__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 40px 64px;
+  }
+
+  .footer__meta {
+    grid-column: 1 / -1;
+  }
+
+  .footer__links {
+    justify-content: flex-end;
+    padding-bottom: 6px;
+  }
+}
+
 /* Responsive */
 
 @media (max-width: 1100px) {
@@ -1210,6 +1229,44 @@ html[lang="zh-Hans"] .error-page__title {
 html[lang="zh-Hans"] .hero h1 em,
 html[lang="zh-Hans"] .footer__line em {
   font-style: normal;
+}
+
+html[lang="zh-Hans"] .footer__line {
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+/* Chinese glyphs read smaller than Latin mono at the same size, so the
+   localized UI text gets a size bump and tighter tracking. Localized text
+   only; English card titles, descriptions, and tags keep the base scale. */
+html[lang="zh-Hans"] .button,
+html[lang="zh-Hans"] .lang-switch,
+html[lang="zh-Hans"] .site-nav > a:not(.button),
+html[lang="zh-Hans"] .footer__links {
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+}
+
+html[lang="zh-Hans"] .eyebrow,
+html[lang="zh-Hans"] .ticker__group span,
+html[lang="zh-Hans"] .gallery-status {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+html[lang="zh-Hans"] .filter,
+html[lang="zh-Hans"] .search input,
+html[lang="zh-Hans"] .gallery-empty,
+html[lang="zh-Hans"] .template-card__links,
+html[lang="zh-Hans"] .footer__eyebrow {
+  font-size: 0.7rem;
+}
+
+html[lang="zh-Hans"] .pill,
+html[lang="zh-Hans"] .template-card__date,
+html[lang="zh-Hans"] .spec-card__list dt,
+html[lang="zh-Hans"] .footer__meta {
+  font-size: 0.66rem;
 }
 
 .error-page__zh {
