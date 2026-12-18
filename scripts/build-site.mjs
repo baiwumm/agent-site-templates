@@ -25,6 +25,18 @@ import {
 const DEFAULT_REPO_URL = 'https://github.com/baiwumm/agent-site-templates.git';
 const DEFAULT_SITE_URL = 'https://baiwumm.github.io/agent-site-templates/';
 
+// Demos live at /<slug>/ on the site root, so these names stay reserved.
+const RESERVED_SLUGS = new Set([
+  'templates',
+  'previews',
+  'assets',
+  'index.html',
+  'styles.css',
+  'app.js',
+  'templates.json',
+  '404.html',
+]);
+
 const packageJson = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
 const rawRepository = typeof packageJson.repository === 'string'
   ? packageJson.repository
@@ -94,12 +106,26 @@ function main() {
 
   for (const result of report.results) {
     const { meta, slug } = result;
+
+    if (RESERVED_SLUGS.has(slug)) {
+      fail(`templates/${slug}: slug is reserved for the generated site; choose another slug`);
+    }
+
     const templateDir = path.join(TEMPLATES_DIR, slug);
-    const demoDir = path.join(OUTPUT_DIR, 'templates', slug);
+    const demoDir = path.join(OUTPUT_DIR, slug);
 
     console.log(`\n▸ Building templates/${slug}`);
     mkdirSync(demoDir, { recursive: true });
     buildTemplate(templateDir, demoDir, meta);
+
+    // Keep links to the former /templates/<slug>/ URL working.
+    const liveUrl = new URL(`${slug}/`, siteUrl).href;
+    const legacyDir = path.join(OUTPUT_DIR, 'templates', slug);
+    mkdirSync(legacyDir, { recursive: true });
+    writeFileSync(
+      path.join(legacyDir, 'index.html'),
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${escapeHtml(liveUrl)}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=../../${escapeHtml(slug)}/"></head><body><p>This demo moved to <a href="../../${escapeHtml(slug)}/">../../${escapeHtml(slug)}/</a>.</p></body></html>\n`,
+    );
 
     const previewExt = path.extname(meta.preview).toLowerCase();
     const previewFile = `${slug}${previewExt}`;
@@ -107,7 +133,7 @@ function main() {
 
     records.push({
       ...meta,
-      livePath: `templates/${slug}/`,
+      livePath: `${slug}/`,
       previewPath: `previews/${previewFile}`,
       sourceUrl: `${repoUrl}/tree/${mainBranch}/templates/${slug}`,
       promptUrl: `${repoUrl}/blob/${mainBranch}/templates/${slug}/prompt.md`,
