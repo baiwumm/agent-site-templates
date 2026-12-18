@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react'
+import type { CodeFramework } from '../content'
 
-export type CodeLang = 'js' | 'ts'
-
-let lang: CodeLang = 'js'
+let lang: CodeFramework = 'react'
 const listeners = new Set<() => void>()
 
 function subscribe(listener: () => void) {
@@ -10,11 +9,11 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
-export function getLang(): CodeLang {
+export function getLang(): CodeFramework {
   return lang
 }
 
-export function setLang(next: CodeLang) {
+export function setLang(next: CodeFramework) {
   if (next === lang) return
   lang = next
   listeners.forEach((listener) => listener())

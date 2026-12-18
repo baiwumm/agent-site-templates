@@ -15,7 +15,7 @@ Frontend developers who know their framework and read code faster than marketing
 1. Brand name, npm package name, repository and docs URLs.
 2. A one-line description, then a 2–3 sentence pitch: the problem, the difference, how many primitives the API has.
 3. Install command and a support caption: module format, Node range, runtime dependency count, browser floor.
-4. A JavaScript and a TypeScript sample, each under ~12 lines, showing the smallest useful call and its return value.
+4. One sample per adapter — React hook, Vue composable, Svelte action, Nuxt module and a Next.js client component — each under ~12 lines, showing the smallest useful call and its return value.
 5. Six features, each a claim with a reason attached.
 6. Four counters; caption any illustrative figure as a sample.
 7. Up to eight maintainers (initials, name, role) and one "good first issue" invitation.
@@ -25,14 +25,14 @@ Frontend developers who know their framework and read code faster than marketing
 
 ## Structure
 
-1. **Header** — sticky, 64px: bracket glyph, wordmark, six anchors, a star count, one primary `Get started` button. The anchors collapse into a menu button and a stacked panel under 960px; the star chip hides under 1024px so the actions keep their room.
+1. **Header** — sticky, 64px: bracket glyph, wordmark, six anchors, a star count, one primary `Get started` button. The anchors collapse into a menu button and a stacked panel under 820px; the star chip hides under 1024px so the actions keep their room.
 2. **Hero** — centred column, max 760px: uppercase eyebrow, oversized mono title (break the wordmark at its hyphen if long), pitch, full-width install strip, two CTAs, support caption.
-3. **Code sample** — 820px panel: window chrome with three dots and a file title, JS/TS switch, syntax-coloured sample, one output comment. Three one-line points below.
+3. **Code sample** — 820px panel: window chrome with red/yellow/green dots and a file title, five framework tabs (React, Vue, Svelte, Nuxt, Next.js) with small drawn marks, syntax-coloured sample, one output comment. Three stacked check points below, aligned with the panel's left edge.
 4. **Features** — eyebrow `Why [brand]`, one H2, 3×2 cards (icon, title, two lines).
-5. **Counters** — full-width band between hairlines, four cells split by vertical rules; each figure counts up once on entry.
+5. **Counters** — full-width band between hairlines, four cells split by vertical rules; each figure counts up once on entry and ends with a small green dot.
 6. **Maintainers** — wash background, eight initials in a row; hover/focus exposes name and role; below, one bordered card linking to good-first issues.
 7. **Docs and sponsors** — two equal cards: a contents mock with a moving green rule, and three tiers with a heart glyph.
-8. **Changelog** — wash background, three entries, newest open; version + summary row, one paragraph on expand.
+8. **Changelog** — wash background, three entries, newest open, in a centred 720px column; version + summary row, one paragraph on expand.
 9. **Footer** — three-part row (wordmark + licence line, three glyph links, star note), then a mono credit line.
 
 ## Visual direction
@@ -41,8 +41,8 @@ Tokens: paper `#FAF8F2`, wash `#F1EEE4`, card `#FFFFFF`, ink `#1F2421`, slate-gr
 
 - JetBrains Mono 700 for H1, H2, numbers and labels; Overpass 400/600 for body and pitch. Self-host via Fontsource, latin subsets.
 - Eyebrows: 11px mono, uppercase, `0.2em` tracking, slate-green, preceded by a 5px green square.
-- H1: `clamp(36px, 5.4vw, 64px)`, line-height 1.05, tracking about `-0.045em`.
-- Body: 15.5px / 1.7, max 62ch. Pitch 19px. Captions: 12px mono, slate-green.
+- H1: `clamp(40px, 6vw, 72px)`, line-height 1.05, tracking `-0.02em`.
+- Body: 15.5px / 1.7, max 62ch. Pitch 20px. Captions: 12px mono, slate-green.
 - Cards: white, 1px rule, 8px radius, 28px padding. Pills: radius 999px.
 - Green is state and structure only (prompt, active tab rule, divider dots, links, success) — never a large fill.
 - No gradients, no glass, no shadows except a faint one under the sticky header and the install strip. No dark mode.
@@ -54,9 +54,9 @@ Tokens: paper `#FAF8F2`, wash `#F1EEE4`, card `#FFFFFF`, ink `#1F2421`, slate-gr
 | Section reveals | opacity 0→1 and y 10→0, 450ms `cubic-bezier(.22,.61,.36,1)`, once at 15% visibility, 50ms stagger |
 | Install strip | `$` first, command fades in 200ms later, caret blinks until copied |
 | Copy button | swaps to `copied ✓` for 1.4s |
-| JS/TS switch | 2px green underline slides between tabs with a shared layout animation, 220ms ease-in-out |
+| Framework tabs | 2px green underline slides between the five tabs with a shared layout animation, 220ms ease-in-out; each tab has its own sample |
 | Code output | types in over 500ms, once per language swap, caret visible while typing |
-| Feature hover | card lifts 2px, border darkens, icon redraws via clip-path over 600ms |
+| Feature hover | card lifts 2px, border darkens, icon redraws its stroke via `stroke-dashoffset` over 620ms |
 | Counters | 0 → final over 600ms ease-out, once; instant under reduced motion |
 | Avatars | 40ms stagger; hover adds a 2px green ring and a white tooltip |
 | TOC rule | advances every 6s, pauses on hover/focus |

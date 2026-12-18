@@ -1,23 +1,35 @@
 import { motion, useReducedMotion } from 'motion/react'
+import type { ComponentType } from 'react'
 import { codePanel } from '../content'
+import type { CodeFramework } from '../content'
 import { setLang, useCodeTab } from '../store/codeTab'
 import { EASE_IO } from '../lib/motion'
+import { NextMark, NuxtMark, ReactMark, SvelteMark, VueMark } from './FrameworkGlyphs'
+
+const marks: Record<CodeFramework, ComponentType<{ className?: string }>> = {
+  react: ReactMark,
+  vue: VueMark,
+  svelte: SvelteMark,
+  nuxt: NuxtMark,
+  next: NextMark,
+}
 
 export function TabSwitch() {
   const lang = useCodeTab()
   const reduce = useReducedMotion()
 
-  function move(delta: number) {
-    const current = codePanel.tabs.findIndex((item) => item.id === lang)
+  function move(from: CodeFramework, delta: number) {
+    const current = codePanel.tabs.findIndex((item) => item.id === from)
     const next = codePanel.tabs[(current + delta + codePanel.tabs.length) % codePanel.tabs.length]
     setLang(next.id)
     document.getElementById(`tab-${next.id}`)?.focus()
   }
 
   return (
-    <div className="tabs" role="tablist" aria-label="Code sample language">
+    <div className="tabs" role="tablist" aria-label="Code sample framework">
       {codePanel.tabs.map((tab) => {
         const active = tab.id === lang
+        const Mark = marks[tab.id]
         return (
           <button
             key={tab.id}
@@ -32,9 +44,10 @@ export function TabSwitch() {
             onKeyDown={(event) => {
               if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
               event.preventDefault()
-              move(event.key === 'ArrowRight' ? 1 : -1)
+              move(tab.id, event.key === 'ArrowRight' ? 1 : -1)
             }}
           >
+            <Mark />
             {tab.label}
             {active ? (
               <motion.span

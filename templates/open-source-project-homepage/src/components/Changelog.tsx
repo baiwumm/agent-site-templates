@@ -9,7 +9,7 @@ export function Changelog() {
 
   return (
     <section className="section bg-wash" id="changelog" aria-labelledby="changelog-title">
-      <div className="container-page">
+      <div className="container-narrow">
         <Reveal>
           <Eyebrow>{changelog.eyebrow}</Eyebrow>
           <h2 className="display-2 mt-3" id="changelog-title">

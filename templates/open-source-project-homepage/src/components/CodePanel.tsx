@@ -57,7 +57,7 @@ export function CodePanel() {
 
       <div className="code-tabs-row">
         <TabSwitch />
-        <span className="caption hidden sm:inline">one options object · four adapters</span>
+        <span className="caption hidden sm:inline">one options object · five entry points</span>
       </div>
 
       <div

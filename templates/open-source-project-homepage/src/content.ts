@@ -64,14 +64,19 @@ export const hero = {
 
 /* ---------------------------------------------------------------- code -- */
 
+export type CodeFramework = 'react' | 'vue' | 'svelte' | 'nuxt' | 'next'
+
 export const codePanel = {
   title: 'theme-switch-animation · 60-second tour',
   tabs: [
-    { id: 'js' as const, label: 'JavaScript' },
-    { id: 'ts' as const, label: 'TypeScript' },
-  ],
+    { id: 'react', label: 'React' },
+    { id: 'vue', label: 'Vue' },
+    { id: 'svelte', label: 'Svelte' },
+    { id: 'nuxt', label: 'Nuxt' },
+    { id: 'next', label: 'Next.js' },
+  ] satisfies { id: CodeFramework; label: string }[],
   samples: {
-    js: [
+    react: [
       {
         tokens: [
           k('import'),
@@ -98,20 +103,98 @@ export const codePanel = {
       { tokens: [p('  reverse: '), s("'auto'"), p(', '), c('// expand to darken')] },
       { tokens: [p('})')] },
       blank,
-      {
-        tokens: [
-          k('return'),
-          p(' <button ref={ref} onClick={toggleTheme}>'),
-        ],
-      },
+      { tokens: [k('return'), p(' <button ref={ref} onClick={toggleTheme}>')] },
       { tokens: [p('  {isDark ? '), s("'dark'"), p(' : '), s("'light'"), p('}')] },
       { tokens: [p('</button>')] },
-      {
-        output: true,
-        tokens: [c('// → 750 ms of mask, then `finished` resolves')],
-      },
+      { output: true, tokens: [c('// → 750 ms of mask, then `finished` resolves')] },
     ] satisfies CodeLine[],
-    ts: [
+    vue: [
+      {
+        tokens: [
+          k('import'),
+          p(' { '),
+          f('ThemeAnimationType'),
+          p(', '),
+          f('useThemeAnimation'),
+          p(' } '),
+          k('from'),
+          s(" 'theme-switch-animation/vue'"),
+        ],
+      },
+      blank,
+      {
+        tokens: [
+          k('const'),
+          p(' { triggerRef, toggleTheme, isDark } = '),
+          f('useThemeAnimation'),
+          p('<'),
+          f('HTMLButtonElement'),
+          p('>({'),
+        ],
+      },
+      { tokens: [p('  animationType: '), f('ThemeAnimationType'), p('.'), n('CIRCLE'), p(',')] },
+      { tokens: [p('  duration: '), n('750'), p(',')] },
+      { tokens: [p('})')] },
+      blank,
+      { tokens: [p('<button ref="triggerRef" @click="toggleTheme">')] },
+      { tokens: [p('  {{ isDark ? '), s("'light'"), p(' : '), s("'dark'"), p(' }}')] },
+      { tokens: [p('</button>')] },
+      { output: true, tokens: [c('// → isDark is a ref; the mask keys off CSS vars')] },
+    ] satisfies CodeLine[],
+    svelte: [
+      {
+        tokens: [
+          k('import'),
+          p(' { '),
+          f('ThemeAnimationType'),
+          p(', '),
+          f('createThemeAnimation'),
+          p(' } '),
+          k('from'),
+          s(" 'theme-switch-animation/svelte'"),
+        ],
+      },
+      blank,
+      {
+        tokens: [
+          k('const'),
+          p(' { trigger, toggleTheme, isDark } = '),
+          f('createThemeAnimation'),
+          p('({'),
+        ],
+      },
+      { tokens: [p('  animationType: '), f('ThemeAnimationType'), p('.'), n('CIRCLE'), p(',')] },
+      { tokens: [p('  reverse: '), s("'auto'"), p(',')] },
+      { tokens: [p('})')] },
+      blank,
+      { tokens: [p('<button use:trigger onclick={toggleTheme}>')] },
+      { tokens: [p('  {$isDark ? '), s("'light'"), p(' : '), s("'dark'"), p('}')] },
+      { tokens: [p('</button>')] },
+      { output: true, tokens: [c('// → trigger is an action; isDark is a readable store')] },
+    ] satisfies CodeLine[],
+    nuxt: [
+      { tokens: [c('// nuxt.config.ts — register the module once')] },
+      { tokens: [p('modules: ['), s("'theme-switch-animation/nuxt'"), p(']')] },
+      blank,
+      { tokens: [c('// app.vue — imports are generated for you')] },
+      {
+        tokens: [
+          k('const'),
+          p(' { triggerRef, toggleTheme, isDark } = '),
+          f('useThemeAnimation'),
+          p('({'),
+        ],
+      },
+      { tokens: [p('  animationType: '), f('ThemeAnimationType'), p('.'), n('RIPPLE'), p(',')] },
+      { tokens: [p('})')] },
+      blank,
+      { tokens: [p('<button ref="triggerRef" @click="toggleTheme">')] },
+      { tokens: [p('  {{ isDark ? '), s("'dark'"), p(' : '), s("'light'"), p(' }}')] },
+      { tokens: [p('</button>')] },
+      { output: true, tokens: [c('// → no adapter import lines; Nuxt supplies them')] },
+    ] satisfies CodeLine[],
+    next: [
+      { tokens: [c("'use client' // app/theme-toggle.tsx")] },
       {
         tokens: [
           k('import'),
@@ -124,38 +207,25 @@ export const codePanel = {
           s(" 'theme-switch-animation/react'"),
         ],
       },
-      {
-        tokens: [
-          k('import'),
-          k(' type'),
-          p(' { '),
-          f('RefObject'),
-          p(' } '),
-          k('from'),
-          s(" 'react'"),
-        ],
-      },
       blank,
+      { tokens: [k('export function'), p(' '), f('ThemeToggle'), p('() {')] },
       {
         tokens: [
+          p('  '),
           k('const'),
-          p(' { ref, toggleTheme } = '),
+          p(' { ref, toggleTheme, isDark } = '),
           f('useThemeAnimation'),
-          p('<'),
-          f('HTMLButtonElement'),
-          p('>({'),
+          p('({ duration: '),
+          n('900'),
+          p(' })'),
         ],
       },
-      { tokens: [p('  animationType: '), f('ThemeAnimationType'), p('.'), n('CLOCK_SWEEP'), p(',')] },
-      { tokens: [p('  direction: '), s("'ttb'"), p(',')] },
-      { tokens: [p('  reverse: '), s("'auto'"), p(',')] },
-      { tokens: [p('})')] },
       blank,
-      { output: true, tokens: [c('// ref: RefObject<HTMLButtonElement>')] },
-      {
-        output: true,
-        tokens: [c('// isDark: boolean; toggleTheme: () => void')],
-      },
+      { tokens: [k('return'), p(' <button ref={ref} onClick={toggleTheme}>')] },
+      { tokens: [p('  {isDark ? '), s("'dark'"), p(' : '), s("'light'"), p('}')] },
+      { tokens: [p('</button>')] },
+      { tokens: [p('}')] },
+      { output: true, tokens: [c('// → one client component; the mask runs in the browser')] },
     ] satisfies CodeLine[],
   },
 }
@@ -217,7 +287,7 @@ export const counters = [
 /* ---------------------------------------------------------------- humans -- */
 
 export const humans = [
-  { initials: 'AN', name: 'Anya Nilsson', role: 'creator, breaks it' },
+  { initials: 'BW', name: 'baiwumm', role: 'creator, keeps the masks honest' },
   { initials: 'JT', name: 'Jordan Tapp', role: 'types, fixes them' },
   { initials: 'MC', name: 'Mei Chen', role: 'docs maven' },
   { initials: 'RS', name: 'Ravi Shah', role: 'perf; owns the 750 ms' },
@@ -230,7 +300,7 @@ export const humans = [
 export const humansMeta = {
   eyebrow: 'MAINTAINED BY HUMANS',
   title: 'The people behind the mask.',
-  note: 'Placeholder maintainers in this template — swap them in src/content.ts.',
+  note: 'Seven of these eight maintainers are placeholders — swap them in src/content.ts.',
   issues: {
     text: 'Good first issues are labelled — the docs one is genuinely fun.',
     linkLabel: 'Browse issues',

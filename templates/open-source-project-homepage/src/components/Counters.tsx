@@ -34,11 +34,9 @@ function Counter({ value, suffix, caption }: { value: number; suffix: string; ca
       <p className="counter-figure">
         {display.toFixed(decimals)}
         {suffix}
-      </p>
-      <p className="counter-caption">
         <span className="counter-dot" aria-hidden="true" />
-        {caption}
       </p>
+      <p className="counter-caption">{caption}</p>
     </div>
   )
 }
