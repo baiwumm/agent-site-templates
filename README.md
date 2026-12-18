@@ -16,7 +16,7 @@ Every template in this repository is a complete, runnable website project with:
 
 The gallery is generated from the template metadata — add a template folder, and it appears on the next deploy.
 
-**Live gallery:** https://baiwumm.github.io/agent-site-templates/
+**Live gallery:** https://templates.baiwumm.com/
 
 ## What's in the box
 

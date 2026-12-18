@@ -40,7 +40,7 @@ Constraints:
 - Do not edit shared files (site/, scripts/, schema/, .github/) unless required; if required, explain why.
 - Build an original implementation. Never copy paid template prompts, source, build kits, screenshots, or brand assets.
 - Include meta.json, README.md, prompt.md, source files, and preview.<ext>.
-- The generated demo is served at /agent-site-templates/<slug>/. Use relative asset paths.
+- The generated demo is served at /<slug>/ on the site root (https://templates.baiwumm.com/<slug>/). Use relative asset paths.
 - Use npm and commit package-lock.json if the template has a build step.
 - Run `npm run validate` and `npm run build` and fix every failure.
 - Do not commit node_modules, dist, _site, .env, or secrets.

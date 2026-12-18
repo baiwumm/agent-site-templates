@@ -69,7 +69,7 @@ templates/<slug>/
 - 动画要尊重 `prefers-reduced-motion`。
 - 不加入统计脚本、追踪代码、密钥、个人数据或失效的外链。
 - 不复制任何参考站点的文案、布局、logo 或图片。
-- **子路径部署很关键**：演示地址是 `https://baiwumm.github.io/agent-site-templates/<slug>/`。构建产物不得使用根绝对路径引用本地资源（例如 `/assets/app.js`）；请使用相对路径。Vite 可设置 `base: './'`；其他框架也要按子路径配置。
+- **子路径部署很关键**：演示地址是 `https://templates.baiwumm.com/<slug>/`。构建产物不得使用根绝对路径引用本地资源（例如 `/assets/app.js`）；请使用相对路径。Vite 可设置 `base: './'`；其他框架也要按子路径配置。
 - 预览图必须来自本模板自己的构建结果，不能截取参考站。
 - `prompt.md` 写真实使用的需求/提示词，能让另一个 Agent 复现这个模板；不要写空泛的占位话。
 - 模板内的 `README.md` 说明结构、交互、本地运行方式、素材来源和已知限制。
