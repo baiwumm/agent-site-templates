@@ -1,5 +1,40 @@
 # Templates
 
-Each subdirectory is one template. See [docs/template-spec.md](../docs/template-spec.md) for the required files and `meta.json` fields.
+Each subdirectory is one template. The slug is the folder name and the demo URL:
+`templates/<slug>/` becomes `https://templates.baiwumm.com/<slug>/`.
 
-Add templates through a pull request; directories starting with `.` or `_` are ignored by the build.
+Directories starting with `.` or `_` are ignored by the build. Adding a template happens through a
+pull request; see [CONTRIBUTING.md](../CONTRIBUTING.md) and [docs/workflow.md](../docs/workflow.md).
+
+## Required files
+
+```text
+templates/<slug>/
+├─ meta.json        # metadata, validated against schema/template.schema.json
+├─ README.md        # what it is for, sections, interactions, run steps, credits, limits
+├─ prompt.md        # the brief actually used to build it
+├─ preview.webp     # 1440×900 screenshot of the built page (png / jpg / jpeg / avif also allowed)
+├─ CREDITS.md       # required when meta.source.type is "adapted"
+└─ source...
+```
+
+A template is either:
+
+- **static** — no `package.json`; the folder is the demo, and `meta.entry` points at an HTML file; or
+- **a project** — `package.json` with a `build` script, a committed `package-lock.json`, and
+  `meta.buildOutput` (default `dist`) containing `meta.entry`.
+
+Either way, local assets must be referenced with relative paths: the demo is served from `/<slug>/`,
+not from the domain root. Vite templates set `base: './'`.
+
+## Before opening a PR
+
+```bash
+npm run validate
+npm run build
+npm run preview   # then open http://127.0.0.1:4173/<slug>/
+```
+
+Update the library table in the root [`README.md`](../README.md) and
+[`README.zh-CN.md`](../README.zh-CN.md), and fill in the template checklist in the pull request
+template. Licensed, third-party, and adapted material is covered by [docs/licensing.md](../docs/licensing.md).

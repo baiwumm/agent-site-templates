@@ -24,6 +24,7 @@ Use Node.js 20+ and npm. The root has no dependencies; do not add root dependenc
 - Static site: no `package.json`; `entry` exists in the template folder.
 - Project site: `package.json` with a `build` script, `package-lock.json`, and output at `buildOutput` (default `dist`).
 - Run `npm run validate` and `npm run build` before finishing.
+- Add the template row to `README.md` and `README.zh-CN.md`.
 - Never commit `node_modules/`, `dist/`, `_site/`, `.env` files, or secrets.
 
 ## Source policy
@@ -33,6 +34,8 @@ Use Node.js 20+ and npm. The root has no dependencies; do not add root dependenc
 - Use generic references for inspiration; never reproduce a reference site's layout, copy, or assets.
 - `source.type: "inspired-by"` requires a URL; `source.type: "adapted"` requires a permissive license, a URL, and `CREDITS.md`.
 - No analytics, tracking, API keys, or personal data.
+- No releases, tags, or edits to `LICENSE`, `CODE_OF_CONDUCT.md`, or `SECURITY.md`.
+- Do not disclose security issues in an issue or PR; follow `SECURITY.md`.
 
 ## External references
 
@@ -42,4 +45,7 @@ Use Node.js 20+ and npm. The root has no dependencies; do not add root dependenc
 | Workflow | `docs/workflow.md` |
 | Licensing | `docs/licensing.md` |
 | Agent brief + review | `docs/agent-workflow.md` |
+| Contribution rules | `CONTRIBUTING.md` |
+| PR checklist | `.github/PULL_REQUEST_TEMPLATE.md` |
+| Security reports | `SECURITY.md` |
 | Build logic | `scripts/build-site.mjs` |
