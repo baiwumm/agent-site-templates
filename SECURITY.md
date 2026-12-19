@@ -39,8 +39,9 @@ In scope:
 - **Build and validation scripts** — `scripts/build-site.mjs`, `scripts/lib/repo.mjs`,
   `scripts/validate.mjs`, `scripts/serve.mjs`: path traversal when copying templates, writes outside
   `_site/`, unsafe handling of untrusted `meta.json` values.
-- **CI and deployment** — `.github/workflows/ci.yml` and `pages.yml`: permission escalation, artifact
-  poisoning, injection through workflow inputs or event fields, action or toolchain integrity.
+- **CI and deployment** — `.github/workflows/ci.yml` and `automerge.yml`: permission escalation,
+  artifact poisoning, injection through workflow inputs or event fields, action or toolchain
+  integrity.
 - **Template build path** — a project template runs `npm ci` and `npm run build` in CI, which executes
   `package.json` lifecycle scripts from a pull request: lockfile tampering, dependency confusion,
   install scripts that reach the network or the runner's filesystem.

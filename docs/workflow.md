@@ -127,14 +127,14 @@ PR 模板会要求填写：
 - AI 参与说明：使用的工具，以及你本人审查了哪些部分
 - 已知限制或后续想法
 
-CI 会在 PR 上运行 `npm test`、`npm run validate`，再只构建改动过的模板并重新截图验证；共享脚本、站点代码等改动以及 `main` 上的提交会全量构建并对所有演示运行 `npm run screenshot -- --all`。未通过检查的 PR 不合并。
+CI 会在 PR 上运行 `npm test`、`npm run validate`，再只构建改动过的模板、重新截图并对每个改动模板做 1440/768/390 渲染检查；共享脚本、站点代码等改动以及 `main` 上的提交会全量构建并对所有演示做渲染检查。分支保护要求 Verify 检查通过才能合并。
 
 ## 6. CI 与发布
 
-- `.github/workflows/ci.yml`：在推送到 `main` 和 PR 上运行脚本测试与校验；PR 上用 `scripts/changed-templates.mjs` 判断受影响的模板，逐个 `--slug` 构建并用截图脚本重新生成预览（不提交回 PR），共享改动和 `main` 全量构建并执行 `screenshot --all`。
-- `.github/workflows/pages.yml`：在 `main` 和手动触发时校验、全量构建、执行 `screenshot --all` 确认所有演示可正常渲染，再把 `_site/` 发布到 GitHub Pages。
+- `.github/workflows/ci.yml`（"Verify and deploy"）：一条流水线、两道闸。Verify 任务在推送 `main` 和 PR 上运行脚本测试与校验；PR 用 `scripts/changed-templates.mjs` 只验证受影响的模板（构建、重新截图、并在 1440/768/390 宽度做渲染检查），`main` 全量构建并对所有演示做渲染检查；全部通过后，deploy 任务才把 `_site/` 发布到 GitHub Pages——部署不会早于验证。
+- `.github/workflows/automerge.yml`：给 Dependabot 的依赖 PR 自动开启合并（squash），Verify 通过即合并；人和 Agent 的模板 PR 不受影响，仍按策略人工合并。
 - `.github/CODEOWNERS`：自动向维护者请求评审。
-- `.github/dependabot.yml`：每周分组更新工作流里的 actions 版本和根目录的 `playwright-core`；模板依赖由模板 PR 自行升级。
+- `.github/dependabot.yml`：每周分组更新工作流 actions、根目录的 `playwright-core`，以及已收录的项目模板依赖（当前为 `templates/open-source-project-homepage`）；新增项目模板时同步加一条，删除模板时移除。
 - 构建脚本会逐个安装并构建项目型模板（`npm ci && npm run build`），然后生成：
   - `_site/index.html`：Gallery
   - `_site/<slug>/`：模板演示（旧的 `_site/templates/<slug>/` 仅保留跳转页）

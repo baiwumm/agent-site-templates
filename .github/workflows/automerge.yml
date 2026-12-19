@@ -1,0 +1,35 @@
+name: Automerge dependency updates
+
+# Dependabot PRs (workflow actions, root tooling, opted-in project templates) enable
+# auto-merge so they merge as soon as the Verify check passes. Template PRs from people
+# and agents are never touched: the merge stays manual by policy.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  enable-automerge:
+    name: Enable auto-merge for Dependabot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    steps:
+      - name: Enable auto-merge (squash)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.node_id }}
+        run: |
+          gh api --method PUT graphql -f query='
+            mutation($id: ID!) {
+              enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: SQUASH}) {
+                pullRequest { number }
+              }
+            }' -f id="$PR"

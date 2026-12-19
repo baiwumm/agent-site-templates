@@ -2,23 +2,10 @@ version: 2
 
 updates:
   # The root only has the screenshot tooling (playwright-core); the validator, tests, and
-  # build scripts use Node's standard library. Each project template owns its own
-  # package-lock.json and is bumped inside a template PR, which also re-runs validate and build.
-  #
-  # To opt a project template into weekly npm updates, add an entry like:
-  #
-  #   - package-ecosystem: npm
-  #     directory: /templates/<slug>
-  #     schedule:
-  #       interval: weekly
-  #       day: monday
-  #       time: "09:00"
-  #       timezone: Asia/Shanghai
-  #     open-pull-requests-limit: 3
-  #     commit-message:
-  #       prefix: "chore(deps)"
-  #
-  # Keep that entry in sync when the template folder is renamed or removed.
+  # build scripts use Node's standard library. Each project template opts in with its own
+  # entry below: Dependabot PRs touch only that template, the Verify pipeline re-runs
+  # validate/build/render-checks for it, and the automerge workflow merges once green.
+  # Add one entry per project template; remove it when the template folder goes away.
 
   # Root devDependency: playwright-core, used only by scripts/screenshot.mjs.
   - package-ecosystem: npm
@@ -51,6 +38,24 @@ updates:
       prefix: "ci(deps)"
     groups:
       actions-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+
+  # open-source-project-homepage (Vite + React): weekly grouped minor/patch updates.
+  - package-ecosystem: npm
+    directory: /templates/open-source-project-homepage
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      template-minor-patch:
         applies-to: version-updates
         update-types:
           - minor

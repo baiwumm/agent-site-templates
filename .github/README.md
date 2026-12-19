@@ -7,8 +7,8 @@ for contributors who need to know where a rule comes from.
 
 | Path | Purpose |
 | --- | --- |
-| `workflows/ci.yml` | On push to `main` and on every pull request: installs root tooling, runs `npm test` and `npm run validate`, then builds and re-captures every changed template on PRs (`scripts/changed-templates.mjs`); shared changes and `main` build everything and run the screenshot check on every demo. Read-only token. |
-| `workflows/pages.yml` | On push to `main` and manual dispatch: validate, build `_site/`, verify every demo renders with the screenshot script, then deploy to GitHub Pages. |
+| `workflows/ci.yml` | One gated pipeline ("Verify and deploy"): `npm test`, `npm run validate`, then build and render-check — pull requests cover only the templates they touch (`scripts/changed-templates.mjs`), pushes to `main` build everything and render-check every demo at 1440/768/390 before the dependent deploy job publishes `_site/` to GitHub Pages. Verify holds a read-only token; deploy rights live only in the deploy job. |
+| `workflows/automerge.yml` | Enables auto-merge (squash) on Dependabot pull requests so dependency updates land as soon as Verify passes. Never touches human or agent PRs — those merge manually by policy. |
 | `ISSUE_TEMPLATE/template-idea.yml` | Form for proposing a new template: title, category, concept, scope, visual direction, assets, stack, and who builds it. |
 | `ISSUE_TEMPLATE/bug-report.yml` | Form for reproducible problems in the gallery, a demo, the scripts, Pages, or docs. |
 | `ISSUE_TEMPLATE/feature-request.yml` | Form for improvements to the gallery, pipeline, docs, CI, or contribution process. |

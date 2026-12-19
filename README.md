@@ -10,8 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml/badge.svg?branch=main&style=flat-square" alt="CI" /></a>
-  <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/pages.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/pages.yml/badge.svg?branch=main&style=flat-square" alt="Pages deployment" /></a>
+  <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml/badge.svg?branch=main&style=flat-square" alt="Verify and deploy" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-15120f?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20.19-15120f?style=flat-square" alt="Node.js 20.19 or newer" />
   <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-15120f?style=flat-square" alt="Pull requests welcome" /></a>
@@ -108,6 +107,9 @@ npm run build
 # Capture the 1440×900 previews from the built demos (needs npm install and Chrome or Edge)
 npm run screenshot -- --slug <slug>   # one template; use --all after a full build
 
+# Verify a demo renders at 1440 / 768 / 390 without errors or overflow (writes nothing)
+npm run screenshot -- --slug <slug> --check
+
 # Preview the generated site at http://127.0.0.1:4173
 npm run preview
 ```
@@ -137,11 +139,11 @@ its own `build` script; a static template is copied as-is.
 - **Demo paths are relative.** The site is published on a sub-path (`/<slug>/`), so a template that
   uses a bundled absolute path such as `/assets/app.js` breaks once deployed. Vite templates set
   `base: './'`; other frameworks need the equivalent.
-- **CI and deploy.** `.github/workflows/ci.yml` runs the tests and validation on pushes to `main`
-  and on every pull request. Pull requests build only the templates they touch and regenerate those
-  previews; pushes to `main` build the whole gallery and run the screenshot check on every demo.
-  `.github/workflows/pages.yml` repeats validation, the full build, and the screenshot check before
-  publishing `_site/` to GitHub Pages.
+- **CI and deploy.** `.github/workflows/ci.yml` ("Verify and deploy") is one gated pipeline: the
+  tests and validation run, then build and render checks — pull requests cover only the templates
+  they touch, pushes to `main` build the whole gallery and render-check every demo at 1440/768/390
+  before the deploy job publishes `_site/` to GitHub Pages. `.github/workflows/automerge.yml`
+  enables auto-merge for Dependabot's dependency pull requests; template PRs always merge manually.
 
 The first deployment needs one manual step: **Settings → Pages → Source → GitHub Actions**
 (`configure-pages` cannot enable Pages without a personal access token). After that, every push to

@@ -59,10 +59,11 @@ npm run preview    # serve _site/ at http://127.0.0.1:4173
 ```
 
 Run `validate` and `build` before pushing, `test` whenever you touch `scripts/` or `schema/`, and
-`screenshot` whenever a template's visual changes. CI runs the tests and `validate` on pushes to
-`main` and every pull request; pull requests build only the templates they change and regenerate
-those previews, while `main` builds everything and runs `screenshot -- --all`. A PR without a green
-CI run is not merged. If a check fails locally, fix it — do not rely on CI to find it.
+`screenshot` whenever a template's visual changes. The pipeline (`ci.yml`) runs the tests,
+`validate`, a build, and render checks on pushes to `main` and every pull request; pull requests
+cover only the templates they change, while `main` builds everything and render-checks every demo
+at 1440/768/390 before deploy. A PR without a green Verify check is not merged — branch protection
+enforces it. If a check fails locally, fix it — do not rely on CI to find it.
 
 ## Adding a template
 

@@ -46,7 +46,7 @@ async function main() {
     runNpm(['run', 'screenshot', '--', '--slug', options.slug], 'screenshot');
     // Rebuild so the fresh preview lands in _site/previews and the local gallery is complete.
     runNpm(['run', 'build', '--', '--slug', options.slug], 'rebuild');
-    const report = check();
+    const report = check(options);
     const answers = await review(ask, options);
     summarize(options, report);
     await openPullRequest(ask, options, answers);
@@ -302,7 +302,7 @@ function syncIndex(options) {
   console.log(updated.length === 0 ? '  index already up to date' : `  updated ${updated.join(' and ')}`);
 }
 
-function check() {
+function check(options) {
   console.log('\n▸ Final validation');
   const report = validateRepository();
 
@@ -318,6 +318,11 @@ function check() {
   }
 
   console.log(`  ✓ ${report.count} template(s) valid`);
+
+  // The part of the acceptance checklist a machine can verify: three widths, no
+  // horizontal overflow, no page or console errors, no failed resources.
+  runNpm(['run', 'screenshot', '--', '--slug', options.slug, '--check'], 'render check');
+
   return report;
 }
 

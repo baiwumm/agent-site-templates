@@ -31,7 +31,7 @@ async function main() {
   const slugs = options.all ? listTemplateDirs() : [options.slug];
 
   if (slugs.length === 0) {
-    console.log('No templates to capture.');
+    console.log(options.check ? 'No templates to check.' : 'No templates to capture.');
     return;
   }
 
@@ -40,7 +40,7 @@ async function main() {
 
   for (const slug of slugs) {
     try {
-      targets.push(prepareTarget(slug));
+      targets.push(prepareTarget(slug, { checkOnly: options.check }));
     } catch (error) {
       if (!options.all) throw error;
       failures.push(`${slug}: ${error.message}`);
@@ -65,7 +65,11 @@ async function main() {
 
       for (const target of targets) {
         try {
-          await captureTemplate(browser, port, target, options.wait);
+          if (options.check) {
+            await checkTemplate(browser, port, target, options.wait);
+          } else {
+            await captureTemplate(browser, port, target, options.wait);
+          }
         } catch (error) {
           if (!options.all) throw error;
           failures.push(`${target.slug}: ${error.message}`);
@@ -84,7 +88,7 @@ async function main() {
   }
 }
 
-function prepareTarget(slug) {
+function prepareTarget(slug, { checkOnly = false } = {}) {
   const templateDir = path.join(TEMPLATES_DIR, slug);
   const metaPath = path.join(templateDir, 'meta.json');
 
@@ -100,6 +104,20 @@ function prepareTarget(slug) {
     throw new Error(`templates/${slug}/meta.json is not valid JSON: ${error.message}`);
   }
 
+  const demoEntry = path.join(OUTPUT_DIR, slug, 'index.html');
+
+  if (!existsSync(demoEntry)) {
+    throw new Error(
+      `_site/${slug}/index.html not found; run "npm run build -- --slug ${slug}" first`,
+    );
+  }
+
+  if (checkOnly) {
+    // --check verifies the built demo and writes nothing, so it has no preview
+    // requirements; it works for templates whose preview was never captured.
+    return { slug, checkOnly: true };
+  }
+
   if (!meta || typeof meta !== 'object' || typeof meta.preview !== 'string' || !isSafeRelativePath(meta.preview)) {
     throw new Error(`templates/${slug}/meta.json has an unsafe or missing "preview" path`);
   }
@@ -113,15 +131,123 @@ function prepareTarget(slug) {
     );
   }
 
-  const demoEntry = path.join(OUTPUT_DIR, slug, 'index.html');
+  return { slug, previewPath, extension };
+}
 
-  if (!existsSync(demoEntry)) {
-    throw new Error(
-      `_site/${slug}/index.html not found; run "npm run build -- --slug ${slug}" first`,
-    );
+// The widths every demo must render without horizontal overflow. 1440 matches the
+// preview; 768 and 390 cover tablet and phone as required by the workflow docs.
+const CHECK_WIDTHS = [1440, 768, 390];
+
+/**
+ * Loads the demo at one viewport width and collects everything the acceptance checklist
+ * can detect automatically: uncaught page errors, console errors, failed resources, and
+ * horizontal overflow. Returns the problems; the caller decides how to report them.
+ */
+async function visitAndCollect(page, url, width, waitMs) {
+  await page.setViewportSize({ width, height: PREVIEW_HEIGHT });
+
+  const problems = [];
+  const pageErrors = [];
+  const consoleErrors = [];
+  const failedResources = [];
+
+  const onPageError = (error) => pageErrors.push(error.message);
+  const onConsole = (message) => {
+    // "Failed to load resource" lines mirror network failures already caught by the
+    // response/requestfailed handlers (with the favicon exemption); keeping them here
+    // would double-report and break the favicon exception for pages without an icon.
+    if (message.type() === 'error' && !/^Failed to load resource/.test(message.text())) {
+      consoleErrors.push(message.text());
+    }
+  };
+  const onResponse = (response) => {
+    const resourceUrl = new URL(response.url());
+    if (response.status() >= 400 && !resourceUrl.pathname.endsWith('/favicon.ico')) {
+      failedResources.push(`${response.status()} ${response.url()}`);
+    }
+  };
+  const onRequestFailed = (request) => {
+    const reason = request.failure()?.errorText;
+    failedResources.push(`failed ${request.url()}${reason ? ` (${reason})` : ''}`);
+  };
+
+  page.on('pageerror', onPageError);
+  page.on('console', onConsole);
+  page.on('response', onResponse);
+  page.on('requestfailed', onRequestFailed);
+
+  try {
+    await page.goto(url, { waitUntil: 'networkidle', timeout: 45_000 });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+
+    if (waitMs > 0) await page.waitForTimeout(waitMs);
+
+    if (pageErrors.length > 0) {
+      problems.push(`page errors:\n    - ${pageErrors.join('\n    - ')}`);
+    }
+
+    if (consoleErrors.length > 0) {
+      problems.push(`console errors:\n    - ${consoleErrors.join('\n    - ')}`);
+    }
+
+    if (failedResources.length > 0) {
+      problems.push(`failed resources:\n    - ${failedResources.join('\n    - ')}`);
+    }
+
+    const layout = await page.evaluate(() => {
+      const document = window.document;
+      const scrollWidth = Math.max(
+        document.documentElement.scrollWidth,
+        document.body ? document.body.scrollWidth : 0,
+      );
+      return { scrollWidth, viewportWidth: window.innerWidth };
+    });
+
+    if (layout.scrollWidth > layout.viewportWidth + 1) {
+      problems.push(
+        `horizontal overflow at ${width}px (scroll width ${layout.scrollWidth} > viewport ${layout.viewportWidth})`,
+      );
+    }
+  } finally {
+    page.off('pageerror', onPageError);
+    page.off('console', onConsole);
+    page.off('response', onResponse);
+    page.off('requestfailed', onRequestFailed);
   }
 
-  return { slug, previewPath, extension };
+  return problems;
+}
+
+/**
+ * --check: verify the built demo renders at 1440 / 768 / 390 without errors or
+ * horizontal overflow. Writes nothing, so it also works before a preview exists.
+ */
+async function checkTemplate(browser, port, target, waitMs) {
+  const context = await browser.newContext({
+    viewport: { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT },
+    deviceScaleFactor: 1,
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  });
+
+  try {
+    const page = await context.newPage();
+    const problems = [];
+
+    for (const width of CHECK_WIDTHS) {
+      problems.push(
+        ...(await visitAndCollect(page, `http://${HOST}:${port}/${target.slug}/`, width, waitMs)),
+      );
+    }
+
+    if (problems.length > 0) {
+      throw new Error(`render checks failed:\n  - ${problems.join('\n  - ')}`);
+    }
+
+    console.log(`✓ templates/${target.slug}: renders clean at ${CHECK_WIDTHS.join(' / ')} px`);
+  } finally {
+    await context.close().catch(() => {});
+  }
 }
 
 async function captureTemplate(browser, port, target, waitMs) {
@@ -134,33 +260,11 @@ async function captureTemplate(browser, port, target, waitMs) {
 
   try {
     const page = await context.newPage();
-    const pageErrors = [];
-    const failedResources = [];
 
-    page.on('pageerror', (error) => pageErrors.push(error.message));
-    page.on('response', (response) => {
-      const url = new URL(response.url());
-      if (response.status() >= 400 && !url.pathname.endsWith('/favicon.ico')) {
-        failedResources.push(`${response.status()} ${response.url()}`);
-      }
-    });
-    page.on('requestfailed', (request) => {
-      const reason = request.failure()?.errorText;
-      failedResources.push(`failed ${request.url()}${reason ? ` (${reason})` : ''}`);
-    });
+    const problems = await visitAndCollect(page, `http://${HOST}:${port}/${target.slug}/`, PREVIEW_WIDTH, waitMs);
 
-    const url = `http://${HOST}:${port}/${target.slug}/`;
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 45_000 });
-    await page.evaluate(() => document.fonts.ready.then(() => true));
-
-    if (waitMs > 0) await page.waitForTimeout(waitMs);
-
-    if (pageErrors.length > 0) {
-      throw new Error(`the demo threw while rendering:\n  - ${pageErrors.join('\n  - ')}`);
-    }
-
-    if (failedResources.length > 0) {
-      throw new Error(`the demo requested resources that failed:\n  - ${failedResources.join('\n  - ')}`);
+    if (problems.length > 0) {
+      throw new Error(`the demo failed its render checks:\n  - ${problems.join('\n  - ')}`);
     }
 
     const size = await page.evaluate(() => ({
@@ -243,7 +347,7 @@ async function capture(page, context, extension) {
 }
 
 function parseArgs(argv) {
-  const options = { slug: null, all: false, wait: 400 };
+  const options = { slug: null, all: false, check: false, wait: 400 };
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
@@ -255,16 +359,21 @@ function parseArgs(argv) {
       options.slug = argument.slice('--slug='.length);
     } else if (argument === '--all') {
       options.all = true;
+    } else if (argument === '--check') {
+      options.check = true;
     } else if (argument === '--wait' && argv[index + 1]) {
       options.wait = Number(argv[index + 1]);
       index += 1;
     } else if (argument === '--help' || argument === '-h') {
-      console.log('Usage: npm run screenshot -- --slug <template-slug> [--wait <ms>]');
-      console.log('       npm run screenshot -- --all [--wait <ms>]');
+      console.log('Usage: npm run screenshot -- --slug <template-slug> [--check] [--wait <ms>]');
+      console.log('       npm run screenshot -- --all [--check] [--wait <ms>]');
+      console.log();
+      console.log('  --check  verify the demo renders at 1440 / 768 / 390 px without errors,');
+      console.log('           failed resources, or horizontal overflow; writes no files');
       process.exit(0);
     } else {
       throw new Error(
-        `unknown argument "${argument}"; usage: npm run screenshot -- --slug <template-slug> | --all [--wait <ms>]`,
+        `unknown argument "${argument}"; usage: npm run screenshot -- --slug <template-slug> | --all [--check] [--wait <ms>]`,
       );
     }
   }

@@ -10,8 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml/badge.svg?branch=main&style=flat-square" alt="CI" /></a>
-  <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/pages.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/pages.yml/badge.svg?branch=main&style=flat-square" alt="Pages 部署" /></a>
+  <a href="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml"><img src="https://github.com/baiwumm/agent-site-templates/actions/workflows/ci.yml/badge.svg?branch=main&style=flat-square" alt="Verify and deploy" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-15120f?style=flat-square" alt="MIT 许可证" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20.19-15120f?style=flat-square" alt="Node.js 20.19 或更高版本" />
   <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-15120f?style=flat-square" alt="欢迎提交 PR" /></a>
@@ -103,6 +102,9 @@ npm run build
 # 从构建好的演示截取 1440×900 预览图（需先 npm install，并装有 Chrome 或 Edge）
 npm run screenshot -- --slug <slug>   # 单个模板；全量构建后用 --all
 
+# 验证演示在 1440 / 768 / 390 宽度下无报错、无横向溢出（不写文件）
+npm run screenshot -- --slug <slug> --check
+
 # 预览生成结果，http://127.0.0.1:4173
 npm run preview
 ```
@@ -125,9 +127,10 @@ npm run preview
   `--all` 截取构建结果里的全部模板。
 - **演示路径必须是相对路径。** 站点发布在子路径（`/<slug>/`）下，使用 `/assets/app.js` 这类根绝对路径的
   模板上线后会 404。Vite 模板设置 `base: './'`，其他框架需要等效配置。
-- **CI 与发布。** `.github/workflows/ci.yml` 在推送到 `main` 和每个 PR 上运行测试与校验；PR 只构建改动过的
-  模板并重新截图验证，推送到 `main` 时全量构建并对所有演示运行截图检查。`.github/workflows/pages.yml`
-  在发布前重复校验、全量构建和截图检查，然后才把 `_site/` 发布到 GitHub Pages。
+- **CI 与发布。** `.github/workflows/ci.yml`（"Verify and deploy"）是一条带闸门的流水线：运行测试与校验，
+  再构建并做渲染检查——PR 只覆盖改动过的模板，推送到 `main` 时全量构建并在 1440/768/390 宽度检查所有演示，
+  全部通过后 deploy 任务才把 `_site/` 发布到 GitHub Pages。`.github/workflows/automerge.yml` 给
+  Dependabot 的依赖 PR 自动开启合并；模板 PR 始终人工合并。
 
 首次发布需要手动设置一次：**Settings → Pages → Source → GitHub Actions**
 （`configure-pages` 没有个人访问令牌时无法自动启用 Pages）。之后每次推送到 `main` 都会自动发布。

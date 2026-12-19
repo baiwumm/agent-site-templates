@@ -1,4 +1,4 @@
-name: CI
+name: Verify and deploy
 
 on:
   push:
@@ -10,12 +10,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: verify-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  validate-and-build:
-    name: Validate and build
+  verify:
+    name: Verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -56,19 +56,49 @@ jobs:
           fi
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
 
-      # Pull requests build only the templates they touch and regenerate each preview to
-      # prove the screenshot pipeline works. Anything shared, and every push to main,
-      # builds the whole gallery and verifies every demo with the screenshot script.
-      - name: Build affected templates
+      # Pull requests build and re-capture only the templates they touch, then run the
+      # render checks at 1440 / 768 / 390. A push to main builds the whole gallery and
+      # render-checks every demo; only then does the deploy job publish _site/.
+      - name: Verify affected templates
         env:
           TARGETS: ${{ steps.targets.outputs.targets }}
         run: |
           if [ "$TARGETS" = "all" ]; then
             npm run build
-            npm run screenshot -- --all
-            exit 0
+            npm run screenshot -- --all --check
+          else
+            for slug in $TARGETS; do
+              npm run build -- --slug "$slug"
+              npm run screenshot -- --slug "$slug"
+              npm run screenshot -- --slug "$slug" --check
+            done
           fi
-          for slug in $TARGETS; do
-            npm run build -- --slug "$slug"
-            npm run screenshot -- --slug "$slug"
-          done
+
+      # The build installs and runs template code, so this job must not hold deploy
+      # rights; the artifact is the only thing the deploy job receives from it.
+      - name: Upload Pages artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy gallery
+    needs: verify
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

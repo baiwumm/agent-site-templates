@@ -12,6 +12,7 @@
 | Build one template only | `npm run build -- --slug <slug>` |
 | Capture a template preview | `npm run screenshot -- --slug <slug>` |
 | Capture every preview after a full build | `npm run screenshot -- --all` |
+| Verify demo rendering at 1440/768/390 (no writes) | `npm run screenshot -- --slug <slug> --check` |
 | Preview after build | `npm run preview` |
 
 Use Node.js 20.19+ or 22.12+ and npm. The validator, tests, and build scripts use only Node's
