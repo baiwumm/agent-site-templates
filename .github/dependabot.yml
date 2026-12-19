@@ -1,9 +1,9 @@
 version: 2
 
 updates:
-  # The gallery, validator, and build scripts have no root npm dependencies, so there is nothing
-  # for Dependabot to update at `/`. Each project template owns its own package-lock.json and is
-  # bumped inside a template PR, which also re-runs validate and build.
+  # The root only has the screenshot tooling (playwright-core); the validator, tests, and
+  # build scripts use Node's standard library. Each project template owns its own
+  # package-lock.json and is bumped inside a template PR, which also re-runs validate and build.
   #
   # To opt a project template into weekly npm updates, add an entry like:
   #
@@ -19,6 +19,24 @@ updates:
   #       prefix: "chore(deps)"
   #
   # Keep that entry in sync when the template folder is renamed or removed.
+
+  # Root devDependency: playwright-core, used only by scripts/screenshot.mjs.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      root-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
 
   # Workflow actions are pinned by major tag; this keeps them current.
   - package-ecosystem: github-actions

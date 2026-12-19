@@ -29,12 +29,22 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            templates/*/package-lock.json
+
+      - name: Install root tooling
+        run: npm ci --no-audit --no-fund
 
       - name: Validate templates
         run: npm run validate
 
       - name: Build the gallery
         run: npm run build
+
+      - name: Verify demos render
+        run: npm run screenshot -- --all
 
       - name: Configure Pages
         uses: actions/configure-pages@v6

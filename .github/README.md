@@ -7,14 +7,14 @@ for contributors who need to know where a rule comes from.
 
 | Path | Purpose |
 | --- | --- |
-| `workflows/ci.yml` | On push to `main` and on every pull request: `npm run validate` then `npm run build`. Read-only token. |
-| `workflows/pages.yml` | On push to `main` and manual dispatch: rebuild `_site/` and deploy it to GitHub Pages. |
+| `workflows/ci.yml` | On push to `main` and on every pull request: installs root tooling, runs `npm test` and `npm run validate`, then builds and re-captures every changed template on PRs (`scripts/changed-templates.mjs`); shared changes and `main` build everything and run the screenshot check on every demo. Read-only token. |
+| `workflows/pages.yml` | On push to `main` and manual dispatch: validate, build `_site/`, verify every demo renders with the screenshot script, then deploy to GitHub Pages. |
 | `ISSUE_TEMPLATE/template-idea.yml` | Form for proposing a new template: title, category, concept, scope, visual direction, assets, stack, and who builds it. |
 | `ISSUE_TEMPLATE/bug-report.yml` | Form for reproducible problems in the gallery, a demo, the scripts, Pages, or docs. |
 | `ISSUE_TEMPLATE/feature-request.yml` | Form for improvements to the gallery, pipeline, docs, CI, or contribution process. |
 | `ISSUE_TEMPLATE/config.yml` | Disables blank issues and routes readers to the spec, workflow, licensing policy, gallery, and private security reporting. |
 | `PULL_REQUEST_TEMPLATE.md` | The checklist a PR must satisfy: type of change, template checks, shared-change checks, verification output, AI disclosure. |
-| `dependabot.yml` | Weekly grouped updates for the workflow actions. Templates own their own lockfiles. |
+| `dependabot.yml` | Weekly grouped updates for the workflow actions and the root devDependency (`playwright-core`). Templates own their own lockfiles. |
 | `CODEOWNERS` | Requests review from the maintainer for every path. |
 
 Issues and pull requests are the contribution surface; see [`../CONTRIBUTING.md`](../CONTRIBUTING.md)

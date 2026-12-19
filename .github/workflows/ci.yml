@@ -21,14 +21,54 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # changed-templates.mjs diffs the pull request against its base commit.
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            templates/*/package-lock.json
+
+      - name: Install root tooling
+        run: npm ci --no-audit --no-fund
+
+      - name: Run script tests
+        run: npm test
 
       - name: Validate templates
         run: npm run validate
 
-      - name: Build the gallery
-        run: npm run build
+      - name: Resolve build targets
+        id: targets
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            targets="$(node scripts/changed-templates.mjs "$BASE_SHA")"
+          else
+            targets="all"
+          fi
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+
+      # Pull requests build only the templates they touch and regenerate each preview to
+      # prove the screenshot pipeline works. Anything shared, and every push to main,
+      # builds the whole gallery and verifies every demo with the screenshot script.
+      - name: Build affected templates
+        env:
+          TARGETS: ${{ steps.targets.outputs.targets }}
+        run: |
+          if [ "$TARGETS" = "all" ]; then
+            npm run build
+            npm run screenshot -- --all
+            exit 0
+          fi
+          for slug in $TARGETS; do
+            npm run build -- --slug "$slug"
+            npm run screenshot -- --slug "$slug"
+          done
