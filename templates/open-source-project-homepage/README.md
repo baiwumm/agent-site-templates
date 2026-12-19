@@ -60,7 +60,18 @@ All copy lives in `src/content.ts`.
 - Figures marked `(sample)` in the counters, the star chip and the footer note are placeholders. Replace them or remove them before publishing.
 - The first maintainer is the library's author (`baiwumm`); the other seven are fictional placeholders. Swap them in `src/content.ts` or delete `#humans`.
 - The changelog entries are illustrative semver notes.
-- Links point at the real `theme-switch-animation` repository, docs, npm page and issues; the VibeFather credit link is required by the template licence.
+- Links point at the real `theme-switch-animation` repository, docs, npm page and issues. The footer
+  link to VibeFather is an inspiration credit, not a licence requirement; see "Build history".
+
+## Build history
+
+The first draft of this template was generated with a coding agent from a prompt copied from a
+commercial template gallery (VibeFather). That prompt is not in this repository: its licence does
+not allow redistribution, and the repository's [licensing policy](../../docs/licensing.md) forbids
+committing it. The implementation under `src/` was written for this template, and no source, copy,
+screenshot or artwork from the gallery is bundled. `prompt.md` was written afterwards from the
+finished implementation so the template can be reproduced without the third-party prompt. For these
+reasons `meta.json` declares the template as `inspired-by` the gallery page rather than `original`.
 
 ## Assets and credit
 
@@ -69,6 +80,7 @@ All copy lives in `src/content.ts`.
 - Framework marks: hand-drawn monochrome simplifications of the React, Vue, Svelte, Nuxt and Next.js marks (`src/components/FrameworkGlyphs.tsx`). These marks are trademarks of their respective projects; no official brand asset files are bundled.
 - The bracket mark and footer glyphs are drawn for this template; no logo files were copied.
 - Facts about the featured library come from its MIT-licensed source and docs. No code, layout, copy or artwork from that project is reproduced here.
+- Inspiration credit: the [VibeFather template page](https://vibefather.ai/t/open-source-project-homepage) is linked in the footer; nothing from it is bundled.
 - `preview.webp` is a 1440×900 screenshot of the built page; its numbers are the template's sample data.
 
 ## Known limits
