@@ -147,7 +147,7 @@ templates/<slug>/
 - `package.json` 必须定义 `scripts.build`。
 - 构建时在模板目录执行 `npm ci`，再执行 `npm run build`。
 - `meta.entry` 相对于 `buildOutput`（默认 `dist`）必须存在。
-- 构建产物中的所有本地资源路径必须是相对路径，因为演示会部署在站点根目录下的 `/<slug>/`（当前为 `https://templates.baiwumm.com/<slug>/`）。使用 Vite 时设置 `base: './'`；其他框架也需正确配置。
+- 构建产物中的所有本地资源路径必须是相对路径，因为演示会部署在站点根目录下的 `/<slug>`（当前为 `https://templates.baiwumm.com/<slug>`）。使用 Vite 时设置 `base: './'`；其他框架也需正确配置。
 - `node_modules/` 和构建输出目录不要提交到 git。
 - 使用 `npm` 作为包管理器，并提交 `package-lock.json`。
 
@@ -163,7 +163,7 @@ templates/<slug>/
   # 全量构建后可用 npm run screenshot -- --all 重新生成所有模板的预览图
   ```
 
-  脚本用本机 Chrome 或 Edge 无头打开 `/<slug>/`，视口 1440×900、强制减少动态效果；页面报错或资源加载失败会直接失败。它按 `meta.preview` 的扩展名写入 WebP / PNG / JPEG，WebP 超过 1 MB 会自动降低质量重编码。`--all` 会逐个检查全量构建结果，并在最后汇总失败的模板。不写 AVIF，但校验仍接受手工提供且尺寸正确的 AVIF。
+  脚本用本机 Chrome 或 Edge 无头打开 `/<slug>`，视口 1440×900、强制减少动态效果；页面报错或资源加载失败会直接失败。它按 `meta.preview` 的扩展名写入 WebP / PNG / JPEG，WebP 超过 1 MB 会自动降低质量重编码。`--all` 会逐个检查全量构建结果，并在最后汇总失败的模板。不写 AVIF，但校验仍接受手工提供且尺寸正确的 AVIF。
 - 推荐 WebP，也可用 PNG / JPEG。
 - 建议不超过 1 MB；硬性上限 2 MB。超过 1 MB 会产生警告，超过 2 MB 校验失败。
 - 不能使用参考网站的截图、付费模板预览图或设计稿代替实际构建。

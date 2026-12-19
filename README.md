@@ -27,13 +27,13 @@
 
 <!-- template-showcase:start -->
 <p align="center">
-  <a href="https://templates.baiwumm.com/open-source-project-homepage/">
-    <img src="templates/open-source-project-homepage/preview.webp" width="720" alt="Open Source Project Homepage template preview" />
+  <a href="https://templates.baiwumm.com/tactile-bento-personal-card">
+    <img src="templates/tactile-bento-personal-card/preview.webp" width="720" alt="Tactile Bento Personal Card template preview" />
   </a>
   <br />
   <sub>
-    <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
-    Vite + React + TypeScript + Tailwind CSS + Motion, original implementation, inspired by an external reference, live on GitHub Pages
+    <a href="templates/tactile-bento-personal-card/">Tactile Bento Personal Card</a> —
+    Vite + React + TypeScript + Tailwind CSS, original implementation, inspired by an external reference, live on GitHub Pages
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -63,7 +63,7 @@ and check the result yourself. Nothing here is a scraped or paid template — th
 | `preview.<ext>` | A 1440×900 screenshot of the built page, not of a reference site (WebP preferred). |
 | Source | The site itself: a static folder, or a project with `package.json` and a committed `package-lock.json`. |
 
-Every template is also served at `https://templates.baiwumm.com/<slug>/`.
+Every template is also served at `https://templates.baiwumm.com/<slug>`.
 
 ## The library
 
@@ -75,7 +75,8 @@ category filters.
 <!-- template-table:start -->
 | Template | Category | Stack | Demo | Source |
 | --- | --- | --- | --- | --- |
-| **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/open-source-project-homepage/) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
+| **Tactile Bento Personal Card** | Portfolio | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
+| **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 <!-- template-table:end -->
 
 A machine-readable version is published as `templates.json` next to the gallery, with demo, source,
@@ -132,11 +133,11 @@ its own `build` script; a static template is copied as-is.
   writes `_site/templates.json`. It also emits `sitemap.xml`, `robots.txt`, and a branded
   `404.html` for GitHub Pages.
 - **Screenshots** ([`scripts/screenshot.mjs`](scripts/screenshot.mjs)): the screenshot script serves
-  `_site/`, opens `/<slug>/` in headless Chrome or Edge at 1440×900 with reduced motion, fails on
+  `_site/`, opens `/<slug>` in headless Chrome or Edge at 1440×900 with reduced motion, fails on
   page errors or failed resources, and writes `meta.preview` (WebP is re-encoded at a lower quality
   if it tops 1 MB). Run the build first; `--slug <slug>` captures one template and `--all` captures
   every template in the built site.
-- **Demo paths are relative.** The site is published on a sub-path (`/<slug>/`), so a template that
+- **Demo paths are relative.** The site is published on a sub-path (`/<slug>`), so a template that
   uses a bundled absolute path such as `/assets/app.js` breaks once deployed. Vite templates set
   `base: './'`; other frameworks need the equivalent.
 - **CI and deploy.** `.github/workflows/ci.yml` ("Verify and deploy") is one gated pipeline: the
@@ -162,7 +163,7 @@ One template = one folder under `templates/<slug>/` + one branch + one pull requ
 4. Build it yourself, or hand [`docs/agent-workflow.md`](docs/agent-workflow.md) to a coding agent
    (Claude Code, Codex, Cursor, and so on).
 5. Run `npm run validate`, `npm run build`, and `npm run preview`, then check the demo under
-   `http://127.0.0.1:4173/<slug>/`. Generate the preview image with
+   `http://127.0.0.1:4173/<slug>`. Generate the preview image with
    `npm run screenshot -- --slug <slug>` — do not crop it by hand.
 6. Open a PR with the checklist filled in. Merging to `main` publishes the demo.
 

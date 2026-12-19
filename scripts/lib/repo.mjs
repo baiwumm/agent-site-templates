@@ -46,7 +46,7 @@ export const LICENSES = Object.freeze([
 export const SOURCE_TYPES = Object.freeze(['original', 'inspired-by', 'adapted']);
 export const PREVIEW_EXTENSIONS = Object.freeze(['.webp', '.png', '.jpg', '.jpeg', '.avif']);
 
-// Demos live at /<slug>/ on the site root, so these names would collide with generated paths.
+// Demos live at /<slug> on the site root, so these names would collide with generated paths.
 export const RESERVED_SLUGS = Object.freeze(
   new Set([
     'templates',

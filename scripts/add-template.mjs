@@ -330,7 +330,7 @@ function check(options) {
 
 async function review(ask, options) {
   console.log('\n▸ Review — three things only a person can confirm');
-  console.log(`  1. Open http://127.0.0.1:4173/${options.slug}/ (run "npm run preview" in another terminal).`);
+  console.log(`  1. Open http://127.0.0.1:4173/${options.slug} (run "npm run preview" in another terminal).`);
 
   const viewed = await askYesNo(ask, '  Have you reviewed the demo in a browser?', false);
   if (!viewed) {
@@ -379,7 +379,7 @@ async function openPullRequest(ask, options, answers) {
     `feat(template): add ${options.slug}`,
     '',
     `${meta.title} — ${meta.description}`,
-    `Demo after merge: https://templates.baiwumm.com/${options.slug}/`,
+    `Demo after merge: https://templates.baiwumm.com/${options.slug}`,
     '',
     ...commitBody(options, answers, meta),
     trailers,
@@ -455,7 +455,7 @@ Adds the \`${options.slug}\` template: ${meta.description}
 
 - **Slug:** ${options.slug}
 - **Category:** ${meta.category}
-- **Demo after merge:** https://templates.baiwumm.com/${options.slug}/
+- **Demo after merge:** https://templates.baiwumm.com/${options.slug}
 - **Source type:** ${sourceLine}
 - **Prompt source:** ${answers.promptFinal ? 'final brief, regenerated from the accepted build' : 'TODO — confirm before merge'}
 
@@ -463,7 +463,7 @@ Adds the \`${options.slug}\` template: ${meta.description}
 - [x] Preview generated with \`npm run screenshot -- --slug ${options.slug}\` (1440×900)
 - [x] Library index regenerated in \`README.md\` and \`README.zh-CN.md\` via \`npm run sync\`
 - [x] Demo reviewed in a browser at 1440 px before opening this PR
-- [ ] Asset paths are relative and work under \`/${options.slug}/\`
+- [ ] Asset paths are relative and work under \`/${options.slug}\`
 - [ ] Sections, interactions, and responsiveness match \`prompt.md\`
 
 ## Verification

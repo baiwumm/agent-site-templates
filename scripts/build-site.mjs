@@ -128,12 +128,12 @@ function main() {
     }
 
     // Keep links to the former /templates/<slug>/ URL working.
-    const liveUrl = new URL(`${slug}/`, siteUrl).href;
+    const liveUrl = new URL(slug, siteUrl).href;
     const legacyDir = path.join(OUTPUT_DIR, 'templates', slug);
     mkdirSync(legacyDir, { recursive: true });
     writeFileSync(
       path.join(legacyDir, 'index.html'),
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${escapeHtml(liveUrl)}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=../../${escapeHtml(slug)}/"></head><body><p>This demo moved to <a href="../../${escapeHtml(slug)}/">../../${escapeHtml(slug)}/</a>.</p></body></html>\n`,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${escapeHtml(liveUrl)}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=../../${escapeHtml(slug)}"></head><body><p>This demo moved to <a href="../../${escapeHtml(slug)}">../../${escapeHtml(slug)}</a>.</p></body></html>\n`,
     );
 
     const previewExt = path.extname(meta.preview).toLowerCase();
@@ -148,7 +148,7 @@ function main() {
 
     records.push({
       ...meta,
-      livePath: `${slug}/`,
+      livePath: slug,
       previewPath: `previews/${previewFile}`,
       sourceUrl: `${repoUrl}/tree/${mainBranch}/templates/${slug}`,
       promptUrl: `${repoUrl}/blob/${mainBranch}/templates/${slug}/prompt.md`,
