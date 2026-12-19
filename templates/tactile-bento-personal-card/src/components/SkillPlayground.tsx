@@ -34,7 +34,7 @@ export default function SkillPlayground() {
 
   return (
     <div className="mt-6">
-      <div className="flex min-h-[174px] flex-wrap content-start gap-2.5" aria-label={content.skills.title}>
+      <div className="flex min-h-43.5 flex-wrap content-start gap-2.5" aria-label={content.skills.title}>
         {items.map((item, index) => (
           <button
             key={item.name}
@@ -72,7 +72,7 @@ export default function SkillPlayground() {
               }
             }}
             aria-label={`${item.name}, priority ${index + 1}. Activate to prioritize.`}
-            className={`group inline-flex cursor-grab select-none items-center gap-1.5 rounded-full border px-3.5 py-2.5 font-display text-[11px] font-bold shadow-[0_2px_0_rgba(20,22,27,0.07)] transition duration-200 hover:-translate-y-0.5 hover:rotate-[-1deg] hover:shadow-md active:cursor-grabbing active:scale-95 ${item.className} ${dragging === index ? 'scale-95 opacity-35' : 'opacity-100'}`}
+            className={`group inline-flex cursor-grab select-none items-center gap-1.5 rounded-full border px-3.5 py-2.5 font-display text-[11px] font-bold shadow-[0_2px_0_rgba(20,22,27,0.07)] transition duration-200 hover:-translate-y-0.5 hover:-rotate-1 hover:shadow-md active:cursor-grabbing active:scale-95 ${item.className} ${dragging === index ? 'scale-95 opacity-35' : 'opacity-100'}`}
           >
             <GripVertical size={12} className="opacity-35 transition group-hover:opacity-70" />
             {item.name}

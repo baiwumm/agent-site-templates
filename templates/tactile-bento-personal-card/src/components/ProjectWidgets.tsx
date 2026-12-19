@@ -190,7 +190,7 @@ export function PulseTimerWidget() {
         <button
           type="button"
           onClick={toggleTimer}
-          className="group relative grid h-[136px] w-[136px] shrink-0 place-items-center rounded-full outline-offset-4 transition active:scale-95"
+          className="group relative grid h-34 w-34 shrink-0 place-items-center rounded-full outline-offset-4 transition active:scale-95"
           aria-label={running ? project.pause : project.start}
         >
           <svg viewBox="0 0 124 124" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">

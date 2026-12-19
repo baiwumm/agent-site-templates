@@ -6,6 +6,7 @@ import { locales } from '../../site/locales/index.mjs';
 import { scanTemplateContent } from './content-scan.mjs';
 import { hasIndexBlocks, staleIndexBlocks } from './readme-index.mjs';
 import { readImageSize } from './image-size.mjs';
+import { scanTemplateClasses } from './tailwind-classes.mjs';
 
 export const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const TEMPLATES_DIR = path.join(REPO_ROOT, 'templates');
@@ -477,6 +478,16 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR, { previewOptiona
 
   for (const finding of scanTemplateContent(dir, { skipRoots: skipDirs })) {
     errors.push(finding);
+  }
+
+  const seenClasses = new Set();
+  for (const issue of scanTemplateClasses(dir, { skipDirectories: [...skipDirs] })) {
+    const key = `${issue.file}\0${issue.found}\0${issue.replacement}`;
+    if (seenClasses.has(key)) continue;
+    seenClasses.add(key);
+    errors.push(
+      `non-canonical Tailwind class "${issue.found}" in ${issue.file}; use "${issue.replacement}"`,
+    );
   }
 
   return { slug, dir, meta, errors, warnings };

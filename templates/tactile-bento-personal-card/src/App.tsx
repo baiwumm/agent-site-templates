@@ -164,7 +164,7 @@ export default function App() {
               <a href="#top" className="shrink-0 font-mono text-[12px] font-medium tracking-[-0.04em] text-ink transition hover:text-cobalt sm:text-[13px]">
                 {content.profile.handle}
               </a>
-              <div className="flex items-center gap-1.5 rounded-full border border-emerald/20 bg-emerald/[0.07] px-2 py-1.5 sm:px-2.5" title={content.profile.availability}>
+              <div className="flex items-center gap-1.5 rounded-full border border-emerald/20 bg-emerald/7 px-2 py-1.5 sm:px-2.5" title={content.profile.availability}>
                 <span className="relative flex h-1.5 w-1.5 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald opacity-50" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald" />
@@ -180,7 +180,7 @@ export default function App() {
               <button type="button" onClick={printBio} aria-label={content.topbar.print} title={content.topbar.print} className="utility-button text-ink/60">
                 <Printer size={14} /><span className="hidden sm:inline">{content.topbar.print}</span>
               </button>
-              <button type="button" onClick={saveContact} aria-label={content.topbar.save} title={content.topbar.save} className="inline-flex h-9 items-center gap-1.5 rounded-control bg-cobalt px-2.5 font-display text-[10px] font-bold text-white shadow-[0_2px_0_#1749b5] transition hover:-translate-y-0.5 hover:bg-[#1d55d1] active:translate-y-0 active:scale-[0.98] sm:px-3.5">
+              <button type="button" onClick={saveContact} aria-label={content.topbar.save} title={content.topbar.save} className="inline-flex h-9 items-center gap-1.5 rounded-control bg-cobalt px-2.5 font-display text-[10px] font-bold text-white shadow-[0_2px_0_#1749b5] transition hover:-translate-y-0.5 hover:bg-[#1d55d1] active:translate-y-0 active:scale-98 sm:px-3.5">
                 <Download size={14} /><span className="hidden min-[420px]:inline">{content.topbar.save}</span>
               </button>
             </nav>
@@ -191,11 +191,11 @@ export default function App() {
               <article className="bento-tile p-5 sm:p-6 md:col-span-2 lg:col-span-7">
                 <div className="flex h-full flex-col">
                   <div className="grid flex-1 grid-cols-1 items-center gap-5 min-[420px]:grid-cols-[128px_1fr] sm:grid-cols-[168px_1fr] lg:grid-cols-[184px_1fr]">
-                    <div className="relative mx-auto w-full max-w-[210px] min-[420px]:max-w-none">
+                    <div className="relative mx-auto w-full max-w-52.5 min-[420px]:max-w-none">
                       <div className="portrait-frame relative overflow-hidden rounded-[18px] border border-[#E2D5C3] bg-[#F4E7D4]">
                         <Portrait />
                       </div>
-                      <div className="absolute -bottom-3 -right-2 rotate-[-4deg] rounded-lg border border-ink/10 bg-tangerine px-2.5 py-1.5 font-mono text-[7px] font-medium uppercase tracking-wider text-ink shadow-button sm:-right-3">
+                      <div className="absolute -bottom-3 -right-2 -rotate-4 rounded-lg border border-ink/10 bg-tangerine px-2.5 py-1.5 font-mono text-[7px] font-medium uppercase tracking-wider text-ink shadow-button sm:-right-3">
                         {content.hero.sticker}
                       </div>
                       <svg className="absolute -right-2 -top-3 h-7 w-7 text-cobalt" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -209,7 +209,7 @@ export default function App() {
                       </div>
                       <h1 className="font-display text-[34px] font-extrabold leading-[1.03] tracking-[-0.055em] text-ink sm:text-[40px] lg:text-[42px]">{content.profile.name}</h1>
                       <p className="mt-2 font-display text-[13px] font-bold leading-snug text-cobalt sm:text-[14px]">{content.profile.role}</p>
-                      <p className="mx-auto mt-3 max-w-[355px] text-[12px] leading-[1.65] text-ink/60 min-[420px]:mx-0">{content.hero.manifesto}</p>
+                      <p className="mx-auto mt-3 max-w-88.75 text-[12px] leading-[1.65] text-ink/60 min-[420px]:mx-0">{content.hero.manifesto}</p>
                       <div className="mt-5 flex flex-wrap justify-center gap-2 min-[420px]:justify-start">
                         <button type="button" onClick={() => openChat()} className="btn-primary">
                           <CalendarDays size={14} />{content.hero.primaryAction}<ArrowUpRight size={13} />
@@ -250,9 +250,9 @@ export default function App() {
                     <time className="font-mono text-[35px] font-medium leading-none tracking-[-0.075em] text-white sm:text-[39px]" dateTime={localDateTime(now)} aria-label={`${localTime(now)} ${localZone(now)}`}>
                       {hours}<span className="clock-colon">:</span>{minutes}<span className="clock-colon">:</span><span className="text-white/65">{seconds}</span>
                     </time>
-                    <span className="mb-0.5 hidden rounded-full bg-white/[0.06] px-2.5 py-1.5 font-mono text-[8px] text-white/60 min-[420px]:inline">{content.map.mood}</span>
+                    <span className="mb-0.5 hidden rounded-full bg-white/6 px-2.5 py-1.5 font-mono text-[8px] text-white/60 min-[420px]:inline">{content.map.mood}</span>
                   </div>
-                  <div className="relative mt-4 min-h-[205px] flex-1 overflow-hidden rounded-control border border-white/10 bg-[#1B1E25]">
+                  <div className="relative mt-4 min-h-51.25 flex-1 overflow-hidden rounded-control border border-white/10 bg-[#1B1E25]">
                     <CityMap />
                   </div>
                   <p className="mt-3 font-mono text-[8px] tracking-wide text-white/60">{content.map.footer}</p>
@@ -287,9 +287,9 @@ export default function App() {
                 <div className="mt-6 flex-1">
                   {content.career.roles.map((item, index) => (
                     <div key={item.years} className="group relative grid grid-cols-[64px_1fr] gap-3 pb-5 last:pb-0">
-                      {index < content.career.roles.length - 1 && <span className="absolute bottom-0 left-[72px] top-5 w-px bg-stone" />}
+                      {index < content.career.roles.length - 1 && <span className="absolute bottom-0 left-18 top-5 w-px bg-stone" />}
                       <span className="pt-0.5 font-mono text-[8px] font-medium tracking-[-0.04em] text-ink/60">{item.years}</span>
-                      <span className={`absolute left-[69px] top-1.5 h-[7px] w-[7px] rounded-full border-2 border-white ring-1 ring-stone ${index === 0 ? 'bg-cobalt' : 'bg-[#C8C3B8]'}`} />
+                      <span className={`absolute left-17.25 top-1.5 h-1.75 w-1.75 rounded-full border-2 border-white ring-1 ring-stone ${index === 0 ? 'bg-cobalt' : 'bg-[#C8C3B8]'}`} />
                       <div className="pl-3">
                         <h3 className="font-display text-[11px] font-bold leading-snug text-ink transition group-hover:text-cobalt">{item.role}</h3>
                         <p className="mt-1 text-[9px] leading-snug text-ink/60">{item.company}</p>
@@ -325,7 +325,7 @@ export default function App() {
                   </div>
                   <span className="rotate-3 rounded-lg bg-tangerine px-2.5 py-2 font-display text-[8px] font-extrabold uppercase tracking-wide text-ink shadow-[0_3px_0_#c74f06]">{content.social.sticker}</span>
                 </div>
-                <p className="relative mt-3 max-w-[390px] text-[11px] leading-relaxed text-white">{content.social.description}</p>
+                <p className="relative mt-3 max-w-97.5 text-[11px] leading-relaxed text-white">{content.social.description}</p>
 
                 <div className="relative mt-5 grid grid-cols-2 gap-2">
                   {content.social.links.map((link) => {
@@ -351,7 +351,7 @@ export default function App() {
                   </div>
                   <div className="mt-3 grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
                     {content.social.topics.map((topic) => (
-                      <button key={topic.name} type="button" onClick={() => openChat(topic.name)} className="group rounded-[9px] border border-stone bg-canvas px-2.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-tangerine/40 hover:bg-[#FFF7F1] active:scale-[0.98]">
+                      <button key={topic.name} type="button" onClick={() => openChat(topic.name)} className="group rounded-[9px] border border-stone bg-canvas px-2.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-tangerine/40 hover:bg-[#FFF7F1] active:scale-98">
                         <span className="flex items-center justify-between gap-1 font-display text-[9px] font-bold text-ink">{topic.name}<ArrowUpRight size={10} className="shrink-0 text-tangerine" /></span>
                         <span className="mt-1 block text-[7px] leading-snug text-ink/60">{topic.description}</span>
                       </button>
@@ -371,7 +371,7 @@ export default function App() {
           </footer>
         </div>
 
-        <div className={`fixed bottom-5 left-1/2 z-[90] w-max max-w-[calc(100vw-32px)] -translate-x-1/2 transition-all duration-300 ${toast ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`} role="status" aria-live="polite">
+        <div className={`fixed bottom-5 left-1/2 z-90 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 transition-all duration-300 ${toast ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`} role="status" aria-live="polite">
           <div className="flex items-center gap-2.5 rounded-full border border-white/10 bg-ink px-4 py-3 text-white shadow-2xl">
             <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${toast?.tone === 'cobalt' ? 'bg-cobalt' : 'bg-emerald'}`}><Check size={12} strokeWidth={3} /></span>
             <span className="text-[11px] font-medium">{toast?.message}</span>

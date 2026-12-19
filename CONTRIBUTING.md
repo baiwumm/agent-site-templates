@@ -91,6 +91,7 @@ A template cannot land if:
 - it copies a paid template's prompt, source, build kit, screenshot, or brand assets;
 - the demo needs root-absolute asset paths (`/assets/...`) and would break under `/<slug>`;
 - the preview image is a screenshot of a reference site rather than of the built page;
+- it uses a bracket Tailwind value that has an exact canonical utility (numeric spacing, slash opacity, numeric `rotate`/`scale`/`z`); see `docs/template-spec.md`;
 - the prompt is a placeholder, an outdated draft that no longer matches the accepted UI or interactions, or a copy of a restricted third-party prompt;
 - `node_modules/`, `dist/`, `_site/`, `.env` files, or local absolute paths are committed.
 

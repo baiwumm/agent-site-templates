@@ -102,7 +102,7 @@ export default function ChatDrawer({ open, initialTopic, onClose, onNotify }: Ch
   };
 
   return (
-    <div className={`screen-only fixed inset-0 z-[70] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} aria-hidden={!open}>
+    <div className={`screen-only fixed inset-0 z-70 ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} aria-hidden={!open}>
       <div
         className={`absolute inset-0 bg-ink/35 backdrop-blur-[3px] transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
         onClick={onClose}
@@ -112,7 +112,7 @@ export default function ChatDrawer({ open, initialTopic, onClose, onNotify }: Ch
         role="dialog"
         aria-modal="true"
         aria-labelledby="chat-title"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col border-l border-stone bg-canvas shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${open ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`absolute inset-y-0 right-0 flex w-full max-w-110 flex-col border-l border-stone bg-canvas shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${open ? 'translate-x-0' : 'translate-x-full'}`}
       >
         <div className="flex items-start justify-between border-b border-stone px-6 py-5 sm:px-7">
           <div>

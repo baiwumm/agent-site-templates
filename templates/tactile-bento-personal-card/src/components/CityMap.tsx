@@ -44,7 +44,7 @@ export default function CityMap() {
   };
 
   return (
-    <div className="relative h-full min-h-[240px] w-full select-none overflow-hidden bg-[#151411] text-[#efe2cc]">
+    <div className="relative h-full min-h-60 w-full select-none overflow-hidden bg-[#151411] text-[#efe2cc]">
       <svg
         className="absolute inset-0 h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         style={{

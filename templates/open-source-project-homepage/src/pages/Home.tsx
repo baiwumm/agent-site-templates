@@ -37,7 +37,7 @@ export function Home() {
                 </h1>
               </Reveal>
               <Reveal delay={0.1}>
-                <p className="pitch mx-auto mt-5 max-w-[620px]">{hero.pitch}</p>
+                <p className="pitch mx-auto mt-5 max-w-155">{hero.pitch}</p>
               </Reveal>
 
               <Reveal delay={0.15}>
