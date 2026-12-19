@@ -147,9 +147,24 @@ templates/<slug>/
 - `package.json` 必须定义 `scripts.build`。
 - 构建时在模板目录执行 `npm ci`，再执行 `npm run build`。
 - `meta.entry` 相对于 `buildOutput`（默认 `dist`）必须存在。
-- 构建产物中的所有本地资源路径必须是相对路径，因为演示会部署在站点根目录下的 `/<slug>/`（当前为 `https://templates.baiwumm.com/<slug>/`）。使用 Vite 时设置 `base: './'`；其他框架也需正确配置。
+- 构建产物中的所有本地资源路径必须是相对路径，因为演示会部署在站点根目录下的 `/<slug>`（当前为 `https://templates.baiwumm.com/<slug>`）。使用 Vite 时设置 `base: './'`；其他框架也需正确配置。
 - `node_modules/` 和构建输出目录不要提交到 git。
 - 使用 `npm` 作为包管理器，并提交 `package-lock.json`。
+
+## Tailwind 类名规范化
+
+模板使用 Tailwind 时，如果某个方括号任意值有精确的规范类名，必须写成规范类名；`npm run validate` 会拒绝可自动改写的情况。
+
+| 任意值 | 规范写法 | 规则 |
+| --- | --- | --- |
+| `max-w-[210px]` | `max-w-52.5` | 间距按 `px / 4` 换算 |
+| `min-h-[205px]` | `min-h-51.25` | 允许小数步长 |
+| `bg-white/[0.06]` | `bg-white/6` | 透明度小数换算为整数百分比 |
+| `rotate-[-4deg]` | `-rotate-4` | 负值保留前缀 `-` |
+| `active:scale-[0.98]` | `active:scale-98` | 缩放换算为百分比数字 |
+| `z-[70]` | `z-70` | z-index 使用整数 |
+
+颜色、阴影、grid 模板、字号、圆角、缓动曲线等没有精确规范类名的值继续使用方括号，例如 `text-[13px]`、`rounded-[18px]`、`grid-cols-[64px_1fr]`、`shadow-[...]`。
 
 ## 预览图
 
@@ -163,7 +178,7 @@ templates/<slug>/
   # 全量构建后可用 npm run screenshot -- --all 重新生成所有模板的预览图
   ```
 
-  脚本用本机 Chrome 或 Edge 无头打开 `/<slug>/`，视口 1440×900、强制减少动态效果；页面报错或资源加载失败会直接失败。它按 `meta.preview` 的扩展名写入 WebP / PNG / JPEG，WebP 超过 1 MB 会自动降低质量重编码。`--all` 会逐个检查全量构建结果，并在最后汇总失败的模板。不写 AVIF，但校验仍接受手工提供且尺寸正确的 AVIF。
+  脚本用本机 Chrome 或 Edge 无头打开 `/<slug>`，视口 1440×900、强制减少动态效果；页面报错或资源加载失败会直接失败。它按 `meta.preview` 的扩展名写入 WebP / PNG / JPEG，WebP 超过 1 MB 会自动降低质量重编码。`--all` 会逐个检查全量构建结果，并在最后汇总失败的模板。不写 AVIF，但校验仍接受手工提供且尺寸正确的 AVIF。
 - 推荐 WebP，也可用 PNG / JPEG。
 - 建议不超过 1 MB；硬性上限 2 MB。超过 1 MB 会产生警告，超过 2 MB 校验失败。
 - 不能使用参考网站的截图、付费模板预览图或设计稿代替实际构建。

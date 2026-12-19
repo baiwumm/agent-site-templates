@@ -96,7 +96,7 @@ the page must read and behave identically without them.
 - React 19 + TypeScript + Vite + Tailwind CSS 4 + Motion; `lucide-react` for interface icons,
   hand-drawn SVG for brand and framework marks. No official brand files.
 - Client-rendered by design: content needs JavaScript, there is no SSR.
-- The demo is served at `/<slug>/` on the site root, so Vite uses `base: './'` and every local asset
+- The demo is served at `/<slug>` on the site root, so Vite uses `base: './'` and every local asset
   path is relative.
 - Assets are original or permissively licensed; nothing is copied from a reference site.
 - `npm run validate` and `npm run build` must pass at the repository root.

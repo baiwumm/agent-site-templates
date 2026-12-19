@@ -74,7 +74,7 @@ enforces it. If a check fails locally, fix it — do not rely on CI to find it.
    `original`, `inspired-by` (needs `url`), or `adapted` (needs `url`, `license`, and `CREDITS.md`).
 4. Run `npm run validate` and fix every error; warnings about a preview above 1 MB are worth fixing
    too.
-5. Run `npm run build` and open `http://127.0.0.1:4173/<slug>/` — the preview server is the only
+5. Run `npm run build` and open `http://127.0.0.1:4173/<slug>` — the preview server is the only
    place that reproduces the sub-path hosting used in production.
 6. Generate the preview image with `npm run screenshot -- --slug <slug>`. The script opens the
    built demo in headless Chrome or Edge at 1440×900 and fails on page errors; the validator
@@ -89,8 +89,9 @@ enforces it. If a check fails locally, fix it — do not rely on CI to find it.
 A template cannot land if:
 
 - it copies a paid template's prompt, source, build kit, screenshot, or brand assets;
-- the demo needs root-absolute asset paths (`/assets/...`) and would break under `/<slug>/`;
+- the demo needs root-absolute asset paths (`/assets/...`) and would break under `/<slug>`;
 - the preview image is a screenshot of a reference site rather than of the built page;
+- it uses a bracket Tailwind value that has an exact canonical utility (numeric spacing, slash opacity, numeric `rotate`/`scale`/`z`); see `docs/template-spec.md`;
 - the prompt is a placeholder, an outdated draft that no longer matches the accepted UI or interactions, or a copy of a restricted third-party prompt;
 - `node_modules/`, `dist/`, `_site/`, `.env` files, or local absolute paths are committed.
 
@@ -218,7 +219,7 @@ and see [`SECURITY.md`](SECURITY.md) for scope and what to include.
 - 一个模板 = 一个目录 = 一条 `template/<slug>` 分支 = 一个 PR，不要一次提交多个模板。
 - 先读 `docs/workflow.md`、`docs/template-spec.md`、`docs/licensing.md` 与 `AGENTS.md`。
 - 提交前必须在仓库根目录跑通 `npm run validate`、`npm run build`，并用 `npm run preview` 打开
-  `http://127.0.0.1:4173/<slug>/` 检查子路径下的表现；改动 `scripts/` 或 `schema/` 时还要跑 `npm test`。
+  `http://127.0.0.1:4173/<slug>` 检查子路径下的表现；改动 `scripts/` 或 `schema/` 时还要跑 `npm test`。
 - 预览图用 `npm run screenshot -- --slug <slug>` 生成（首次使用前在根目录 `npm install` 一次，
   需要本机有 Chrome 或 Edge），尺寸 1440×900；不要手工截图。全量构建后用 `npm run screenshot -- --all` 可重新生成并检查所有模板的预览图。
 - 提示词来源按 `docs/licensing.md` 第 4 节处理：自己写或没有提示词的原创实现按 `original`；用第三方

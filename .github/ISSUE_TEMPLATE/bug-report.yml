@@ -26,7 +26,7 @@ body:
       description: Where does the problem happen?
       options:
         - Gallery page (search, filters, layout, links)
-        - Template demo (a built site under /<slug>/)
+        - Template demo (a built site under /<slug>)
         - Validation or build scripts
         - GitHub Pages deployment
         - Documentation
@@ -46,7 +46,7 @@ body:
     attributes:
       label: Where it happens
       description: The page URL, or "local" with the command you ran.
-      placeholder: https://templates.baiwumm.com/open-source-project-homepage/
+      placeholder: https://templates.baiwumm.com/open-source-project-homepage
 
   - type: textarea
     id: steps

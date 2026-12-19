@@ -77,7 +77,7 @@ function compareRecords(a, b) {
 }
 
 function demoUrl(slug) {
-  return new URL(`${slug}/`, SITE_URL).href;
+  return new URL(slug, SITE_URL).href;
 }
 
 function sourcePhrase(source, localeCode) {

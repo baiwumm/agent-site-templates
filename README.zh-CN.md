@@ -27,13 +27,13 @@
 
 <!-- template-showcase:start -->
 <p align="center">
-  <a href="https://templates.baiwumm.com/open-source-project-homepage/">
-    <img src="templates/open-source-project-homepage/preview.webp" width="720" alt="Open Source Project Homepage 模板预览" />
+  <a href="https://templates.baiwumm.com/tactile-bento-personal-card">
+    <img src="templates/tactile-bento-personal-card/preview.webp" width="720" alt="Tactile Bento Personal Card 模板预览" />
   </a>
   <br />
   <sub>
-    <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
-    Vite + React + TypeScript + Tailwind CSS + Motion，原创实现（灵感来自外部参考），演示跑在 GitHub Pages 上
+    <a href="templates/tactile-bento-personal-card/">Tactile Bento Personal Card</a> —
+    Vite + React + TypeScript + Tailwind CSS，原创实现（灵感来自外部参考），演示跑在 GitHub Pages 上
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -62,7 +62,7 @@
 | `preview.<ext>` | 自己构建后的页面截图，1440×900，不是参考站截图（推荐 WebP）。 |
 | 站点源码 | 站点本身：静态目录，或带 `package.json` 与已提交 `package-lock.json` 的项目。 |
 
-每个模板还会发布在 `https://templates.baiwumm.com/<slug>/`。
+每个模板还会发布在 `https://templates.baiwumm.com/<slug>`。
 
 ## 模板列表
 
@@ -72,7 +72,8 @@ Gallery 由模板元数据生成，新增目录会在下次部署后出现。下
 <!-- template-table:start -->
 | 模板 | 分类 | 技术栈 | 演示 | 源码 |
 | --- | --- | --- | --- | --- |
-| **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage/) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
+| **Tactile Bento Personal Card** | 作品集 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
+| **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 <!-- template-table:end -->
 
 Gallery 旁还会发布机器可读的 `templates.json`，包含每个模板的演示、源码、prompt 与预览链接。
@@ -122,10 +123,10 @@ npm run preview
 - **构建**（[`scripts/build-site.mjs`](scripts/build-site.mjs)）把模板复制或构建到 `_site/<slug>/`，
   把预览图复制到 `_site/previews/`，用 `meta.json` 渲染 Gallery，并写出 `_site/templates.json`。
 - **截图**（[`scripts/screenshot.mjs`](scripts/screenshot.mjs)）启动 `_site/` 的本地服务，用无头 Chrome 或 Edge
-  以 1440×900、减少动态效果打开 `/<slug>/`，页面报错或资源加载失败会直接失败，然后写入 `meta.preview`
+  以 1440×900、减少动态效果打开 `/<slug>`，页面报错或资源加载失败会直接失败，然后写入 `meta.preview`
   （WebP 超过 1 MB 会自动降低质量重编码）。运行前需要先构建；`--slug <slug>` 截取单个模板，
   `--all` 截取构建结果里的全部模板。
-- **演示路径必须是相对路径。** 站点发布在子路径（`/<slug>/`）下，使用 `/assets/app.js` 这类根绝对路径的
+- **演示路径必须是相对路径。** 站点发布在子路径（`/<slug>`）下，使用 `/assets/app.js` 这类根绝对路径的
   模板上线后会 404。Vite 模板设置 `base: './'`，其他框架需要等效配置。
 - **CI 与发布。** `.github/workflows/ci.yml`（"Verify and deploy"）是一条带闸门的流水线：运行测试与校验，
   再构建并做渲染检查——PR 只覆盖改动过的模板，推送到 `main` 时全量构建并在 1440/768/390 宽度检查所有演示，
@@ -147,7 +148,7 @@ npm run preview
 4. 自己构建，或把 [`docs/agent-workflow.md`](docs/agent-workflow.md) 交给编码 Agent
    （Claude Code、Codex、Cursor 等）。
 5. 在仓库根目录运行 `npm run validate`、`npm run build`、`npm run preview`，
-   再打开 `http://127.0.0.1:4173/<slug>/` 检查；预览图用
+   再打开 `http://127.0.0.1:4173/<slug>` 检查；预览图用
    `npm run screenshot -- --slug <slug>` 生成，不要手工截图。
 6. 提交 PR 并填写检查清单。合并到 `main` 后演示自动发布。
 

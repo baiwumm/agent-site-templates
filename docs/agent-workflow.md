@@ -41,7 +41,7 @@ Constraints:
 - Do not edit shared files (site/, scripts/, schema/, .github/) unless required; if required, explain why.
 - Build an original implementation. Never copy paid template prompts, source, build kits, screenshots, or brand assets.
 - Include meta.json, README.md, prompt.md, source files, and preview.<ext>.
-- The generated demo is served at /<slug>/ on the site root (https://templates.baiwumm.com/<slug>/). Use relative asset paths.
+- The generated demo is served at /<slug> on the site root (https://templates.baiwumm.com/<slug>). Use relative asset paths.
 - Use npm and commit package-lock.json if the template has a build step.
 - Generate preview.<ext> with `npm run screenshot -- --slug <slug>` after building; it must be 1440×900 and under 1 MB. Do not crop or hand-capture it.
 - After the template passes acceptance, regenerate prompt.md from the final accepted implementation and acceptance criteria (especially after UI or interaction tweaks). It must describe the final template, not an earlier draft or placeholder. Follow docs/licensing.md section 4 for prompt sources (self-written or no-prompt work is original; third-party prompts are inspired-by and their text must not be committed).
@@ -104,7 +104,7 @@ npm run preview
 然后打开：
 
 ```text
-http://127.0.0.1:4173/<slug>/
+http://127.0.0.1:4173/<slug>
 ```
 
 检查：

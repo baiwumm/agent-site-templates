@@ -56,6 +56,16 @@ test('the featured template leads the generated table', () => {
   assert.ok(positionB > 0 && positionB < positionA, 'fixture-b is featured and must sort first');
 });
 
+test('generated demo links omit the trailing slash', () => {
+  const { records } = fixtureRepo();
+  const { showcase, table } = renderIndexBlocks(records, 'en');
+
+  assert.match(showcase, /href="https:\/\/templates\.baiwumm\.com\/fixture-b"/);
+  assert.doesNotMatch(showcase, /https:\/\/templates\.baiwumm\.com\/fixture-b\//);
+  assert.match(table, /\]\(https:\/\/templates\.baiwumm\.com\/fixture-a\)/);
+  assert.doesNotMatch(table, /https:\/\/templates\.baiwumm\.com\/[a-z0-9-]+\//);
+});
+
 test('a stale generated index fails with a sync hint', () => {
   const { root, baseDir, records } = fixtureRepo();
   writeReadmes(root, records);

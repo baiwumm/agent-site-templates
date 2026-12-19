@@ -25,7 +25,7 @@ Closes #
 
 - **Slug:**
 - **Category:**
-- **Demo after merge:** `https://templates.baiwumm.com/<slug>/`
+- **Demo after merge:** `https://templates.baiwumm.com/<slug>`
 - **Source type:** `original` / `inspired-by` (<url>) / `adapted` (<url>, <license>)
 - **Prompt source:** self-written / no prompt (reconstructed after acceptance) / third-party prompt (`inspired-by`) / adapted prompt (<url>, <license>)
 
@@ -39,7 +39,8 @@ Closes #
 - [ ] Non-MIT templates include a `LICENSE` file with the full license text
 - [ ] Static template: no `package.json`, `entry` exists in the folder
 - [ ] Project template: `package.json` with `build`, committed `package-lock.json`, output in `buildOutput`
-- [ ] Asset paths are relative and work under `/<slug>/` (Vite: `base: './'`)
+- [ ] Asset paths are relative and work under `/<slug>` (Vite: `base: './'`)
+- [ ] Tailwind classes use canonical numeric spacing, slash opacity, and `rotate`/`scale`/`z` forms where an exact utility exists
 - [ ] Preview was generated with `npm run screenshot -- --slug <slug>` (1440×900, under 2 MB), not cropped or copied from a reference site
 - [ ] Library table updated in `README.md` and `README.zh-CN.md`, with no stale rows
 - [ ] Existing template: the slug and demo URL are unchanged

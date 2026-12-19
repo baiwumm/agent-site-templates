@@ -52,6 +52,7 @@ Templates must never depend on root packages.
 - Run `npm run sync` so the template rows in `README.md` and `README.zh-CN.md` are regenerated from `meta.json` (the `npm run add -- <slug>` pipeline does this too); `validate` fails on a stale index.
 - `prompt.md` must describe the final accepted template, not an earlier draft. If UI or interactions are tuned after the initial prompt, regenerate `prompt.md` from the final implementation and acceptance criteria after acceptance, and record the revision in the template README.
 - Prompt sources (self-written, no prompt, another platform, third party) follow `docs/licensing.md` section 4. A third-party prompt that produced the first draft means `source.type: "inspired-by"` with a source URL; do not commit that prompt or a rewrite of it, and write `prompt.md` from the final implementation.
+- Tailwind: use the canonical utility when an exact one exists — numeric spacing (`max-w-52.5`, `h-1.75`, `-rotate-4`, `z-70`) and slash opacity (`bg-white/6`). `npm run validate` rejects bracket arbitrary values that have a canonical form; keep brackets for colors, shadows, grid templates, type sizes and other values without an exact utility.
 - Never commit `node_modules/`, `dist/`, `_site/`, `.env` files, or secrets.
 
 ## Source policy

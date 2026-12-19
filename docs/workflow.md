@@ -71,11 +71,12 @@ templates/<slug>/
 
 - 默认静态 HTML/CSS/JS；只有交互确实需要时才引入构建工具或框架。
 - 用语义化 HTML、明确的标题层级、图片 `alt`、表单 `label`、清晰可见的键盘焦点。
+- Tailwind 类名：能用规范类名时不要写方括号任意值（间距按 `px / 4`、透明度用整数百分比、`rotate`/`scale`/`z` 用数字）；`npm run validate` 会拒绝可改写的情况，颜色、阴影、grid 模板、字号和圆角等没有精确等价物的值继续用方括号。
 - 至少检查 1440、768、390 三个宽度，不能出现横向滚动。
 - 动画要尊重 `prefers-reduced-motion`。
 - 不加入统计脚本、追踪代码、密钥、个人数据或失效的外链。
 - 不复制任何参考站点的文案、布局、logo 或图片。
-- **子路径部署很关键**：演示地址是 `https://templates.baiwumm.com/<slug>/`。构建产物不得使用根绝对路径引用本地资源（例如 `/assets/app.js`）；请使用相对路径。Vite 可设置 `base: './'`；其他框架也要按子路径配置。
+- **子路径部署很关键**：演示地址是 `https://templates.baiwumm.com/<slug>`。构建产物不得使用根绝对路径引用本地资源（例如 `/assets/app.js`）；请使用相对路径。Vite 可设置 `base: './'`；其他框架也要按子路径配置。
 - 预览图必须来自本模板自己的构建结果，不能截取参考站。
 - `prompt.md` 写能复现最终验收版本的 brief：没有提示词、自己做的模板在验收后按成品补写；先有初稿再微调 UI 或交互的，验收后按最终验收标准和实际成品重新生成。不要写空泛的占位话，也不要保留过期初稿；提示词来源按 [licensing.md](licensing.md) 第 4 节判断。
 - 模板内的 `README.md` 说明结构、交互、本地运行方式、素材来源和已知限制。
@@ -89,7 +90,7 @@ npm run build -- --slug <slug>
 npm run screenshot -- --slug <slug>
 ```
 
-脚本用本机 Chrome 或 Edge 无头打开构建好的 `/<slug>/`，输出 1440×900、1 MB 以内的 `meta.preview`；页面报错或资源加载失败会直接失败。需要人工查看时再运行 `npm run preview` 打开 `http://127.0.0.1:4173/<slug>/`。
+脚本用本机 Chrome 或 Edge 无头打开构建好的 `/<slug>`，输出 1440×900、1 MB 以内的 `meta.preview`；页面报错或资源加载失败会直接失败。需要人工查看时再运行 `npm run preview` 打开 `http://127.0.0.1:4173/<slug>`。
 
 ## 4. 自检与质量门槛
 
@@ -100,7 +101,7 @@ npm run screenshot -- --slug <slug>
 ```bash
 npm run validate   # meta.json、文件结构、预览尺寸、密钥扫描、README 表
 npm run build      # Gallery 与全部模板演示
-npm run preview    # 打开 http://127.0.0.1:4173/<slug>/ 检查子路径下的表现
+npm run preview    # 打开 http://127.0.0.1:4173/<slug> 检查子路径下的表现
 ```
 
 生成或更新预览图用 `npm run screenshot -- --slug <slug>`（先构建；首次在根目录 `npm install` 一次），全量构建后可用 `npm run screenshot -- --all` 一次刷新并检查所有模板。只改一个模板时，可以用 `npm run build -- --slug <slug>` 跳过其他模板的安装与构建，加快内循环；提交前仍要跑一次完整的 `npm run build`。

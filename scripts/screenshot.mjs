@@ -236,7 +236,7 @@ async function checkTemplate(browser, port, target, waitMs) {
 
     for (const width of CHECK_WIDTHS) {
       problems.push(
-        ...(await visitAndCollect(page, `http://${HOST}:${port}/${target.slug}/`, width, waitMs)),
+      ...(await visitAndCollect(page, `http://${HOST}:${port}/${target.slug}`, width, waitMs)),
       );
     }
 
@@ -261,7 +261,7 @@ async function captureTemplate(browser, port, target, waitMs) {
   try {
     const page = await context.newPage();
 
-    const problems = await visitAndCollect(page, `http://${HOST}:${port}/${target.slug}/`, PREVIEW_WIDTH, waitMs);
+    const problems = await visitAndCollect(page, `http://${HOST}:${port}/${target.slug}`, PREVIEW_WIDTH, waitMs);
 
     if (problems.length > 0) {
       throw new Error(`the demo failed its render checks:\n  - ${problems.join('\n  - ')}`);

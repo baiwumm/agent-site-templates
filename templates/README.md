@@ -1,7 +1,7 @@
 # Templates
 
 Each subdirectory is one template. The slug is the folder name and the demo URL:
-`templates/<slug>/` becomes `https://templates.baiwumm.com/<slug>/`.
+`templates/<slug>/` becomes `https://templates.baiwumm.com/<slug>`.
 
 Directories starting with `.` or `_` are ignored by the build. Adding a template happens through a
 pull request; see [CONTRIBUTING.md](../CONTRIBUTING.md) and [docs/workflow.md](../docs/workflow.md).
@@ -24,7 +24,7 @@ A template is either:
 - **a project** — `package.json` with a `build` script, a committed `package-lock.json`, and
   `meta.buildOutput` (default `dist`) containing `meta.entry`.
 
-Either way, local assets must be referenced with relative paths: the demo is served from `/<slug>/`,
+Either way, local assets must be referenced with relative paths: the demo is served from `/<slug>`,
 not from the domain root. Vite templates set `base: './'`.
 
 ## Before opening a PR
@@ -32,7 +32,7 @@ not from the domain root. Vite templates set `base: './'`.
 ```bash
 npm run validate
 npm run build
-npm run preview   # then open http://127.0.0.1:4173/<slug>/
+npm run preview   # then open http://127.0.0.1:4173/<slug>
 ```
 
 The library table in the root [`README.md`](../README.md) and
