@@ -1,3 +1,35 @@
+// The ticker shifts by exactly one label group per loop. Repeat the group until the
+// track is wider than the viewport plus one group, otherwise a wide screen shows an
+// empty bar at the end of every cycle.
+const tickerTrack = document.querySelector('.ticker__track');
+const tickerGroup = tickerTrack?.querySelector('.ticker__group');
+
+if (tickerTrack && tickerGroup) {
+  let tickerFrame = 0;
+
+  const fillTicker = () => {
+    const groupWidth = tickerGroup.getBoundingClientRect().width;
+
+    if (groupWidth === 0) return;
+
+    const needed = Math.ceil((window.innerWidth + groupWidth) / groupWidth);
+
+    while (tickerTrack.children.length < needed) {
+      tickerTrack.append(tickerGroup.cloneNode(true));
+    }
+
+    tickerTrack.style.setProperty('--ticker-shift', `${-groupWidth}px`);
+  };
+
+  const scheduleTickerFill = () => {
+    cancelAnimationFrame(tickerFrame);
+    tickerFrame = requestAnimationFrame(fillTicker);
+  };
+
+  fillTicker();
+  window.addEventListener('resize', scheduleTickerFill);
+}
+
 const searchInput = document.querySelector('#template-search');
 const filterButtons = [...document.querySelectorAll('.filter')];
 const cards = [...document.querySelectorAll('.template-card')];

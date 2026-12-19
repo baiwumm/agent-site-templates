@@ -472,6 +472,7 @@ h1 em {
 }
 
 .ticker__track {
+  --ticker-shift: -50%;
   display: flex;
   width: max-content;
   animation: ticker 34s linear infinite;
@@ -508,7 +509,7 @@ h1 em {
 
 @keyframes ticker {
   to {
-    transform: translateX(-50%);
+    transform: translateX(var(--ticker-shift));
   }
 }
 
