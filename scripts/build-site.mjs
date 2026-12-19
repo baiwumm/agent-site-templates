@@ -26,18 +26,6 @@ import { locales } from '../site/locales/index.mjs';
 const DEFAULT_REPO_URL = 'https://github.com/baiwumm/agent-site-templates.git';
 const DEFAULT_SITE_URL = 'https://templates.baiwumm.com/';
 
-// Demos live at /<slug>/ on the site root, so these names stay reserved.
-const RESERVED_SLUGS = new Set([
-  'templates',
-  'previews',
-  'assets',
-  'index.html',
-  'styles.css',
-  'app.js',
-  'templates.json',
-  '404.html',
-]);
-
 const packageJson = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
 const rawRepository = typeof packageJson.repository === 'string'
   ? packageJson.repository
@@ -46,6 +34,7 @@ const repoUrl = normalizeRepoUrl(rawRepository ?? DEFAULT_REPO_URL);
 const siteUrl = ensureTrailingSlash(packageJson.homepage ?? DEFAULT_SITE_URL);
 const mainBranch = 'main';
 
+// Excluded at any depth when a static template folder is copied into _site/.
 const EXCLUDED_STATIC_DIRS = new Set([
   'node_modules',
   '.git',
@@ -56,8 +45,14 @@ const EXCLUDED_STATIC_DIRS = new Set([
   '.next',
   '.astro',
   '.svelte-kit',
+  'coverage',
+  '.idea',
+  '.vscode',
 ]);
 
+const EXCLUDED_STATIC_FILE_NAMES = new Set(['.DS_Store', 'Thumbs.db']);
+
+// Excluded only at the template root; a nested README.md can be page content.
 const EXCLUDED_STATIC_ROOT_FILES = new Set([
   'meta.json',
   'README.md',
@@ -68,15 +63,16 @@ const EXCLUDED_STATIC_ROOT_FILES = new Set([
   '.gitignore',
   '.gitattributes',
   '.editorconfig',
-  '.DS_Store',
-  'Thumbs.db',
 ]);
+
+class BuildError extends Error {}
 
 const dateFormatters = new Map();
 
 main();
 
 function main() {
+  const options = parseArgs(process.argv.slice(2));
   const report = validateRepository();
 
   if (report.errors.length > 0) {
@@ -91,6 +87,18 @@ function main() {
     console.warn(`  ! ${warning}`);
   }
 
+  let selected = report.results;
+
+  if (options.slug) {
+    selected = report.results.filter((result) => result.slug === options.slug);
+
+    if (selected.length === 0) {
+      fail(`templates/${options.slug} does not exist; nothing to build`);
+    }
+
+    console.log(`Building only templates/${options.slug}; the gallery will list just this template.`);
+  }
+
   rmSync(OUTPUT_DIR, { recursive: true, force: true });
   mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(path.join(OUTPUT_DIR, '.nojekyll'), '');
@@ -99,20 +107,23 @@ function main() {
   mkdirSync(previewsDir, { recursive: true });
 
   const records = [];
+  const failures = [];
 
-  for (const result of report.results) {
+  for (const result of selected) {
     const { meta, slug } = result;
-
-    if (RESERVED_SLUGS.has(slug)) {
-      fail(`templates/${slug}: slug is reserved for the generated site; choose another slug`);
-    }
-
     const templateDir = path.join(TEMPLATES_DIR, slug);
     const demoDir = path.join(OUTPUT_DIR, slug);
 
     console.log(`\n▸ Building templates/${slug}`);
     mkdirSync(demoDir, { recursive: true });
-    buildTemplate(templateDir, demoDir, meta);
+
+    try {
+      buildTemplate(templateDir, demoDir, meta);
+    } catch (error) {
+      if (!(error instanceof BuildError)) throw error;
+      failures.push(error.message);
+      continue;
+    }
 
     // Keep links to the former /templates/<slug>/ URL working.
     const liveUrl = new URL(`${slug}/`, siteUrl).href;
@@ -136,9 +147,17 @@ function main() {
     });
   }
 
+  if (failures.length > 0) {
+    console.error(`\n✗ ${failures.length} template${failures.length === 1 ? '' : 's'} failed to build:`);
+    for (const message of failures) {
+      console.error(`  - ${message}`);
+    }
+    process.exit(1);
+  }
+
   const templates = records.sort(compareRecords);
   const latestDate = templates
-    .map((template) => template.createdAt)
+    .map((template) => template.updatedAt ?? template.createdAt)
     .sort((a, b) => b.localeCompare(a))[0];
   const categoryCount = new Set(templates.map((template) => template.category)).size;
 
@@ -235,6 +254,7 @@ function main() {
       tags: template.tags,
       stack: template.stack,
       createdAt: template.createdAt,
+      ...(template.updatedAt ? { updatedAt: template.updatedAt } : {}),
       featured: Boolean(template.featured),
       license: template.license,
       source: template.source,
@@ -249,7 +269,6 @@ function main() {
     path.join(OUTPUT_DIR, 'templates.json'),
     `${JSON.stringify(catalog, null, 2)}\n`,
   );
-
   writeSitemap(templates, siteUrl, latestDate, locales);
   writeRobots(siteUrl);
 
@@ -258,6 +277,28 @@ function main() {
   } else {
     console.log(`\nBuilt ${templates.length} template${templates.length === 1 ? '' : 's'} and the gallery → _site/`);
   }
+}
+
+function parseArgs(argv) {
+  const options = { slug: null };
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+
+    if (argument === '--slug' && argv[index + 1]) {
+      options.slug = argv[index + 1];
+      index += 1;
+    } else if (argument.startsWith('--slug=')) {
+      options.slug = argument.slice('--slug='.length);
+    } else if (argument === '--help' || argument === '-h') {
+      console.log('Usage: npm run build [-- --slug <template-slug>]');
+      process.exit(0);
+    } else {
+      fail(`Unknown argument: ${argument} (use --slug <template-slug>)`);
+    }
+  }
+
+  return options;
 }
 
 function buildTemplate(templateDir, demoDir, meta) {
@@ -269,22 +310,22 @@ function buildTemplate(templateDir, demoDir, meta) {
 
   if (isProject) {
     console.log('  installing dependencies (npm ci)');
-    runNpm(['ci', '--no-audit', '--no-fund'], templateDir, `npm ci failed in templates/${meta.slug}`);
+    runNpm(['ci', '--no-audit', '--no-fund'], templateDir, `templates/${meta.slug}: npm ci failed`);
 
     console.log('  running production build (npm run build)');
-    runNpm(['run', 'build'], templateDir, `npm run build failed in templates/${meta.slug}`);
+    runNpm(['run', 'build'], templateDir, `templates/${meta.slug}: npm run build failed`);
 
     sourceDir = path.join(templateDir, meta.buildOutput ?? 'dist');
 
     if (!statOrNull(sourceDir)?.isDirectory()) {
-      fail(`templates/${meta.slug}: build output folder not found: ${meta.buildOutput ?? 'dist'}`);
+      throw new BuildError(`templates/${meta.slug}: build output folder not found: ${meta.buildOutput ?? 'dist'}`);
     }
   }
 
   const entryPath = path.join(sourceDir, meta.entry);
 
   if (!statOrNull(entryPath)?.isFile()) {
-    fail(
+    throw new BuildError(
       `templates/${meta.slug}: entry not found in ${
         isProject ? 'build output' : 'template folder'
       }: ${meta.entry}`,
@@ -316,6 +357,8 @@ function shouldCopyStatic(source, root, previewPath) {
 
   if (segments.some((segment) => EXCLUDED_STATIC_DIRS.has(segment))) return false;
   if (segments.some((segment) => segment.startsWith('.env'))) return false;
+  if (segments.some((segment) => EXCLUDED_STATIC_FILE_NAMES.has(segment))) return false;
+  if (segments.some((segment) => segment.endsWith('.log'))) return false;
   if (segments.length === 1 && EXCLUDED_STATIC_ROOT_FILES.has(segments[0])) return false;
 
   return true;
@@ -330,11 +373,11 @@ function runNpm(args, cwd, failureMessage) {
   });
 
   if (result.error) {
-    fail(`${failureMessage}: ${result.error.message}`);
+    throw new BuildError(`${failureMessage}: ${result.error.message}`);
   }
 
   if (result.status !== 0) {
-    fail(`${failureMessage} (exit code ${result.status ?? 'unknown'})`);
+    throw new BuildError(`${failureMessage} (exit code ${result.status ?? 'unknown'})`);
   }
 }
 
@@ -534,7 +577,7 @@ function writeSitemap(templates, siteUrl, latestDate, locales) {
     })),
     ...templates.map((template) => ({
       loc: new URL(template.livePath, siteUrl).href,
-      lastmod: template.createdAt,
+      lastmod: template.updatedAt ?? template.createdAt,
     })),
   ];
 

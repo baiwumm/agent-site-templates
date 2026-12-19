@@ -8,6 +8,10 @@ if (report.results.length === 0) {
   console.log('No templates yet — the repository scaffold validates.');
 }
 
+for (const error of report.repositoryErrors) {
+  console.log(`✗ ${error}`);
+}
+
 for (const result of report.results) {
   const icon = result.errors.length > 0 ? '✗' : '✓';
   console.log(`${icon} templates/${result.slug}`);

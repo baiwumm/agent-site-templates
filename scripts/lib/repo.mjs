@@ -2,6 +2,10 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { locales } from '../../site/locales/index.mjs';
+import { scanTemplateContent } from './content-scan.mjs';
+import { readImageSize } from './image-size.mjs';
+
 export const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const TEMPLATES_DIR = path.join(REPO_ROOT, 'templates');
 export const SITE_DIR = path.join(REPO_ROOT, 'site');
@@ -41,11 +45,26 @@ export const LICENSES = Object.freeze([
 export const SOURCE_TYPES = Object.freeze(['original', 'inspired-by', 'adapted']);
 export const PREVIEW_EXTENSIONS = Object.freeze(['.webp', '.png', '.jpg', '.jpeg', '.avif']);
 
+// Demos live at /<slug>/ on the site root, so these names would collide with generated paths.
+export const RESERVED_SLUGS = Object.freeze(
+  new Set([
+    'templates',
+    'previews',
+    'assets',
+    ...locales.map((locale) => locale.route.replace(/\/$/, '')).filter(Boolean),
+  ]),
+);
+
+// Root READMEs that carry the human-readable template table, kept in sync with templates/.
+export const README_INDEX_FILES = Object.freeze(['README.md', 'README.zh-CN.md']);
+
 export const MAX_PREVIEW_BYTES = 2 * 1024 * 1024;
 export const PREFERRED_PREVIEW_BYTES = 1024 * 1024;
+export const PREVIEW_WIDTH = 1440;
+export const PREVIEW_HEIGHT = 900;
 export const MIN_TEXT_CHARS = 40;
 
-const META_KEYS = new Set([
+export const META_KEYS = new Set([
   '$schema',
   'slug',
   'title',
@@ -53,6 +72,7 @@ const META_KEYS = new Set([
   'category',
   'tags',
   'createdAt',
+  'updatedAt',
   'stack',
   'source',
   'license',
@@ -97,6 +117,22 @@ function statOrNull(filePath) {
 
 function isFile(filePath) {
   return Boolean(statOrNull(filePath)?.isFile());
+}
+
+function findSymlinks(dir, skipDirs, relative = '') {
+  const found = [];
+
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const entryRelative = path.join(relative, entry.name);
+
+    if (entry.isSymbolicLink()) {
+      found.push(entryRelative);
+    } else if (entry.isDirectory() && !skipDirs.has(entry.name)) {
+      found.push(...findSymlinks(path.join(dir, entry.name), skipDirs, entryRelative));
+    }
+  }
+
+  return found;
 }
 
 function formatBytes(bytes) {
@@ -196,6 +232,14 @@ function validateMeta(meta, folderSlug, errors) {
 
   if (!isValidDate(meta.createdAt)) {
     errors.push('"createdAt" must be a valid date in YYYY-MM-DD format');
+  }
+
+  if ('updatedAt' in meta) {
+    if (!isValidDate(meta.updatedAt)) {
+      errors.push('"updatedAt" must be a valid date in YYYY-MM-DD format');
+    } else if (isValidDate(meta.createdAt) && meta.updatedAt < meta.createdAt) {
+      errors.push('"updatedAt" must not be earlier than "createdAt"');
+    }
   }
 
   validateStringArray(meta.stack, 'stack', errors, {
@@ -301,6 +345,10 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR) {
     return { slug, dir, meta: null, errors, warnings };
   }
 
+  if (RESERVED_SLUGS.has(slug)) {
+    errors.push(`"${slug}" is reserved for the generated site; choose another slug`);
+  }
+
   let meta = null;
   const metaPath = path.join(dir, 'meta.json');
 
@@ -329,14 +377,28 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR) {
       errors.push(`preview image not found: ${meta.preview}`);
     } else if (!PREVIEW_EXTENSIONS.includes(path.extname(meta.preview).toLowerCase())) {
       // The extension error is reported by validateMeta; avoid a duplicate here.
-    } else if (previewStat.size > MAX_PREVIEW_BYTES) {
-      errors.push(
-        `preview is ${formatBytes(previewStat.size)}; maximum is ${formatBytes(MAX_PREVIEW_BYTES)}`,
-      );
-    } else if (previewStat.size > PREFERRED_PREVIEW_BYTES) {
-      warnings.push(
-        `preview is ${formatBytes(previewStat.size)}; consider compressing to 1 MB or less`,
-      );
+    } else {
+      if (previewStat.size > MAX_PREVIEW_BYTES) {
+        errors.push(
+          `preview is ${formatBytes(previewStat.size)}; maximum is ${formatBytes(MAX_PREVIEW_BYTES)}`,
+        );
+      } else if (previewStat.size > PREFERRED_PREVIEW_BYTES) {
+        warnings.push(
+          `preview is ${formatBytes(previewStat.size)}; consider compressing to 1 MB or less`,
+        );
+      }
+
+      const size = readImageSize(readFileSync(previewPath));
+
+      if (!size) {
+        warnings.push(
+          `could not read the dimensions of ${meta.preview}; previews must be ${PREVIEW_WIDTH}×${PREVIEW_HEIGHT}`,
+        );
+      } else if (size.width !== PREVIEW_WIDTH || size.height !== PREVIEW_HEIGHT) {
+        errors.push(
+          `preview must be ${PREVIEW_WIDTH}×${PREVIEW_HEIGHT} (found ${size.width}×${size.height})`,
+        );
+      }
     }
   }
 
@@ -376,6 +438,37 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR) {
     errors.push('adapted templates must include CREDITS.md');
   }
 
+  if (
+    meta &&
+    typeof meta.license === 'string' &&
+    LICENSES.includes(meta.license) &&
+    meta.license !== 'MIT'
+  ) {
+    const hasLicenseFile = readdirSync(dir).some(
+      (name) => /^LICENSE(?:[.-]|$)/i.test(name) && isFile(path.join(dir, name)),
+    );
+
+    if (!hasLicenseFile) {
+      errors.push(
+        `templates licensed as ${meta.license} must include a LICENSE file with the full license text`,
+      );
+    }
+  }
+
+  // node_modules (local installs) and the build output are not part of the template source.
+  const skipDirs = new Set(['node_modules', '.git']);
+  if (meta && typeof meta.buildOutput === 'string' && isSafeRelativePath(meta.buildOutput)) {
+    skipDirs.add(meta.buildOutput.split('/')[0]);
+  }
+
+  for (const link of findSymlinks(dir, skipDirs)) {
+    errors.push(`symlinks are not allowed in a template: ${link.split(path.sep).join('/')}`);
+  }
+
+  for (const finding of scanTemplateContent(dir, { skipRoots: skipDirs })) {
+    errors.push(finding);
+  }
+
   return { slug, dir, meta, errors, warnings };
 }
 
@@ -390,13 +483,61 @@ export function listTemplateDirs(baseDir = TEMPLATES_DIR) {
     .sort((a, b) => a.localeCompare(b, 'en'));
 }
 
-export function validateRepository(baseDir = TEMPLATES_DIR) {
+export function validateRepository({
+  baseDir = TEMPLATES_DIR,
+  checkReadmeIndex = baseDir === TEMPLATES_DIR,
+  readmeDir = REPO_ROOT,
+} = {}) {
   const results = listTemplateDirs(baseDir).map((slug) => validateTemplate(slug, baseDir));
+  const repositoryErrors = [];
+
+  if (checkReadmeIndex) {
+    const indexes = README_INDEX_FILES.map((file) => ({
+      file,
+      content: isFile(path.join(readmeDir, file))
+        ? readFileSync(path.join(readmeDir, file), 'utf8')
+        : null,
+    }));
+    const existingSlugs = new Set(results.map((result) => result.slug));
+
+    for (const result of results) {
+      for (const { file, content } of indexes) {
+        if (content === null) {
+          result.errors.push(`${file} is missing, so the template table cannot be checked`);
+        } else if (!content.includes(`templates/${result.slug}/`)) {
+          result.errors.push(`${file} has no row for templates/${result.slug}/; add it to the template table`);
+        }
+      }
+    }
+
+    for (const { file, content } of indexes) {
+      if (content === null) continue;
+
+      const listed = new Set(
+        [...content.matchAll(/(?<![A-Za-z0-9_-])templates\/([a-z0-9]+(?:-[a-z0-9]+)*)\//g)].map(
+          (match) => match[1],
+        ),
+      );
+
+      for (const slug of [...listed].sort()) {
+        if (!existingSlugs.has(slug)) {
+          repositoryErrors.push(
+            `${file} lists templates/${slug}/, but that template does not exist; remove the stale row`,
+          );
+        }
+      }
+    }
+  }
+
+  const resultErrors = results.flatMap((result) =>
+    result.errors.map((message) => `${result.slug}: ${message}`),
+  );
 
   return {
     count: results.length,
     results,
-    errors: results.flatMap((result) => result.errors.map((message) => `${result.slug}: ${message}`)),
+    repositoryErrors,
+    errors: [...repositoryErrors, ...resultErrors],
     warnings: results.flatMap((result) =>
       result.warnings.map((message) => `${result.slug}: ${message}`),
     ),

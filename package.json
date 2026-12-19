@@ -25,7 +25,12 @@
   },
   "scripts": {
     "validate": "node scripts/validate.mjs",
+    "test": "node --test test/validate.test.mjs test/schema-consistency.test.mjs test/validation-rules.test.mjs test/changed-templates.test.mjs",
     "build": "node scripts/build-site.mjs",
+    "screenshot": "node scripts/screenshot.mjs",
     "preview": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }
