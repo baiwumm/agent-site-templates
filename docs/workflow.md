@@ -56,7 +56,7 @@ mkdir -p templates/<slug>
 templates/<slug>/
 ├─ meta.json        # 元数据，必须校验通过
 ├─ README.md        # 模板说明
-├─ prompt.md        # 可复用的 brief / prompt
+├─ prompt.md        # 可复现最终验收版本的 brief / prompt
 ├─ preview.webp     # 预览图（也支持 png / jpg / jpeg / avif）
 └─ 站点源码...
 ```
@@ -75,38 +75,35 @@ templates/<slug>/
 - 不复制任何参考站点的文案、布局、logo 或图片。
 - **子路径部署很关键**：演示地址是 `https://templates.baiwumm.com/<slug>/`。构建产物不得使用根绝对路径引用本地资源（例如 `/assets/app.js`）；请使用相对路径。Vite 可设置 `base: './'`；其他框架也要按子路径配置。
 - 预览图必须来自本模板自己的构建结果，不能截取参考站。
-- `prompt.md` 写真实使用的需求/提示词，能让另一个 Agent 复现这个模板；不要写空泛的占位话。
+- `prompt.md` 写能复现最终验收版本的 brief：没有提示词、自己做的模板在验收后按成品补写；先有初稿再微调 UI 或交互的，验收后按最终验收标准和实际成品重新生成。不要写空泛的占位话，也不要保留过期初稿；提示词来源按 [licensing.md](licensing.md) 第 4 节判断。
 - 模板内的 `README.md` 说明结构、交互、本地运行方式、素材来源和已知限制。
 - 在根 `README.md` 与 `README.zh-CN.md` 的模板列表中加入一行，写清分类、技术栈和演示链接。
 
-生成预览图的推荐流程：
+生成预览图（不要手工截图）：
 
 ```bash
-npm run build
-npm run preview
-# 打开 http://127.0.0.1:4173/<slug>/
+npm install                                   # 首次，安装截图工具 playwright-core
+npm run build -- --slug <slug>
+npm run screenshot -- --slug <slug>
 ```
 
-截取 1440×900 的首屏，优先保存为 WebP；建议 1 MB 以内，硬性上限 2 MB。
+脚本用本机 Chrome 或 Edge 无头打开构建好的 `/<slug>/`，输出 1440×900、1 MB 以内的 `meta.preview`；页面报错或资源加载失败会直接失败。需要人工查看时再运行 `npm run preview` 打开 `http://127.0.0.1:4173/<slug>/`。
 
 ## 4. 自检与质量门槛
 
-每个模板合并前都应满足：
+完整的合并清单只维护一份：[PR 模板](../.github/PULL_REQUEST_TEMPLATE.md)。提 PR 时逐项如实填写，不要凭印象勾选。
 
-- [ ] `meta.json` 通过 `npm run validate`，没有错误
-- [ ] `README.md`、`prompt.md`、预览图和入口文件齐全
-- [ ] 静态模板：没有 `package.json`，入口文件存在
-- [ ] 项目模板：有 `package.json`、`package-lock.json`、`build` 脚本，构建输出和 `entry` 正确
-- [ ] `npm run build` 成功，能通过本地预览查看演示
-- [ ] 1440 / 768 / 390 宽度布局正常，无横向滚动
-- [ ] 浏览器控制台无报错，资源无 404
-- [ ] 点击、键盘操作、焦点样式可用；表单有 label
-- [ ] 动画支持 `prefers-reduced-motion`
-- [ ] 没有根绝对路径资源引用，子路径下可正常工作
-- [ ] 没有复制来源不明或受限的代码、文案、图片、字体、图标
-- [ ] 没有 `node_modules/`、`dist/`、`_site/`、`.env`、密钥或本机绝对路径
-- [ ] 预览图来自自己的构建，尺寸和大小符合规范
-- [ ] 根 README（`README.md` 与 `README.zh-CN.md`）的模板列表已更新
+本地必须通过的三道硬门槛：
+
+```bash
+npm run validate   # meta.json、文件结构、预览尺寸、密钥扫描、README 表
+npm run build      # Gallery 与全部模板演示
+npm run preview    # 打开 http://127.0.0.1:4173/<slug>/ 检查子路径下的表现
+```
+
+生成或更新预览图用 `npm run screenshot -- --slug <slug>`（先构建；首次在根目录 `npm install` 一次），全量构建后可用 `npm run screenshot -- --all` 一次刷新并检查所有模板。只改一个模板时，可以用 `npm run build -- --slug <slug>` 跳过其他模板的安装与构建，加快内循环；提交前仍要跑一次完整的 `npm run build`。
+
+验收完成后、提交 PR 前，再确认 `prompt.md` 已按最终验收标准和实际成品重新生成（UI、交互、响应式或状态有微调时尤其重要），并重新生成预览图，确保两者都对应最终版本。
 
 ## 5. 提交 PR
 
@@ -121,21 +118,21 @@ git push -u origin template/<slug>
 PR 模板会要求填写：
 
 - 变更类型：新模板 / 已有模板 / Gallery / 脚本与 schema / 文档 / GitHub 配置
-- 模板信息：slug、分类、合并后的演示 URL、`source` 类型与许可证
+- 模板信息：slug、分类、合并后的演示 URL、`source` 类型与许可证、提示词来源（自己写 / 无提示词补写 / 第三方 prompt / adapted）
 - 共享改动的原因与影响面（如果改了 `scripts/`、`site/`、`schema/`、`.github/`）
 - 实际运行过的命令与输出，不要写“应该能过”
 - 截图或演示地址；视觉改动必须提供
 - AI 参与说明：使用的工具，以及你本人审查了哪些部分
 - 已知限制或后续想法
 
-CI 会在 PR 上运行 `npm run validate` 和 `npm run build`。未通过检查的 PR 不合并。
+CI 会在 PR 上运行 `npm test`、`npm run validate`，再只构建改动过的模板并重新截图验证；共享脚本、站点代码等改动以及 `main` 上的提交会全量构建并对所有演示运行 `npm run screenshot -- --all`。未通过检查的 PR 不合并。
 
 ## 6. CI 与发布
 
-- `.github/workflows/ci.yml`：在 push 和 pull request 上校验并构建。
-- `.github/workflows/pages.yml`：在 `main` 和手动触发时构建，并把 `_site/` 发布到 GitHub Pages。
+- `.github/workflows/ci.yml`：在推送到 `main` 和 PR 上运行脚本测试与校验；PR 上用 `scripts/changed-templates.mjs` 判断受影响的模板，逐个 `--slug` 构建并用截图脚本重新生成预览（不提交回 PR），共享改动和 `main` 全量构建并执行 `screenshot --all`。
+- `.github/workflows/pages.yml`：在 `main` 和手动触发时校验、全量构建、执行 `screenshot --all` 确认所有演示可正常渲染，再把 `_site/` 发布到 GitHub Pages。
 - `.github/CODEOWNERS`：自动向维护者请求评审。
-- `.github/dependabot.yml`：每周分组更新工作流里的 actions 版本；模板依赖由模板 PR 自行升级。
+- `.github/dependabot.yml`：每周分组更新工作流里的 actions 版本和根目录的 `playwright-core`；模板依赖由模板 PR 自行升级。
 - 构建脚本会逐个安装并构建项目型模板（`npm ci && npm run build`），然后生成：
   - `_site/index.html`：Gallery
   - `_site/<slug>/`：模板演示（旧的 `_site/templates/<slug>/` 仅保留跳转页）
@@ -148,10 +145,10 @@ CI 会在 PR 上运行 `npm run validate` 和 `npm run build`。未通过检查�
 
 ## 7. 修改、下线与删除
 
-- 修改已有模板同样通过 PR；更新预览图和 `meta.json`，并确认演示 URL 不变。
+- 修改已有模板同样通过 PR；更新预览图和 `meta.json`，并确认演示 URL 不变。若 UI 或交互改动影响验收结果，同时按最终成品重新生成 `prompt.md`。
 - 删除模板是破坏性变更：在 PR 中说明原因，删除 `templates/<slug>/`，相关演示会在下一次部署后消失。
 - 收到侵权或来源投诉时，先移除或替换有争议的素材，再讨论是否保留模板。
-- 删除模板或改动 slug 时，同步更新根 README 的模板列表和相关文档。
+- 删除模板或改动 slug 时，`npm run validate` 会要求同步更新根 README 的模板列表（`README.md` 与 `README.zh-CN.md`）：缺行或残留行都会失败，相关文档也要一起改。
 - 行为问题按 [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) 处理；安全问题按 [SECURITY.md](../SECURITY.md)
   走私密报告渠道，不要在 issue 中披露细节。
 
@@ -167,7 +164,7 @@ CI 会在 PR 上运行 `npm run validate` 和 `npm run build`。未通过检查�
 
 **预览图应该截哪里？**
 
-用本地构建出的演示首屏，1440×900；不要用参考网站或设计稿截图。
+不用手截：先构建，再运行 `npm run screenshot -- --slug <slug>`，脚本会截取 1440×900 的演示首屏写入 `meta.preview`。不要用参考网站或设计稿截图。
 
 **模板可以完全不用构建工具吗？**
 

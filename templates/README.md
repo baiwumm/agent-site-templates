@@ -12,7 +12,7 @@ pull request; see [CONTRIBUTING.md](../CONTRIBUTING.md) and [docs/workflow.md](.
 templates/<slug>/
 ├─ meta.json        # metadata, validated against schema/template.schema.json
 ├─ README.md        # what it is for, sections, interactions, run steps, credits, limits
-├─ prompt.md        # the brief actually used to build it
+├─ prompt.md        # the reproducible brief for the final accepted build (regenerated after acceptance)
 ├─ preview.webp     # 1440×900 screenshot of the built page (png / jpg / jpeg / avif also allowed)
 ├─ CREDITS.md       # required when meta.source.type is "adapted"
 └─ source...

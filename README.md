@@ -33,7 +33,7 @@
   <br />
   <sub>
     <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
-    Vite + React + TypeScript, built from an original brief, live on GitHub Pages
+    Vite + React + TypeScript, original implementation, live on GitHub Pages
   </sub>
 </p>
 
@@ -57,7 +57,7 @@ and check the result yourself. Nothing here is a scraped or paid template — th
 | File | Purpose |
 | --- | --- |
 | `meta.json` | Identity and build info: slug, category, tags, stack, license, entry, preview. Validated against [`schema/template.schema.json`](schema/template.schema.json). |
-| `prompt.md` | The brief actually used to build the template — enough for another agent (or person) to reproduce it. |
+| `prompt.md` | The brief for the final accepted template — enough for another agent (or person) to reproduce it. Regenerated from the finished build and acceptance criteria after UI or interaction tweaks. |
 | `README.md` | What the template is for, its sections and interactions, how to run it, asset credits, known limits. |
 | `preview.<ext>` | A 1440×900 screenshot of the built page, not of a reference site (WebP preferred). |
 | Source | The site itself: a static folder, or a project with `package.json` and a committed `package-lock.json`. |
@@ -81,18 +81,28 @@ prompt and preview links for every entry.
 ## Quick start
 
 Requirements: Node.js 20.19+ or 22.12+ (Vite 8 requires `^20.19.0 || >=22.12.0`) and npm. The
-repository root has no dependencies; the scripts use only Node's standard library.
+validator, tests, and build scripts use only Node's standard library. The single root
+devDependency, `playwright-core`, powers the screenshot command and drives a Chrome or Edge you
+already have; run `npm install` once at the root to use it.
 
 ```bash
+# Unit tests for the validator and build helpers (when scripts/ or schema/ change)
+npm test
+
 # Validate every template's metadata and required files
 npm run validate
 
 # Build the gallery and all template demos into _site/
 npm run build
 
+# Capture the 1440×900 previews from the built demos (needs npm install and Chrome or Edge)
+npm run screenshot -- --slug <slug>   # one template; use --all after a full build
+
 # Preview the generated site at http://127.0.0.1:4173
 npm run preview
 ```
+
+When you only changed one template, `npm run build -- --slug <slug>` builds just that one; the gallery then lists only it.
 
 Individual templates declare their own dependencies. A project template builds with `npm ci` and
 its own `build` script; a static template is copied as-is.
@@ -100,17 +110,28 @@ its own `build` script; a static template is copied as-is.
 ## How the gallery is built
 
 - **Validation** ([`scripts/validate.mjs`](scripts/validate.mjs)) checks the schema, required files,
-  slug/category rules, license and source declarations, preview formats and sizes. Errors fail the
-  run; a preview between 1 MB and 2 MB is a warning, above 2 MB is an error.
+  slug/category rules, reserved slugs, symlinks, license and source declarations, preview format,
+  size and 1440×900 dimensions, a LICENSE file for non-MIT templates, and that both root READMEs
+  list every template without stale rows. It also fails on secrets, local absolute paths, and
+  `.env` files inside a template. Errors fail the run; a preview between 1 MB and 2 MB is a warning,
+  above 2 MB is an error.
 - **Build** ([`scripts/build-site.mjs`](scripts/build-site.mjs)) copies or builds each template into
   `_site/<slug>/`, copies previews to `_site/previews/`, renders the gallery from `meta.json`, and
   writes `_site/templates.json`. It also emits `sitemap.xml`, `robots.txt`, and a branded
   `404.html` for GitHub Pages.
+- **Screenshots** ([`scripts/screenshot.mjs`](scripts/screenshot.mjs)): the screenshot script serves
+  `_site/`, opens `/<slug>/` in headless Chrome or Edge at 1440×900 with reduced motion, fails on
+  page errors or failed resources, and writes `meta.preview` (WebP is re-encoded at a lower quality
+  if it tops 1 MB). Run the build first; `--slug <slug>` captures one template and `--all` captures
+  every template in the built site.
 - **Demo paths are relative.** The site is published on a sub-path (`/<slug>/`), so a template that
   uses a bundled absolute path such as `/assets/app.js` breaks once deployed. Vite templates set
   `base: './'`; other frameworks need the equivalent.
-- **CI and deploy.** `.github/workflows/ci.yml` validates and builds on every push and pull request.
-  `.github/workflows/pages.yml` rebuilds `_site/` on `main` and publishes it to GitHub Pages.
+- **CI and deploy.** `.github/workflows/ci.yml` runs the tests and validation on pushes to `main`
+  and on every pull request. Pull requests build only the templates they touch and regenerate those
+  previews; pushes to `main` build the whole gallery and run the screenshot check on every demo.
+  `.github/workflows/pages.yml` repeats validation, the full build, and the screenshot check before
+  publishing `_site/` to GitHub Pages.
 
 The first deployment needs one manual step: **Settings → Pages → Source → GitHub Actions**
 (`configure-pages` cannot enable Pages without a personal access token). After that, every push to
@@ -129,7 +150,8 @@ One template = one folder under `templates/<slug>/` + one branch + one pull requ
 4. Build it yourself, or hand [`docs/agent-workflow.md`](docs/agent-workflow.md) to a coding agent
    (Claude Code, Codex, Cursor, and so on).
 5. Run `npm run validate`, `npm run build`, and `npm run preview`, then check the demo under
-   `http://127.0.0.1:4173/<slug>/`.
+   `http://127.0.0.1:4173/<slug>/`. Generate the preview image with
+   `npm run screenshot -- --slug <slug>` — do not crop it by hand.
 6. Open a PR with the checklist filled in. Merging to `main` publishes the demo.
 
 If you are an agent, read [`AGENTS.md`](AGENTS.md) first. Do not ask an agent to generate several
@@ -154,7 +176,9 @@ templates in one task: one branch and one PR per template is a review rule, not 
 ├─ templates/                # one folder per template
 │  └─ README.md              # what a template folder contains
 ├─ site/                     # gallery page source (HTML/CSS/JS)
-├─ scripts/                  # validation, gallery build, local preview server
+├─ scripts/                  # validation, tests, build, screenshots, local preview server
+├─ test/                     # Node test suite for validator and build helpers
+├─ .agents/                  # project skills, including ai-commit-trailer for commit trailers
 └─ .github/                  # CI, Pages, issue forms, PR template, Dependabot
 ```
 
@@ -201,8 +225,9 @@ build with npm.
 
 A finished page shows the output, not the decisions behind it. With the brief included you can
 change the audience, sections, or visual direction and rebuild coherently, instead of editing
-someone else's markup. It also makes the work reviewable: the brief and the result are checked
-against each other.
+someone else's markup. The shipped `prompt.md` describes the final accepted template: when UI or
+interactions are tuned after the first prompt, it is regenerated from the finished build and
+acceptance criteria, so the brief and the result stay aligned and reviewable.
 
 ### Is this a paid template library or a scrape?
 

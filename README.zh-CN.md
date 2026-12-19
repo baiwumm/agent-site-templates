@@ -33,7 +33,7 @@
   <br />
   <sub>
     <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
-    Vite + React + TypeScript，基于原创 brief 构建，演示跑在 GitHub Pages 上
+    Vite + React + TypeScript，原创实现，演示跑在 GitHub Pages 上
   </sub>
 </p>
 
@@ -56,7 +56,7 @@
 | 文件 | 作用 |
 | --- | --- |
 | `meta.json` | 身份与构建信息：slug、分类、标签、技术栈、许可证、入口、预览图。由 [`schema/template.schema.json`](schema/template.schema.json) 校验。 |
-| `prompt.md` | 构建该模板时真实使用的 brief —— 足够让另一个 Agent（或人）复现它。 |
+| `prompt.md` | 最终验收版本的可复现 brief —— 足够让另一个 Agent（或人）复现它；UI 或交互微调后按最终成品和验收标准重新生成。 |
 | `README.md` | 模板定位、页面与交互、本地运行方式、素材署名、已知限制。 |
 | `preview.<ext>` | 自己构建后的页面截图，1440×900，不是参考站截图（推荐 WebP）。 |
 | 站点源码 | 站点本身：静态目录，或带 `package.json` 与已提交 `package-lock.json` 的项目。 |
@@ -76,31 +76,48 @@ Gallery 旁还会发布机器可读的 `templates.json`，包含每个模板的�
 
 ## 快速开始
 
-前置：Node.js 20.19+ 或 22.12+（Vite 8 要求 `^20.19.0 || >=22.12.0`）与 npm。仓库根目录没有依赖，脚本只使用 Node 标准库。
+前置：Node.js 20.19+ 或 22.12+（Vite 8 要求 `^20.19.0 || >=22.12.0`）与 npm。校验、测试与构建脚本只使用 Node 标准库；
+根目录唯一的 devDependency `playwright-core` 只供截图命令使用，驱动本机已安装的 Chrome 或 Edge。
+使用截图命令前在根目录执行一次 `npm install` 即可。模板本身不得依赖根目录的包。
 
 ```bash
+# 校验器的单元测试（改 scripts/ 或 schema/ 时运行）
+npm test
+
 # 校验所有模板的元数据与必需文件
 npm run validate
 
 # 构建 Gallery 与全部模板演示到 _site/
 npm run build
 
+# 从构建好的演示截取 1440×900 预览图（需先 npm install，并装有 Chrome 或 Edge）
+npm run screenshot -- --slug <slug>   # 单个模板；全量构建后用 --all
+
 # 预览生成结果，http://127.0.0.1:4173
 npm run preview
 ```
+
+只改一个模板时，`npm run build -- --slug <slug>` 只构建这一个，Gallery 也只列出它。
 
 模板各自声明依赖。项目型模板用 `npm ci` 和它自己的 `build` 脚本构建；静态模板直接复制。
 
 ## Gallery 是怎么构建的
 
 - **校验**（[`scripts/validate.mjs`](scripts/validate.mjs)）检查 schema、必需文件、slug 与分类规则、
-  许可证与来源声明、预览图格式与大小。错误会让校验失败；预览图 1～2 MB 是警告，超过 2 MB 是错误。
+  保留 slug、符号链接、许可证与来源声明、预览图格式、大小与 1440×900 尺寸、非 MIT 模板的 LICENSE 文件，
+  以及两份根 README 是否各有一行且没有残留行；模板里的密钥、本机绝对路径和 `.env` 文件也会让校验失败。
+  错误会让校验失败；预览图 1～2 MB 是警告，超过 2 MB 是错误。
 - **构建**（[`scripts/build-site.mjs`](scripts/build-site.mjs)）把模板复制或构建到 `_site/<slug>/`，
   把预览图复制到 `_site/previews/`，用 `meta.json` 渲染 Gallery，并写出 `_site/templates.json`。
+- **截图**（[`scripts/screenshot.mjs`](scripts/screenshot.mjs)）启动 `_site/` 的本地服务，用无头 Chrome 或 Edge
+  以 1440×900、减少动态效果打开 `/<slug>/`，页面报错或资源加载失败会直接失败，然后写入 `meta.preview`
+  （WebP 超过 1 MB 会自动降低质量重编码）。运行前需要先构建；`--slug <slug>` 截取单个模板，
+  `--all` 截取构建结果里的全部模板。
 - **演示路径必须是相对路径。** 站点发布在子路径（`/<slug>/`）下，使用 `/assets/app.js` 这类根绝对路径的
   模板上线后会 404。Vite 模板设置 `base: './'`，其他框架需要等效配置。
-- **CI 与发布。** `.github/workflows/ci.yml` 在每次 push 和 PR 上校验并构建；
-  `.github/workflows/pages.yml` 在 `main` 上重新构建 `_site/` 并发布到 GitHub Pages。
+- **CI 与发布。** `.github/workflows/ci.yml` 在推送到 `main` 和每个 PR 上运行测试与校验；PR 只构建改动过的
+  模板并重新截图验证，推送到 `main` 时全量构建并对所有演示运行截图检查。`.github/workflows/pages.yml`
+  在发布前重复校验、全量构建和截图检查，然后才把 `_site/` 发布到 GitHub Pages。
 
 首次发布需要手动设置一次：**Settings → Pages → Source → GitHub Actions**
 （`configure-pages` 没有个人访问令牌时无法自动启用 Pages）。之后每次推送到 `main` 都会自动发布。
@@ -117,7 +134,8 @@ npm run preview
 4. 自己构建，或把 [`docs/agent-workflow.md`](docs/agent-workflow.md) 交给编码 Agent
    （Claude Code、Codex、Cursor 等）。
 5. 在仓库根目录运行 `npm run validate`、`npm run build`、`npm run preview`，
-   再打开 `http://127.0.0.1:4173/<slug>/` 检查。
+   再打开 `http://127.0.0.1:4173/<slug>/` 检查；预览图用
+   `npm run screenshot -- --slug <slug>` 生成，不要手工截图。
 6. 提交 PR 并填写检查清单。合并到 `main` 后演示自动发布。
 
 如果你是 Agent，先读 [`AGENTS.md`](AGENTS.md)。不要在一次任务里生成多个模板：
@@ -142,7 +160,9 @@ npm run preview
 ├─ templates/                # 每个模板一个目录
 │  └─ README.md              # 模板目录里有什么
 ├─ site/                     # Gallery 页面源码（HTML/CSS/JS）
-├─ scripts/                  # 校验、Gallery 构建、本地预览服务
+├─ scripts/                  # 校验、测试、构建、截图、本地预览服务
+├─ test/                     # 校验器与构建辅助脚本的 Node 测试套件
+├─ .agents/                  # 项目级 skills，含用于提交署名的 ai-commit-trailer
 └─ .github/                  # CI、Pages、issue 表单、PR 模板、Dependabot
 ```
 
@@ -181,7 +201,8 @@ npm run preview
 ### 为什么连 prompt 一起发布？
 
 成品页只体现结果，不体现决策。有了 brief，你可以改受众、改 section、改视觉方向后整体重建，
-而不是改别人写好的标记；同时 brief 与成品可以互相校验，让评审有依据。
+而不是改别人写好的标记。发布出来的 `prompt.md` 描述的是最终验收通过的模板：如果初稿提示词之后
+微调过 UI 或交互，会按最终成品和验收标准重新生成，让 brief 与成品保持一致、便于评审。
 
 ### 这里是付费模板库或搬运站吗？
 

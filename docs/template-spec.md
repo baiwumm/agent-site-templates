@@ -8,7 +8,7 @@
 templates/<slug>/
 ├─ meta.json          必填，元数据
 ├─ README.md          必填，模板说明
-├─ prompt.md          必填，真实使用的 brief / prompt
+├─ prompt.md          必填，可复现最终验收版本的 brief
 ├─ preview.webp       必填，预览图（也支持 png / jpg / jpeg / avif）
 ├─ CREDITS.md         当 source.type 为 "adapted" 时必填
 ├─ index.html         静态模板入口（示例）
@@ -76,6 +76,7 @@ templates/<slug>/
 | `category` | string | 是 | 只能从下方分类表中选择一个 |
 | `tags` | string[] | 是 | 1～8 个，不能重复，必须是小写 kebab-case |
 | `createdAt` | string | 是 | `YYYY-MM-DD`，有效日期 |
+| `updatedAt` | string | 否 | `YYYY-MM-DD`，有效日期，不能早于 `createdAt`；用于 Gallery 的"最近更新"和 sitemap 的 `lastmod` |
 | `stack` | string[] | 是 | 1～8 个，不能重复，每项 1～40 字符 |
 | `source` | object | 是 | 来源声明，见下方 |
 | `license` | string | 是 | 只能是允许的许可证列表中的值 |
@@ -109,9 +110,9 @@ templates/<slug>/
 
 | 类型 | 必填字段 | 含义 |
 | --- | --- | --- |
-| `original` | 无 | 从原创 brief 构建；不要写 `url` 或 `license` 字段 |
-| `inspired-by` | `url` | 只把某个网站作为高层灵感来源；实现、布局、文案、素材必须原创 |
-| `adapted` | `url` + `license` | 基于可再分发许可的来源修改；还必须提供 `CREDITS.md` |
+| `original` | 无 | 从原创 brief 构建；自己写的提示词或没有提示词、自己完成的模板也按此声明，提示词来源按 [licensing.md](licensing.md) 第 4 节处理。不要写 `url` 或 `license` 字段 |
+| `inspired-by` | `url` | 只把某个网站作为高层灵感来源；实现、布局、文案、素材必须原创。初稿由第三方 prompt 生成时也按此声明，并遵循 [licensing.md](licensing.md) 第 4 节 |
+| `adapted` | `url` + `license` | 基于可再分发许可的来源修改；还必须提供 `CREDITS.md`，第三方提示词若明确允许再分发和改编也按此处理 |
 
 `url` 必须是 `http://` 或 `https://` 地址。`adapted` 的来源许可证必须在下方允许列表中。商业模板站的付费 prompt、源码、Build Kit、截图和品牌素材不能作为任何类型的来源。完整规则见 [licensing.md](licensing.md)。
 
@@ -129,7 +130,7 @@ templates/<slug>/
 - `CC-BY-4.0`
 - `Unlicense`
 
-原创模板推荐使用 `MIT`。第三方依赖的许可证由依赖自身声明，不要求与本列表一致，但你必须确认它们可以随模板分发。
+原创模板推荐使用 `MIT`。第三方依赖的许可证由依赖自身声明，不要求与本列表一致，但你必须确认它们可以随模板分发。`license` 不是 `MIT` 时，模板目录必须带一个 `LICENSE`（或 `LICENSE.md` / `LICENSE.txt`）文件，包含完整的许可证正文；`validate` 会检查它是否存在。
 
 ## 两种构建模式
 
@@ -152,8 +153,18 @@ templates/<slug>/
 
 ## 预览图
 
-- 截取自己构建后的演示首屏，推荐 1440×900（16:10）。
-- 推荐 WebP，也可用 PNG / JPEG / AVIF。
+- 必须是 1440×900（16:10），截取自己构建后的演示首屏。校验器会读取图片头检查尺寸，尺寸不符直接失败，读不出尺寸则警告。
+- 用脚本生成，不要手工截图或裁剪：
+
+  ```bash
+  npm install                               # 首次，安装截图工具 playwright-core
+  npm run build -- --slug <slug>
+  npm run screenshot -- --slug <slug>
+  # 全量构建后可用 npm run screenshot -- --all 重新生成所有模板的预览图
+  ```
+
+  脚本用本机 Chrome 或 Edge 无头打开 `/<slug>/`，视口 1440×900、强制减少动态效果；页面报错或资源加载失败会直接失败。它按 `meta.preview` 的扩展名写入 WebP / PNG / JPEG，WebP 超过 1 MB 会自动降低质量重编码。`--all` 会逐个检查全量构建结果，并在最后汇总失败的模板。不写 AVIF，但校验仍接受手工提供且尺寸正确的 AVIF。
+- 推荐 WebP，也可用 PNG / JPEG。
 - 建议不超过 1 MB；硬性上限 2 MB。超过 1 MB 会产生警告，超过 2 MB 校验失败。
 - 不能使用参考网站的截图、付费模板预览图或设计稿代替实际构建。
 
@@ -171,12 +182,26 @@ templates/<slug>/
 
 ## prompt.md
 
-`prompt.md` 保存实际构建这个模板时使用的需求或提示词。它应该：
+`prompt.md` 是复现**最终验收版本**的可执行 brief，不是空泛占位，也不是过期的初稿。它应该：
 
 - 包含目标、受众、结构、视觉方向、关键交互和约束
-- 能被另一个 Agent 用来复现同样的模板
+- 描述最终验收通过的 UI、交互、响应式行为和状态，而不是中途被替换的方案
+- 能被另一个 Agent 用来复现同样的最终模板
 - 不包含密钥、私人信息或对受限素材的引用
 - 不复制商业模板站的付费 prompt
+
+提示词来自自己、其他平台或没有提示词时的处理方式见 [licensing.md](licensing.md) 第 4 节；`original` 模板不写 `source.url`，用第三方 prompt 产出初稿则按 `inspired-by` 声明且不得收录原 prompt。
+
+### 验收后重新生成
+
+构建过程中允许先有初稿提示词，再微调 UI 或交互；**完成验收后必须根据验收标准和最终实际成品重新生成或重写 `prompt.md`**，让只读这份提示词的 Agent 能复现验收通过的版本，而不是早期草稿。至少核对：
+
+- 布局、视觉细节、文案结构、关键交互和状态是否与最终 demo 一致
+- 响应式、可访问性、动效、`prefers-reduced-motion` 等验收约束是否写入
+- 验收过程中改过的内容是否已替换掉旧描述
+- 若初稿来自第三方 prompt，重写时仍不得复述或翻译原 prompt
+
+相对初稿有实质变更时，在模板 `README.md` 的 Build history（或 Prompt revisions）中简要记录已按验收结果更新。校验器只检查 `prompt.md` 存在且达到最低内容长度，不判断内容是否与成品一致；一致性由作者和评审负责。
 
 ## 生成文件
 
@@ -190,3 +215,5 @@ templates/<slug>/
 - `_site/og.png`：社交分享卡片，来自 `site/public/`
 
 不要手动修改这些生成文件。
+
+只构建一个模板时使用 `npm run build -- --slug <slug>`：其他模板会被跳过，Gallery 和 `templates.json` 也只列出这一个，适合本地内循环；提交前仍要跑完整的 `npm run build`。

@@ -37,6 +37,20 @@
 - 模板自身的 `license` 应与来源兼容
 - 来源要求保留版权声明时，必须原样保留
 
+### 4. 提示词的来源与处理
+
+提示词可能来自不同平台，也可能没有现成提示词。按下面的规则判断 `source.type` 和 `prompt.md` 的写法：
+
+| 提示词来源 | `source.type` | 处理方式 |
+| --- | --- | --- |
+| 没有现成提示词，自己直接设计/编写（或与 Agent 直接迭代） | `original` | 不填 `source.url`。验收完成后按最终实现和验收标准补写一份可复现的 `prompt.md`，并在模板 `README.md` 的 Build history 中注明「无原始提示词，构建后补写」 |
+| 自己在其他平台（AI 工具、笔记、对话等）写下的提示词 | `original` | 不填 `source.url`。把实际使用的提示词整理进 `prompt.md` 并按最终验收结果校准；工具或平台写在 PR 的 AI 说明中，必要时记入模板 README |
+| 把别人的 prompt（含商业模板站免费或付费 prompt）交给 Agent 生成初稿，代码自己实现 | `inspired-by` + 来源 URL | 原 prompt 及其翻译、复述**不能**进入仓库，`prompt.md` 不能是它的复述或翻译；验收后从最终成品和验收标准出发用自己的话重写 `prompt.md`；在模板 `README.md` 中如实记录构建历史。这类模板不能声明为 `original`；要做到 `original`，必须只依据新写的原创 brief 重建实现 |
+| 使用他人的提示词，但拿不到可核验的来源 URL 或授权 | 不能声明为 `inspired-by`（缺少 `source.url`），也不应声明为 `original` | 先补齐来源 URL；或者彻底丢弃第三方提示词内容，只依据新写的原创 brief 重做，再按 `original` 声明并在模板 README 如实记录历史。两者都做不到就不合并 |
+| 明确允许再分发和修改的第三方提示词（如 MIT、CC0、CC-BY），保留原文或在其基础上改编 | `adapted` + 来源 URL + 来源许可证 | 来源许可证必须在允许列表中，并提供 `CREDITS.md`；`prompt.md` 同样按最终验收结果校准。不能确认授权时按上一行或第三方 prompt 行处理 |
+
+**验收后重新生成 `prompt.md`：** 先有初稿提示词、之后微调 UI 或交互是允许的，但验收完成后必须根据最终验收标准和实际成品重新生成 `prompt.md`，让它描述验收通过的版本，而不是早期草稿。具体要求和自检项见 [template-spec.md](template-spec.md) 的 `prompt.md` 一节。
+
 ## 关于 VibeFather 等商业模板站
 
 VibeFather（https://vibefather.ai/）等平台同时提供免费和付费模板。根据其定价与条款页面：
@@ -114,7 +128,7 @@ VibeFather（https://vibefather.ai/）等平台同时提供免费和付费模板
 
 ## AI 生成内容
 
-- 在 `prompt.md` 中记录真实使用的需求或提示词
+- 在 `prompt.md` 中记录能复现最终验收版本的 brief；提示词来源和验收后重写规则见第 4 节
 - 不生成或复制受保护角色、商标、名人肖像
 - 不声称 AI 生成的素材一定是“无版权”的；发布者仍需自行判断
 - AI 辅助代码必须由人审查后再合并
@@ -135,3 +149,4 @@ VibeFather（https://vibefather.ai/）等平台同时提供免费和付费模板
 - [ ] 没有品牌 logo、商标或受限素材
 - [ ] 字体、图标、图片和第三方库都有可追溯许可
 - [ ] `prompt.md` 不包含密钥、隐私信息或付费 prompt 原文
+- [ ] `prompt.md` 描述的是最终验收版本，UI 或交互微调后已按验收标准重新生成，不是过期初稿

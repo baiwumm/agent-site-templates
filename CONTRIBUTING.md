@@ -32,7 +32,9 @@ Then check that:
 
 - the `slug` and `category` are decided; the slug becomes the demo URL and should not be renamed
   later;
-- the brief is your own writing, not a paid prompt or a reference site's copy;
+- the brief is your own writing, not a paid prompt or a reference site's copy; prompt sources
+  (self-written, no prompt, another platform, third party) follow
+  [`docs/licensing.md`](docs/licensing.md) section 4;
 - every asset has a traceable license, or you can replace it with something you generated;
 - the change is one logical unit.
 
@@ -41,16 +43,26 @@ Do not ask an agent to generate several templates in one task. One template, one
 ## Environment
 
 Requirements: Node.js 20.19+ or 22.12+ (Vite 8 requires `^20.19.0 || >=22.12.0`) and npm. The
-repository root has no dependencies and no install step.
+validator, tests, and build scripts use only Node's standard library. The root has one
+devDependency, `playwright-core`, used only by `npm run screenshot`; it drives an installed Chrome
+or Edge, so there is no browser download. Run `npm install` once at the root to enable the
+screenshot command. Templates must never rely on root packages.
 
 ```bash
+npm install        # once, for the screenshot tooling
+npm test           # unit tests for the validator and build helpers
 npm run validate   # schema + structural checks for every template
 npm run build      # build the gallery and all template demos into _site/
+npm run screenshot -- --slug <slug>   # regenerate the 1440×900 preview from _site/
+npm run screenshot -- --all           # regenerate every preview after a full build
 npm run preview    # serve _site/ at http://127.0.0.1:4173
 ```
 
-Run all three before pushing. CI runs the same `validate` and `build`; a PR without a green CI run
-is not merged. If a check fails locally, fix it — do not rely on CI to find it.
+Run `validate` and `build` before pushing, `test` whenever you touch `scripts/` or `schema/`, and
+`screenshot` whenever a template's visual changes. CI runs the tests and `validate` on pushes to
+`main` and every pull request; pull requests build only the templates they change and regenerate
+those previews, while `main` builds everything and runs `screenshot -- --all`. A PR without a green
+CI run is not merged. If a check fails locally, fix it — do not rely on CI to find it.
 
 ## Adding a template
 
@@ -63,16 +75,22 @@ is not merged. If a check fails locally, fix it — do not rely on CI to find it
    too.
 5. Run `npm run build` and open `http://127.0.0.1:4173/<slug>/` — the preview server is the only
    place that reproduces the sub-path hosting used in production.
-6. Add a row for the template to the library table in both [`README.md`](README.md) and
-   [`README.zh-CN.md`](README.zh-CN.md).
-7. Open a PR with the template checklist filled in.
+6. Generate the preview image with `npm run screenshot -- --slug <slug>`. The script opens the
+   built demo in headless Chrome or Edge at 1440×900 and fails on page errors; the validator
+   rejects any preview that is not 1440×900.
+7. After acceptance, regenerate `prompt.md` from the final accepted UI, interactions, and
+   acceptance criteria if anything was tuned after the initial prompt. Then regenerate the preview.
+8. Add a row for the template to the library table in both [`README.md`](README.md) and
+   [`README.zh-CN.md`](README.zh-CN.md); `npm run validate` fails when a template is missing from
+   either table or a row is left behind for a deleted template.
+9. Open a PR with the template checklist filled in.
 
 A template cannot land if:
 
 - it copies a paid template's prompt, source, build kit, screenshot, or brand assets;
 - the demo needs root-absolute asset paths (`/assets/...`) and would break under `/<slug>/`;
 - the preview image is a screenshot of a reference site rather than of the built page;
-- the prompt is a placeholder instead of the brief actually used;
+- the prompt is a placeholder, an outdated draft that no longer matches the accepted UI or interactions, or a copy of a restricted third-party prompt;
 - `node_modules/`, `dist/`, `_site/`, `.env` files, or local absolute paths are committed.
 
 ## Changing an existing template
@@ -96,7 +114,7 @@ A template cannot land if:
 
 ## Commit messages
 
-Conventional Commits are preferred. Keep the subject specific:
+Conventional Commits are required. Keep the subject specific:
 
 ```text
 feat(template): add aurora-landing
@@ -108,6 +126,24 @@ refactor(site): extract gallery card rendering
 
 Scopes in use: `template`, `site`, `scripts`, `schema`, `docs`, `ci`, `deps`.
 
+Attribution follows the project skill at
+[`.agents/skills/ai-commit-trailer/SKILL.md`](.agents/skills/ai-commit-trailer/SKILL.md). AI-assisted
+commits must carry both trailers in the final trailer block, after the body and one blank line:
+`Co-authored-by: <Product Name> <registry email>` (canonical identity from the skill's
+`references/agents.json`; never put a model name in the name) and `Assisted-by: <host:model>`
+(model from the user or UI; ask when unknown). Human-only commits carry no AI trailer.
+
+Before committing, save the message as UTF-8 without a BOM to `$GIT_DIR/COMMIT_TRAILER_MSG`
+(`GIT_DIR="$(git rev-parse --git-dir)"`), check it, and commit from that file:
+
+```bash
+node .agents/skills/ai-commit-trailer/scripts/normalize.mjs check --require-assisted-by --message "$GIT_DIR/COMMIT_TRAILER_MSG"
+git commit -F "$GIT_DIR/COMMIT_TRAILER_MSG"
+```
+
+Exit code 0 from `check` is the gate; `fix --write` can normalize resolvable trailers. Never
+rewrite pushed history.
+
 ## AI-assisted contributions
 
 AI assistance is expected here, not hidden.
@@ -117,7 +153,9 @@ AI assistance is expected here, not hidden.
 - You are responsible for the code you submit: read the diff, run the checks, open the demo. "The
   agent wrote it" is not a reason to merge it.
 - The brief must be original. Do not paste a paid prompt, a commercial template's `DESIGN.md`, or a
-  reference site's copy.
+  reference site's copy. Record how the prompt was obtained per `docs/licensing.md` section 4.
+- After acceptance, regenerate `prompt.md` from the final implementation and acceptance criteria so
+  it describes what actually ships, not an earlier draft.
 - Do not claim authorship of work you have not reviewed, and do not strip attribution that a license
   requires.
 
@@ -179,12 +217,20 @@ and see [`SECURITY.md`](SECURITY.md) for scope and what to include.
 - 一个模板 = 一个目录 = 一条 `template/<slug>` 分支 = 一个 PR，不要一次提交多个模板。
 - 先读 `docs/workflow.md`、`docs/template-spec.md`、`docs/licensing.md` 与 `AGENTS.md`。
 - 提交前必须在仓库根目录跑通 `npm run validate`、`npm run build`，并用 `npm run preview` 打开
-  `http://127.0.0.1:4173/<slug>/` 检查子路径下的表现。
+  `http://127.0.0.1:4173/<slug>/` 检查子路径下的表现；改动 `scripts/` 或 `schema/` 时还要跑 `npm test`。
+- 预览图用 `npm run screenshot -- --slug <slug>` 生成（首次使用前在根目录 `npm install` 一次，
+  需要本机有 Chrome 或 Edge），尺寸 1440×900；不要手工截图。全量构建后用 `npm run screenshot -- --all` 可重新生成并检查所有模板的预览图。
+- 提示词来源按 `docs/licensing.md` 第 4 节处理：自己写或没有提示词的原创实现按 `original`；用第三方
+  prompt 生成初稿按 `inspired-by` 并填来源 URL，不收录原 prompt。验收完成后，UI 或交互微调过的模板
+  要按最终成品和验收标准重新生成 `prompt.md`，再重新生成预览图。
 - `meta.json` 必须如实填写来源：`original` / `inspired-by`（需 URL）/ `adapted`（需 URL、许可证与
   `CREDITS.md`）。
-- 新增模板时同步更新 `README.md` 与 `README.zh-CN.md` 的模板列表。
+- 新增模板时同步更新 `README.md` 与 `README.zh-CN.md` 的模板列表，缺少任一份 `validate` 都会失败。
 - 不得复制付费模板的 prompt、源码、Build Kit、截图或品牌素材；不得提交密钥、`.env`、
   `node_modules/`、`dist/`、`_site/` 或本机绝对路径。
 - 修改 `scripts/`、`site/`、`schema/`、`.github/` 请单独提 PR，并说明原因、验证所有模板仍可构建。
-- 提交信息使用 Conventional Commits；AI 参与请在 PR 中说明，并对提交的代码负责。
+- 提交信息必须使用 Conventional Commits（英文，scope 见上）；AI 参与的提交按
+  `.agents/skills/ai-commit-trailer/SKILL.md` 在末尾 trailer 块写 `Co-authored-by`（规范产品名与注册邮箱）
+  和 `Assisted-by: <host:model>`，提交前用 `normalize.mjs check --require-assisted-by` 校验通过（exit 0）
+  后再 `git commit -F "$GIT_DIR/COMMIT_TRAILER_MSG"`。AI 参与请在 PR 中说明，并对提交的代码负责。
 - 安全问题走私密报告渠道，不要开公开 issue。
