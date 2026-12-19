@@ -65,6 +65,8 @@ templates/<slug>/
 
 可以把 [agent-workflow.md](agent-workflow.md) 里的任务提示词交给 Agent，也可以自己完成。Agent 开始前必须阅读 `AGENTS.md`。
 
+最省事的入口是 `npm run add -- <slug>`：它会补全 `meta.json`、重新生成根 README 的模板行、构建、截预览图、跑校验，问三个只有人能回答的问题（是否看过演示、`prompt.md` 是否定稿、来源声明），最后建分支提交并开 PR。它也可以分步手工替代，见下文。
+
 实现约定：
 
 - 默认静态 HTML/CSS/JS；只有交互确实需要时才引入构建工具或框架。

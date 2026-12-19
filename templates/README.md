@@ -35,6 +35,8 @@ npm run build
 npm run preview   # then open http://127.0.0.1:4173/<slug>/
 ```
 
-Update the library table in the root [`README.md`](../README.md) and
-[`README.zh-CN.md`](../README.zh-CN.md), and fill in the template checklist in the pull request
-template. Licensed, third-party, and adapted material is covered by [docs/licensing.md](../docs/licensing.md).
+The library table in the root [`README.md`](../README.md) and
+[`README.zh-CN.md`](../README.zh-CN.md) is generated from `meta.json`: run `npm run sync` after
+adding, renaming, or removing a template (`npm run add -- <slug>` does this automatically), and
+fill in the template checklist in the pull request template. Licensed, third-party, and adapted
+material is covered by [docs/licensing.md](../docs/licensing.md).

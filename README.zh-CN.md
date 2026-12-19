@@ -26,6 +26,7 @@
   💬 <a href="https://github.com/baiwumm/agent-site-templates/issues/new/choose">Issues</a>
 </p>
 
+<!-- template-showcase:start -->
 <p align="center">
   <a href="https://templates.baiwumm.com/open-source-project-homepage/">
     <img src="templates/open-source-project-homepage/preview.webp" width="720" alt="Open Source Project Homepage 模板预览" />
@@ -33,9 +34,10 @@
   <br />
   <sub>
     <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
-    Vite + React + TypeScript，原创实现，演示跑在 GitHub Pages 上
+    Vite + React + TypeScript + Tailwind CSS + Motion，原创实现（灵感来自外部参考），演示跑在 GitHub Pages 上
   </sub>
 </p>
+<!-- template-showcase:end -->
 
 ## 为什么做这个仓库
 
@@ -68,9 +70,11 @@
 Gallery 由模板元数据生成，新增目录会在下次部署后出现。下表是可读索引；
 [templates.baiwumm.com](https://templates.baiwumm.com/) 的在线 Gallery 才是权威列表，支持搜索与分类筛选。
 
+<!-- template-table:start -->
 | 模板 | 分类 | 技术栈 | 演示 | 源码 |
 | --- | --- | --- | --- | --- |
-| **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage/) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
+| **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage/) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
+<!-- template-table:end -->
 
 Gallery 旁还会发布机器可读的 `templates.json`，包含每个模板的演示、源码、prompt 与预览链接。
 
@@ -81,6 +85,12 @@ Gallery 旁还会发布机器可读的 `templates.json`，包含每个模板的�
 使用截图命令前在根目录执行一次 `npm install` 即可。模板本身不得依赖根目录的包。
 
 ```bash
+# 端到端新增一个模板：meta.json 脚手架、README 行、构建、预览图、校验、PR
+npm run add -- <slug>
+
+# 从 meta.json 重新生成 README 的模板行（重命名或删除模板后运行）
+npm run sync
+
 # 校验器的单元测试（改 scripts/ 或 schema/ 时运行）
 npm test
 

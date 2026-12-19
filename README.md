@@ -26,16 +26,18 @@
   💬 <a href="https://github.com/baiwumm/agent-site-templates/issues/new/choose">Issues</a>
 </p>
 
+<!-- template-showcase:start -->
 <p align="center">
   <a href="https://templates.baiwumm.com/open-source-project-homepage/">
-    <img src="templates/open-source-project-homepage/preview.webp" width="720" alt="Preview of the Open Source Project Homepage template" />
+    <img src="templates/open-source-project-homepage/preview.webp" width="720" alt="Open Source Project Homepage template preview" />
   </a>
   <br />
   <sub>
     <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
-    Vite + React + TypeScript, original implementation, live on GitHub Pages
+    Vite + React + TypeScript + Tailwind CSS + Motion, original implementation, inspired by an external reference, live on GitHub Pages
   </sub>
 </p>
+<!-- template-showcase:end -->
 
 ## Why this exists
 
@@ -71,9 +73,11 @@ deploy. This table is the human-readable index; the live gallery at
 [templates.baiwumm.com](https://templates.baiwumm.com/) is authoritative and supports search and
 category filters.
 
+<!-- template-table:start -->
 | Template | Category | Stack | Demo | Source |
 | --- | --- | --- | --- | --- |
 | **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/open-source-project-homepage/) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
+<!-- template-table:end -->
 
 A machine-readable version is published as `templates.json` next to the gallery, with demo, source,
 prompt and preview links for every entry.
@@ -86,6 +90,12 @@ devDependency, `playwright-core`, powers the screenshot command and drives a Chr
 already have; run `npm install` once at the root to use it.
 
 ```bash
+# Add a template end to end: meta.json scaffold, README rows, build, preview, validation, PR
+npm run add -- <slug>
+
+# Regenerate the README template rows from meta.json (after renaming or removing)
+npm run sync
+
 # Unit tests for the validator and build helpers (when scripts/ or schema/ change)
 npm test
 

@@ -73,7 +73,9 @@ main();
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
-  const report = validateRepository();
+  // A brand-new template has no preview until the screenshot step captures one, so a
+  // --slug build must not deadlock on the missing file (build → screenshot → validate).
+  const report = validateRepository(options.slug ? { previewOptionalSlugs: [options.slug] } : {});
 
   if (report.errors.length > 0) {
     console.error('Template validation failed. Run "npm run validate" for the full report:');
@@ -136,7 +138,13 @@ function main() {
 
     const previewExt = path.extname(meta.preview).toLowerCase();
     const previewFile = `${slug}${previewExt}`;
-    copyFileSync(path.join(templateDir, meta.preview), path.join(previewsDir, previewFile));
+    const previewSource = path.join(templateDir, meta.preview);
+
+    if (existsSync(previewSource)) {
+      copyFileSync(previewSource, path.join(previewsDir, previewFile));
+    } else {
+      console.log(`  ! preview not captured yet; run "npm run screenshot -- --slug ${slug}"`);
+    }
 
     records.push({
       ...meta,
@@ -365,12 +373,11 @@ function shouldCopyStatic(source, root, previewPath) {
 }
 
 function runNpm(args, cwd, failureMessage) {
-  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const result = spawnSync(npm, args, {
-    cwd,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  });
+  // npm.cmd needs shell:true on Windows, which forbids an args array (DEP0190); the
+  // arguments here are constants, never user input.
+  const result = process.platform === 'win32'
+    ? spawnSync(`npm.cmd ${args.join(' ')}`, { cwd, stdio: 'inherit', shell: true })
+    : spawnSync('npm', args, { cwd, stdio: 'inherit' });
 
   if (result.error) {
     throw new BuildError(`${failureMessage}: ${result.error.message}`);

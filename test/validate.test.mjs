@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { symlinkSync } from 'node:fs';
+import { symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
@@ -184,8 +184,16 @@ test('symlinks inside a template are rejected', (t) => {
 test('the repository check keeps the README template tables in sync', () => {
   const templatesDir = makeTemplatesDir();
   writeTemplate(templatesDir, 'not-in-readme');
+  // The check compares against these fixture READMEs, not the repository's own
+  // (which carry generated index blocks and are covered by the real-repo test).
+  writeFileSync(path.join(templatesDir, 'README.md'), '# Library\n\nNo rows yet.\n');
+  writeFileSync(path.join(templatesDir, 'README.zh-CN.md'), '# 模板库\n\n还没有条目。\n');
 
-  const checked = validateRepository({ baseDir: templatesDir, checkReadmeIndex: true });
+  const checked = validateRepository({
+    baseDir: templatesDir,
+    checkReadmeIndex: true,
+    readmeDir: templatesDir,
+  });
   assert.match(checked.errors.join('\n'), /README\.md has no row for templates\/not-in-readme\//);
   assert.match(
     checked.errors.join('\n'),

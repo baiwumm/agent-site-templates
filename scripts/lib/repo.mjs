@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { locales } from '../../site/locales/index.mjs';
 import { scanTemplateContent } from './content-scan.mjs';
+import { hasIndexBlocks, staleIndexBlocks } from './readme-index.mjs';
 import { readImageSize } from './image-size.mjs';
 
 export const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -55,8 +56,11 @@ export const RESERVED_SLUGS = Object.freeze(
   ]),
 );
 
-// Root READMEs that carry the human-readable template table, kept in sync with templates/.
-export const README_INDEX_FILES = Object.freeze(['README.md', 'README.zh-CN.md']);
+// Root READMEs that carry the generated template index, kept in sync with templates/.
+export const README_INDEX_FILES = Object.freeze([
+  { file: 'README.md', locale: 'en' },
+  { file: 'README.zh-CN.md', locale: 'zh' },
+]);
 
 export const MAX_PREVIEW_BYTES = 2 * 1024 * 1024;
 export const PREFERRED_PREVIEW_BYTES = 1024 * 1024;
@@ -330,7 +334,7 @@ function validateRequiredTextFile(dir, fileName, errors) {
   }
 }
 
-export function validateTemplate(slug, baseDir = TEMPLATES_DIR) {
+export function validateTemplate(slug, baseDir = TEMPLATES_DIR, { previewOptional = false } = {}) {
   const errors = [];
   const warnings = [];
   const dir = path.join(baseDir, slug);
@@ -374,7 +378,13 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR) {
     const previewStat = statOrNull(previewPath);
 
     if (!previewStat?.isFile()) {
-      errors.push(`preview image not found: ${meta.preview}`);
+      if (previewOptional) {
+        warnings.push(
+          `preview image not found: ${meta.preview} (it will be captured by "npm run screenshot -- --slug ${slug}")`,
+        );
+      } else {
+        errors.push(`preview image not found: ${meta.preview}`);
+      }
     } else if (!PREVIEW_EXTENSIONS.includes(path.extname(meta.preview).toLowerCase())) {
       // The extension error is reported by validateMeta; avoid a duplicate here.
     } else {
@@ -487,31 +497,49 @@ export function validateRepository({
   baseDir = TEMPLATES_DIR,
   checkReadmeIndex = baseDir === TEMPLATES_DIR,
   readmeDir = REPO_ROOT,
+  previewOptionalSlugs = [],
 } = {}) {
-  const results = listTemplateDirs(baseDir).map((slug) => validateTemplate(slug, baseDir));
+  const optionalPreviews = new Set(previewOptionalSlugs);
+  const results = listTemplateDirs(baseDir).map((slug) =>
+    validateTemplate(slug, baseDir, { previewOptional: optionalPreviews.has(slug) }),
+  );
   const repositoryErrors = [];
 
   if (checkReadmeIndex) {
-    const indexes = README_INDEX_FILES.map((file) => ({
+    const indexes = README_INDEX_FILES.map(({ file, locale }) => ({
       file,
+      locale,
       content: isFile(path.join(readmeDir, file))
         ? readFileSync(path.join(readmeDir, file), 'utf8')
         : null,
     }));
     const existingSlugs = new Set(results.map((result) => result.slug));
+    const records = results.filter((result) => result.meta).map((result) => result.meta);
 
     for (const result of results) {
       for (const { file, content } of indexes) {
         if (content === null) {
           result.errors.push(`${file} is missing, so the template table cannot be checked`);
-        } else if (!content.includes(`templates/${result.slug}/`)) {
+        } else if (!hasIndexBlocks(content) && !content.includes(`templates/${result.slug}/`)) {
           result.errors.push(`${file} has no row for templates/${result.slug}/; add it to the template table`);
         }
       }
     }
 
-    for (const { file, content } of indexes) {
+    for (const { file, content, locale } of indexes) {
       if (content === null) continue;
+
+      // Files with the generated markers are compared against freshly rendered output;
+      // files without them fall back to the legacy row-presence check above.
+      if (hasIndexBlocks(content)) {
+        const stale = staleIndexBlocks(content, records, locale);
+
+        if (stale.length > 0) {
+          repositoryErrors.push(
+            `${file} template index (${stale.join(', ')}) is out of date; run "npm run sync" to regenerate it`,
+          );
+        }
+      }
 
       const listed = new Set(
         [...content.matchAll(/(?<![A-Za-z0-9_-])templates\/([a-z0-9]+(?:-[a-z0-9]+)*)\//g)].map(
