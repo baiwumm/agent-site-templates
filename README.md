@@ -27,13 +27,13 @@
 
 <!-- template-showcase:start -->
 <p align="center">
-  <a href="https://templates.baiwumm.com/tactile-bento-personal-card">
-    <img src="templates/tactile-bento-personal-card/preview.webp" width="720" alt="Tactile Bento Personal Card template preview" />
+  <a href="https://templates.baiwumm.com/kanban-project-board-app">
+    <img src="templates/kanban-project-board-app/preview.webp" width="720" alt="Kettle Launch — Kanban Project Board template preview" />
   </a>
   <br />
   <sub>
-    <a href="templates/tactile-bento-personal-card/">Tactile Bento Personal Card</a> —
-    Vite + React + TypeScript + Tailwind CSS, original implementation, inspired by an external reference, live on GitHub Pages
+    <a href="templates/kanban-project-board-app/">Kettle Launch — Kanban Project Board</a> —
+    Vite + React + TypeScript + Tailwind CSS + Motion, original implementation, inspired by an external reference, live on GitHub Pages
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -75,6 +75,7 @@ category filters.
 <!-- template-table:start -->
 | Template | Category | Stack | Demo | Source |
 | --- | --- | --- | --- | --- |
+| **Kettle Launch — Kanban Project Board** | Dashboard | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |
 | **Tactile Bento Personal Card** | Portfolio | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
 | **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 <!-- template-table:end -->
