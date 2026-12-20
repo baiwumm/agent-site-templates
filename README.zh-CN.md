@@ -27,13 +27,13 @@
 
 <!-- template-showcase:start -->
 <p align="center">
-  <a href="https://templates.baiwumm.com/tactile-bento-personal-card">
-    <img src="templates/tactile-bento-personal-card/preview.webp" width="720" alt="Tactile Bento Personal Card 模板预览" />
+  <a href="https://templates.baiwumm.com/kanban-project-board-app">
+    <img src="templates/kanban-project-board-app/preview.webp" width="720" alt="Kettle Launch — Kanban Project Board 模板预览" />
   </a>
   <br />
   <sub>
-    <a href="templates/tactile-bento-personal-card/">Tactile Bento Personal Card</a> —
-    Vite + React + TypeScript + Tailwind CSS，原创实现（灵感来自外部参考），演示跑在 GitHub Pages 上
+    <a href="templates/kanban-project-board-app/">Kettle Launch — Kanban Project Board</a> —
+    Vite + React + TypeScript + Tailwind CSS + Motion，原创实现（灵感来自外部参考），演示跑在 GitHub Pages 上
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -72,6 +72,7 @@ Gallery 由模板元数据生成，新增目录会在下次部署后出现。下
 <!-- template-table:start -->
 | 模板 | 分类 | 技术栈 | 演示 | 源码 |
 | --- | --- | --- | --- | --- |
+| **Kettle Launch — Kanban Project Board** | 仪表盘 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |
 | **Tactile Bento Personal Card** | 作品集 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
 | **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 <!-- template-table:end -->
