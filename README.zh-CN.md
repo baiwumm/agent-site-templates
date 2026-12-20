@@ -194,7 +194,7 @@ npm run preview
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 贡献类型、环境、提交约定、评审流程 |
 | [`SECURITY.md`](SECURITY.md) | 漏洞报告渠道与范围 |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | 社区行为准则与处理方式 |
-| [`.github/README.md`](.github/README.md) | 每个 GitHub 配置文件的作用 |
+| [`.github/CONFIGURATION.md`](.github/CONFIGURATION.md) | 每个 GitHub 配置文件的作用 |
 
 仓库文档以中文撰写；本 README 与贡献类文档为双语或英文优先。每份文档写的是规则，而不只是偏好。
 

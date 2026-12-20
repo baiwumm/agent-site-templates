@@ -208,7 +208,7 @@ templates in one task: one branch and one PR per template is a review rule, not 
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution types, environment, commit conventions, review process |
 | [`SECURITY.md`](SECURITY.md) | Reporting a vulnerability and what is in scope |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Community standards and enforcement |
-| [`.github/README.md`](.github/README.md) | What each GitHub configuration file does |
+| [`.github/CONFIGURATION.md`](.github/CONFIGURATION.md) | What each GitHub configuration file does |
 
 The repository documentation is written in Chinese; this README and the contribution documents are
 bilingual or English-first. Every document states the rule, not just the preference.

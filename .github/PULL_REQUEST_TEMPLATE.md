@@ -53,7 +53,7 @@ Closes #
 - **Affected surfaces:**
 - [ ] `npm run validate` and `npm run build` still pass for every existing template
 - [ ] `npm test` passes (required when `scripts/` or `schema/` change)
-- [ ] The affected documentation is updated (spec / workflow / contributing / `.github/README.md`)
+- [ ] The affected documentation is updated (spec / workflow / contributing / `.github/CONFIGURATION.md`)
 
 ## Verification
 
