@@ -15,11 +15,11 @@ It is not a collaborative tool. There is no backend, no accounts, no sync and no
 | Section | Contents | Interactions |
 | --- | --- | --- |
 | Top bar | Board name, `Reset board` popover, overdue pill, saved indicator, credit link | Sticky 64px header; reset asks for confirmation in a popover and restores the seed board; credit opens in a new tab |
-| Filters bar | Search input, four label pills, `Only overdue` switch, result count, `Clear` | Filters cards across all columns as you type; label pills combine (cards must carry every selected label); clear resets everything |
+| Filters bar | Search input, four label pills, `Only overdue` switch, result count, `Clear filters` | Dims non-matching cards across all columns as you type (they stay in place and remain clickable); label pills combine (cards must carry every selected label); clear resets everything |
 | Board | Backlog, This week, In progress and Done columns | Four-column grid from 900px wide (`minmax(300px, 1fr)`), scrolls horizontally on narrower desktops; below 900px a column switcher shows one column at a time |
 | Column | Colour dot, name, card count, WIP pill on In progress (`n / 4`), empty state | `Add card` (plus icon) opens an inline composer; Enter or `Add card` creates the card and keeps the composer open |
 | Card | Title, label rows, due chip, checklist progress, assignee discs, menu | Drag by the grip handle to any column; the menu opens the card, moves it left/right or deletes it with undo; tick a checklist item directly from `CardModal` |
-| Card modal | Title, description, labels, due date, checklist, assignees | Focus-trapped dialog with `Esc` to close, save-on-blur fields, add/toggle check items, remove labels, delete card; changes persist immediately |
+| Card modal | Title, description, labels, due date, checklist, read-only assignees | Focus-trapped dialog with `Esc` to close, save-on-blur title and description, immediate-save labels/due/checklist, delete card; changes persist immediately |
 | Toasts | Bottom-centre pill with optional action | Auto-dismiss after 3 seconds, pause on hover or focus, dismissible; delete offers `Undo` and restores the card to its original column and position |
 
 ## Stack
@@ -58,26 +58,28 @@ npm run preview
 `Kettle Launch` is a fictional demo board: the team members are sample initials with brand colours, the seed cards describe a sample launch plan and all dates are relative labels (`today`, `tomorrow`, `in 3 days`, `next week`). Overdue is computed by comparing a card's due label with the demo "today", so the demo never drifts with the real calendar.
 
 - Saved state is validated on load; a corrupted or outdated shape is ignored and the seed board is shown.
-- `Reset board` restores the seed columns and cards but keeps no history — the reset itself cannot be undone.
+- `Reset board` restores the seed columns, cards and filters but keeps no history — the reset itself cannot be undone.
 - Deleting a card shows an `Undo` toast for 3 seconds.
 
 ## Motion
 
 - Cards animate layout changes with a spring (`stiffness: 320`, `damping: 28`); dragging uses a lifted ghost card with a slight tilt and a dashed placeholder in the target column.
 - Modal backdrop and panel fade/scale in; columns fade up on first render.
-- `prefers-reduced-motion` is honoured by the Motion config and by CSS: durations collapse to near zero, and the modal switches to a non-animated render.
+- `prefers-reduced-motion` is honoured by the Motion config and by CSS: durations collapse to zero, and the modal renders with duration 0.
 - Focus rings use the spruce accent with a 3px offset; hover and pressed states are visible on every interactive control.
 
 ## Accessibility
 
 - Landmarks, a single `h1`, labelled inputs and buttons, `aria-expanded` on the composer, `aria-modal` and `role="dialog"` on the card modal.
-- The modal traps `Tab`, closes on `Esc`, restores focus to the card that opened it and locks background scroll.
-- Every card can be moved without dragging through its menu (`Move left`, `Move right`) and opened with the keyboard; drag and drop adds a polite live-region announcement when a card lands.
+- The modal traps `Tab`, closes on `Esc` and restores focus to the card that opened it.
+- Every card can be moved without dragging through its menu (`Move left`, `Move right`) and opened with the keyboard; drag and drop announces each move through an `aria-live="assertive"` region.
 - Toast messages are announced and the progress bar is decorative.
 
 ## Build history
 
-This template was built for this repository from the VibeFather "Kanban Project Board App" template prompt (`https://vibefather.ai/t/kanban-project-board-app`). The VibeFather prompt, `DESIGN.md` and other downloaded template files are not committed here — the repository's [licensing policy](../../docs/licensing.md) forbids redistributing third-party prompts, and `source.type` in `meta.json` is therefore `inspired-by` the gallery page rather than `original`. The implementation under `src/` was migrated to this repository's current stack: Vite 8, React 19, TypeScript 7, Tailwind CSS 4 with CSS-first `@theme`, Motion 15 and `lucide-react` 1.x, with the Vite/Motion/font imports updated and the Tailwind v3 config files removed. `prompt.md` and `preview.webp` describe this final state. The footer credit link to the VibeFather template page is kept as an inspiration credit because the prompt asked for it; it is not a licence requirement.
+This template was built for this repository from the VibeFather "Kanban Project Board App" template prompt (`https://vibefather.ai/t/kanban-project-board-app`). The VibeFather prompt, `DESIGN.md` and other downloaded template files are not committed here — the repository's [licensing policy](../../docs/licensing.md) forbids redistributing third-party prompts, and `source.type` in `meta.json` is therefore `inspired-by` the gallery page rather than `original`. The implementation under `src/` was migrated to this repository's current stack: Vite 8, React 19, TypeScript 7, Tailwind CSS 4 with CSS-first `@theme`, Motion 15 and `lucide-react` 1.x, with the Vite/Motion/font imports updated and the Tailwind v3 config files removed. `prompt.md` and `preview.webp` describe this final state. The credit link to the VibeFather template page in the reset popover footer is kept as an inspiration credit because the prompt asked for it; it is not a licence requirement.
+
+Prompt revisions: after the first push, `prompt.md` and this README were corrected against the shipped code (read-only assignees, dimming filters, `aria-live` regions, toast copy, reset semantics, ghost and placeholder details). No UI or interaction code changed in that revision.
 
 ## Assets and credit
 

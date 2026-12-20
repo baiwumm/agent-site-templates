@@ -20,8 +20,8 @@ The build is successful when a visitor can, without leaving the page:
 1. see eleven sample cards spread across four columns (Backlog, This week, In progress, Done);
 2. drag a card with a pointer to another column — or on a narrow screen use a column switcher —
    and drop it at a chosen position;
-3. open any card into an editing modal and change its title, description, labels, due date,
-   checklist and assignees;
+3. open any card into an editing modal and change its title, description, labels, due date and
+   checklist (assignees are shown for context but cannot be edited in this demo);
 4. search, filter by labels or `Only overdue`, clear the filters and see live counts;
 5. add a card from any column, delete one and undo the deletion from the toast;
 6. reload and find the board exactly as it was left, or reset it to the seed state.
@@ -57,7 +57,7 @@ One typed file, `src/content.ts`, holding:
 | --- | --- |
 | `meta` | document title and description (also injected into the built HTML by a Vite plugin) |
 | `BOARD`, `PROJECT` | the board name (`Kettle Launch`) and one-line project description |
-| `credit` | `{ show, text, url }` footer/inspiration credit: "Template by VibeFather" linking to the gallery page |
+| `credit` | `{ show, text, url }` inspiration credit ("Template by VibeFather") rendered in the Reset popover footer |
 | `teammates` | four people: initials, name, colour (AR, JT, PV, MB) |
 | `labels` | four labels: id, name, colour (design / copy / build / ops) |
 | types | `ColumnId` `'backlog' \| 'week' \| 'progress' \| 'done'`, `Due` `'today' \| 'tomorrow' \| 'in 3 days' \| 'next week' \| null`, `CheckItem`, `Card`, `ColumnDefinition`, `ColumnState` |
@@ -72,12 +72,12 @@ Seed data sketch: eleven cards across Backlog (3), This week (3), In progress (3
 
 ## Layout
 
-- Board shell: `max-w-[1480px]` centred with page padding. Warm board colour `#EFEAE0`, column panels `#FBF9F4`, cards `#FFFFFF`, hairlines `#E2DCCE`.
-- **Top bar** — sticky white/panel-strip 64px row: kettle/brand mark and board title on the left; on the right an `overdue` pill when any filtered card is overdue, a saved indicator, `Reset board` (opens an inline confirm popover with `Keep board` / `Reset board`) and the small VibeFather credit link in the popover footer. No second header row.
-- **Filters bar** — below the top bar: search field (magnifier icon, placeholder, clear `×` when non-empty), a `Labels` cluster of four toggle pills each with its colour dot, an `Only overdue` switch with the count, a `Showing X of Y cards` line, and `Clear` when filters are active. Sticky-free; wraps gracefully on narrow screens.
-- **Board** — four columns with 16px gaps: from 900px wide a four-column grid `minmax(300px, 1fr)` on a horizontally scrollable area; below 900px a row of column pills with counts switches to one visible column at a time. Each column: coloured dot, name in display/medium type, count chip, WIP pill on In progress, cards, an `Add card` button (plus icon) that expands into an inline composer (input with `data-autofocus`, `Add card` submit, `×` cancel).
-- **Card** — 12px radius, 1px line border, soft white surface: title (two-line clamp), label rows, due chip with calendar icon, checklist progress bar/`n/m`, overlapping assignee initials discs, a grip handle on hover/coarse pointers and a `ChevronDown` menu (`Open`, `Move left`, `Move right`, `Delete`). Done cards show moss strikethrough chips; overdue clay, due soon ochre, other dates muted.
-- **Card modal** — dimmed backdrop (`ink/30`) with a centred 560px panel on white, 12px radius: `TitleField`, `DescriptionField` textarea, label multi-select, due select, checklist with add-item input, assignee discs with names, `Delete card` and a saved check mark. Fields save on blur.
+- Board shell: `max-w-shell` (a `--container-shell: 1480px` theme token) centred with page padding. Warm board colour `#EFEAE0`, column panels `#FBF9F4`, cards `#FFFFFF`, hairlines `#E2DCCE`.
+- **Top bar** — sticky 64px row on a translucent board wash with backdrop blur: board title `h1` and one-line project subtitle on the left; on the right an `overdue: n` pill when any card in the current filter is overdue, a saved indicator (dot, text from 1180px), `Reset board` (opens an inline confirm popover with `Cancel` / `Restore sample` and the small VibeFather credit link in its footer). No second header row.
+- **Filters bar** — below the top bar: search field (magnifier icon, placeholder `Search cards…`, clear `×` when non-empty), four label toggle pills each with its colour dot, an `Only overdue` switch, a `Showing X of Y` counter and a `Clear filters` link while filters are active. Sticky-free; wraps gracefully on narrow screens.
+- **Board** — four columns with 16px gaps: from 900px wide a four-column grid `minmax(300px, 1fr)` on a horizontally scrollable area; below 900px a row of column pills with counts switches to one visible column at a time. Each column: coloured dot, `h2` name in display/medium type, count chip, WIP pill on In progress, cards, an `Add card` button (plus icon) that expands into an inline composer (input, `Add card` submit, `×` cancel).
+- **Card** — 12px radius, 1px line border, soft white surface: title (two-line clamp), label rows, due chip, checklist count (`n/m` with a check icon), overlapping assignee initials discs, a grip handle on hover/coarse pointers and a `ChevronDown` menu (`Open`, `Move left`, `Move right`, `Delete`). Done cards show moss strikethrough chips; overdue clay, due soon ochre, other dates muted.
+- **Card modal** — dimmed backdrop (`ink/30`) with a centred 560px panel on white, 12px radius: `TitleField`, `DescField` textarea, `LabelPicker` toggle pills, `DuePicker` select, `CheckList` with add-item input, read-only assignee discs with names, `Delete card` and a saved check mark. Title and description save on blur; labels, due date and checklist items save immediately.
 - **Toasts** — bottom-centre ink pill, optional action button (`Undo`), dismiss `×`, 3-second progress bar, pause on hover/focus.
 
 ## Colours and type
@@ -91,7 +91,7 @@ Seed data sketch: eleven cards across Backlog (3), This week (3), In progress (3
 A tiny external store in `src/store/board.ts` with `useSyncExternalStore`:
 
 - State: `{ columns, cards, filters: { q, labels, overdueOnly } }`. Seed built by `createSeedCards()`/`createSeedColumns()`.
-- localStorage key `${boardSlug}:board` (`kettle-launch:board`), guarded reads/writes (`lib/storage.ts`). On load the stored shape is validated field by field (column order, card ids, labels, assignees, due values, checklist items, filters) and ignored when invalid or outdated. Persisted state is removed when the board matches the seed.
+- localStorage key `${boardSlug}:board` (`kettle-launch:board`), guarded reads/writes (`lib/storage.ts`). On load the stored shape is validated field by field (column order, card ids, labels, assignees, due values, checklist items, filters) and ignored when invalid or outdated. Every action writes the whole state, including the current filters; `Reset board` writes the seed state back rather than clearing storage.
 - Actions: `moveCard(cardId, targetColumnId, targetIndex?)`, `addCard(columnId, title)`, `updateCard(cardId, updates)`, `deleteCard(cardId)` returning the removed card + its column/index for undo, `restoreCard`, `toggleCheck(cardId, index)`, `setFilters`, `resetBoard`.
 - Moving a card to `done` sets `done: true`; moving it back out clears it. Adding a card to Done creates it done.
 - `src/lib/dnd.ts`: `hitTestColumn(x, y, draggingCardId)` and `hitTestColumnSwitcher` locate the drop column using `data-column-id` regions (columns and mobile switcher pills); `horizontalAutoScroll(container, pointerX)` scrolls when the pointer is within 56px of an edge. Drop target also accepts a position over cards for ordering.
@@ -99,27 +99,27 @@ A tiny external store in `src/store/board.ts` with `useSyncExternalStore`:
 
 ## Interactions
 
-- **Drag**: grab the grip (`touch-action: none`) on mouse, touch or pen. A portal ghost card follows the pointer with a small tilt and shadow; a dashed placeholder animates into the target column and tracks the card under the pointer. `Esc` or dropping outside cancels; dropping inside commits through `moveCard`. The source card dims while dragging.
-- **Keyboard drag alternative**: card menu `Move left` / `Move right` (in RTL reading order of columns), then focus stays on the moved card so the user can keep moving it. `Esc` closes menus; arrow keys move through menu items.
-- **Editing**: clicking the card body opens the modal; focus goes to the title field. Title blur/Enter commits non-empty trimmed title; description blur commits. Closing restores the trigger card's focus.
-- **Filters**: typing updates the board live; labels toggle; `Only overdue` toggles; `Clear` resets q/labels/overdueOnly. Board shows filtered cards but card counts in column headers show the filtered count (or the visible count) consistently, and `Showing X of Y` reflects the totals.
-- **Toasts**: delete shows `Card deleted` with `Undo`; undo restores at its column and index with focus returned; reset shows a confirmation toast; errors (storage quota) show a plain message.
+- **Drag**: grab the grip (`touch-action: none`) on mouse, touch or pen. A fixed-position ghost copy of the card follows the pointer with a 2° tilt and shadow; a dashed placeholder sized to the card marks the source slot and the drop position inside the target column. `Esc` or dropping outside cancels; dropping inside commits through `moveCard`.
+- **Keyboard drag alternative**: card menu `Move left` / `Move right` (in reading order of columns), then focus stays on the moved card so the user can keep moving it. `Esc` closes menus; arrow keys move through menu items.
+- **Editing**: clicking the card body opens the modal; focus goes to the title field. Title blur commits a non-empty trimmed title (an empty title reverts); description blur commits. Closing restores the trigger card's focus.
+- **Filters**: typing updates the board live; labels toggle; `Only overdue` toggles; `Clear filters` resets q/labels/overdueOnly. Non-matching cards stay in place, dimmed to 22% opacity and nudged 2px down, so the board never reflows while filtering; they remain focusable and clickable. While any filter is active, each column header shows `n of m shown` and the filters bar shows `Showing X of Y` across the whole board.
+- **Toasts**: delete shows `Card removed` with `Undo`; undo restores at its column and index with focus returned; reset shows `Sample board restored`; a failed write (storage quota or blocked storage) turns the saved indicator into a `Not saved — retry` button.
 
 ## Motion
 
-- `motion/react` with `LayoutGroup` around the board; `AnimatePresence` handles modal, toast, menus and placeholders.
+- `motion/react` with `LayoutGroup` around the board; `AnimatePresence` handles the modal and toasts; card menus render through a portal.
 - Card layout transitions use a spring (`stiffness: 320, damping: 28`); columns fade/slide up on mount; modal backdrop fades and panel scales from 0.97 to 1.
-- Placeholder fades/scales in; dragged ghost tilts around 3 degrees with a deeper shadow.
-- `prefers-reduced-motion` disables transforms/transitions (modal renders without animation, cards skip layout animation) without hiding any content.
+- Drop placeholder fades in; dragged ghost tilts 2 degrees with a deeper shadow.
+- `prefers-reduced-motion` disables transforms/transitions (the modal animates with duration 0, cards skip layout animation) without hiding any content.
 - Reduced motion also stops the toast progress bar and drag tilt while keeping all state changes.
 
 ## Accessibility
 
-- Semantic landmarks: `header`, `main`, `section` per column with `aria-labelledby`, a single `h1`, dialog with `role="dialog" aria-modal="true"` and labelled title.
-- Focus trap in the modal, `Esc` closes popovers/menus/modal/drag, focus returns to the trigger; menu items use roving focus; filters are real buttons with `aria-pressed`; switch uses `role="switch"` + `aria-checked`; the composer and search inputs are labelled (visually hidden labels allowed).
+- Semantic landmarks: `header`, `main`, a `section` per column with `aria-label`, a single `h1`, dialog with `role="dialog" aria-modal="true"` and labelled title.
+- Focus trap in the modal, `Esc` closes popovers/menus/modal/drag, focus returns to the trigger; menu items use roving focus; filters are real buttons with `aria-pressed`; switch uses `role="switch"` + `aria-checked`; the composer, search and checklist inputs are labelled.
 - Visible focus ring: 2px spruce outline with offset 3; `:focus-visible` only for keyboard users.
-- Live regions: polite status for moves/deletes/filters (`aria-live="polite"`), toast container is a status region; drag ghost is `aria-hidden`.
-- Targets: interactive controls at least 32px tall, grips at least 24px but larger hit area on touch; body/secondary text uses softink on panel/card at 4.5:1 or better for body text.
+- Live regions: the card-move announcement is an `sr-only` region with `aria-live="assertive"`; the toast container and the `Showing X of Y` counter are `aria-live="polite"`. The drag ghost is `pointer-events-none` and contains no interactive elements.
+- Targets: interactive controls are at least 32px tall except the card menu trigger (28px) and the drag grip (28×20px, revealed on hover and on coarse pointers); body/secondary text uses softink on panel/card at 4.5:1 or better for body text.
 - Pointer dragging is never the only way: menu moves and keyboard opening cover it. `touch-action: none` only on the grip.
 
 ## Acceptance checks
@@ -128,7 +128,7 @@ A tiny external store in `src/store/board.ts` with `useSyncExternalStore`:
 - The built demo works from `/<slug>` with every asset relative.
 - 1440×900, 768 and 390 widths render without horizontal overflow, console errors or failed requests.
 - Dragging a card to another column persists across reload; deleting and undoing restores its column and position; reset brings back the eleven seed cards after confirmation.
-- Filtering by a query, by two labels and by `Only overdue` yields the expected cards and counts; clear restores all.
-- Modal saves title/description/labels/due/checklist/assignees; `Esc` closes and returns focus.
+- Filtering by a query, by two labels and by `Only overdue` dims the non-matching cards and updates the counts; clear restores all.
+- Modal saves title/description/labels/due/checklist; assignees are read-only; `Esc` closes and returns focus.
 - `prefers-reduced-motion` leaves the board fully usable without transitions.
 - `preview.webp` is a 1440×900 screenshot of this build, under 1 MB.
