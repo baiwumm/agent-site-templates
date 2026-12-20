@@ -122,7 +122,8 @@ npm run preview
   以及两份根 README 是否各有一行且没有残留行；模板里的密钥、本机绝对路径和 `.env` 文件也会让校验失败。
   错误会让校验失败；预览图 1～2 MB 是警告，超过 2 MB 是错误。
 - **构建**（[`scripts/build-site.mjs`](scripts/build-site.mjs)）把模板复制或构建到 `_site/<slug>/`，
-  把预览图复制到 `_site/previews/`，用 `meta.json` 渲染 Gallery，并写出 `_site/templates.json`。
+  把预览图复制到 `_site/previews/`，用 `meta.json` 渲染 Gallery，并写出 `_site/templates.json`；
+  还会为 GitHub Pages 生成 `sitemap.xml`、`robots.txt` 和品牌化的 `404.html`。
 - **截图**（[`scripts/screenshot.mjs`](scripts/screenshot.mjs)）启动 `_site/` 的本地服务，用无头 Chrome 或 Edge
   以 1440×900、减少动态效果打开 `/<slug>`，页面报错或资源加载失败会直接失败，然后写入 `meta.preview`
   （WebP 超过 1 MB 会自动降低质量重编码）。运行前需要先构建；`--slug <slug>` 截取单个模板，
@@ -194,6 +195,8 @@ npm run preview
 | [`SECURITY.md`](SECURITY.md) | 漏洞报告渠道与范围 |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | 社区行为准则与处理方式 |
 | [`.github/README.md`](.github/README.md) | 每个 GitHub 配置文件的作用 |
+
+仓库文档以中文撰写；本 README 与贡献类文档为双语或英文优先。每份文档写的是规则，而不只是偏好。
 
 ## 常见问题
 
