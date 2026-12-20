@@ -78,8 +78,8 @@ export default function FiltersBar({ filters, shown, total }: FiltersBarProps) {
           aria-hidden="true"
         >
           <span
-            className={`absolute top-0.5 h-4 w-4 rounded-full bg-card shadow-xs transition-transform duration-150 ${
-              filters.overdueOnly ? 'translate-x-4.5' : 'translate-x-0.5'
+            className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-card shadow-xs transition-transform duration-150 ${
+              filters.overdueOnly ? 'translate-x-4' : 'translate-x-0'
             }`}
           />
         </span>
