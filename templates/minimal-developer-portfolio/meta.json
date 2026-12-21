@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/template.schema.json",
+  "slug": "minimal-developer-portfolio",
+  "title": "Minimal Developer Portfolio",
+  "description": "A genuinely minimal one-page developer portfolio: intro with a blinking caret, four project rows, a night-desk illustration, three writing entries, open-source repo cards, a now line, and a persistent light/dark toggle.",
+  "category": "portfolio",
+  "tags": ["portfolio", "minimal", "monospace", "dark", "light"],
+  "createdAt": "2026-12-21",
+  "stack": ["vite", "react", "typescript", "tailwindcss", "motion"],
+  "source": {
+    "type": "inspired-by",
+    "url": "https://vibefather.ai/t/minimal-developer-portfolio"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "buildOutput": "dist"
+}
