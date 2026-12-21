@@ -460,13 +460,15 @@ function renderCard(template, { locale, assetPrefix }) {
     template.category,
     ...template.tags,
     ...template.stack,
+    ...(template.featured ? [labels.featured] : []),
   ]
     .join(' ')
     .toLowerCase();
 
   return `
-            <article class="template-card" data-category="${escapeHtml(template.category)}" data-search="${escapeHtml(searchText)}">
+            <article class="template-card"${template.featured ? ' data-featured="true"' : ''} data-category="${escapeHtml(template.category)}" data-search="${escapeHtml(searchText)}">
               <a class="template-card__media" href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(openDemo)}">
+                ${template.featured ? `<span class="template-card__flag">${escapeHtml(labels.featured)}</span>` : ''}
                 <img src="${escapeHtml(previewHref)}" alt="${escapeHtml(previewAlt)}" loading="lazy" decoding="async" width="1440" height="900" />
               </a>
               <div class="template-card__body">
