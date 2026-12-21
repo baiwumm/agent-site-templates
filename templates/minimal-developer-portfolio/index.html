@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FBFAF7" id="theme-meta" />
+    <meta
+      name="description"
+      content="baiwumm — full-stack developer building web apps and developer tooling: Astro sites, React and Vue frontends, NestJS services, and small npm tools."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>baiwumm — Full-Stack Developer</title>
+    <script>
+      // Apply the stored theme before first paint to avoid a flash.
+      // Same rules as src/lib/theme.ts: stored 'light' | 'dark', else system.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {
+          /* private mode */
+        }
+        if (stored !== 'light' && stored !== 'dark') {
+          stored = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        if (stored === 'dark') document.documentElement.classList.add('dark');
+        var meta = document.getElementById('theme-meta');
+        if (meta) meta.setAttribute('content', stored === 'dark' ? '#121212' : '#FBFAF7');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
