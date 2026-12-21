@@ -680,11 +680,27 @@ h1 em {
 }
 
 .template-card__media {
+  position: relative;
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-bottom: 1px solid var(--line-strong);
   background: var(--paper-2);
+}
+
+/* maintainer's pick: printed sticker on the preview's top-left corner */
+.template-card__flag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 5px 10px;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .template-card__media img {
@@ -1264,6 +1280,7 @@ html[lang="zh-Hans"] .footer__eyebrow {
 }
 
 html[lang="zh-Hans"] .pill,
+html[lang="zh-Hans"] .template-card__flag,
 html[lang="zh-Hans"] .template-card__date,
 html[lang="zh-Hans"] .spec-card__list dt,
 html[lang="zh-Hans"] .footer__meta {

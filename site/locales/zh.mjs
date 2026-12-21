@@ -65,6 +65,7 @@ export default {
       prompt: 'Prompt ↗',
       open_demo: '打开 {title} 的在线演示',
       preview_alt: '{title} 预览',
+      featured: '精选',
     },
     workflow: {
       eyebrow: '流程',

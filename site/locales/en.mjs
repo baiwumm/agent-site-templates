@@ -65,6 +65,7 @@ export default {
       prompt: 'Prompt ↗',
       open_demo: 'Open the live demo of {title}',
       preview_alt: '{title} preview',
+      featured: 'Featured',
     },
     workflow: {
       eyebrow: 'The process',
