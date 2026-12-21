@@ -27,12 +27,12 @@
 
 <!-- template-showcase:start -->
 <p align="center">
-  <a href="https://templates.baiwumm.com/aurora-coming-soon">
-    <img src="templates/aurora-coming-soon/preview.webp" width="720" alt="Aurora Coming Soon — Ferrywheel Launch Page 模板预览" />
+  <a href="https://templates.baiwumm.com/open-source-project-homepage">
+    <img src="templates/open-source-project-homepage/preview.webp" width="720" alt="Open Source Project Homepage 模板预览" />
   </a>
   <br />
   <sub>
-    <a href="templates/aurora-coming-soon/">Aurora Coming Soon — Ferrywheel Launch Page</a> —
+    <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
     Vite + React + TypeScript + Tailwind CSS + Motion，原创实现（灵感来自外部参考），演示跑在 GitHub Pages 上
   </sub>
 </p>
@@ -72,11 +72,11 @@ Gallery 由模板元数据生成，新增目录会在下次部署后出现。下
 <!-- template-table:start -->
 | 模板 | 分类 | 技术栈 | 演示 | 源码 |
 | --- | --- | --- | --- | --- |
+| **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 | **Aurora Coming Soon — Ferrywheel Launch Page** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/aurora-coming-soon) | [`templates/aurora-coming-soon/`](templates/aurora-coming-soon/) |
 | **Minimal Developer Portfolio** | 作品集 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/minimal-developer-portfolio) | [`templates/minimal-developer-portfolio/`](templates/minimal-developer-portfolio/) |
 | **Kettle Launch — Kanban Project Board** | 仪表盘 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |
 | **Tactile Bento Personal Card** | 作品集 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
-| **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 <!-- template-table:end -->
 
 Gallery 旁还会发布机器可读的 `templates.json`，包含每个模板的演示、源码、prompt 与预览链接。
