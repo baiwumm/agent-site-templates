@@ -27,12 +27,12 @@
 
 <!-- template-showcase:start -->
 <p align="center">
-  <a href="https://templates.baiwumm.com/aurora-coming-soon">
-    <img src="templates/aurora-coming-soon/preview.webp" width="720" alt="Aurora Coming Soon — Ferrywheel Launch Page template preview" />
+  <a href="https://templates.baiwumm.com/open-source-project-homepage">
+    <img src="templates/open-source-project-homepage/preview.webp" width="720" alt="Open Source Project Homepage template preview" />
   </a>
   <br />
   <sub>
-    <a href="templates/aurora-coming-soon/">Aurora Coming Soon — Ferrywheel Launch Page</a> —
+    <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
     Vite + React + TypeScript + Tailwind CSS + Motion, original implementation, inspired by an external reference, live on GitHub Pages
   </sub>
 </p>
@@ -75,10 +75,10 @@ category filters.
 <!-- template-table:start -->
 | Template | Category | Stack | Demo | Source |
 | --- | --- | --- | --- | --- |
+| **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 | **Aurora Coming Soon — Ferrywheel Launch Page** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/aurora-coming-soon) | [`templates/aurora-coming-soon/`](templates/aurora-coming-soon/) |
 | **Kettle Launch — Kanban Project Board** | Dashboard | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |
 | **Tactile Bento Personal Card** | Portfolio | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
-| **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 <!-- template-table:end -->
 
 A machine-readable version is published as `templates.json` next to the gallery, with demo, source,
