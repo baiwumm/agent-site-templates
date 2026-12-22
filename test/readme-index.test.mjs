@@ -56,12 +56,22 @@ test('the featured template leads the generated table', () => {
   assert.ok(positionB > 0 && positionB < positionA, 'fixture-b is featured and must sort first');
 });
 
+test('the showcase pins the gallery homepage, not the newest template', () => {
+  const { records } = fixtureRepo();
+  const { showcase } = renderIndexBlocks(records, 'en');
+
+  // The hero image is a committed site screenshot and the caption tracks the count;
+  // neither may drift when a new template is merged.
+  assert.match(showcase, /src="docs\/assets\/site-hero\.png"/);
+  assert.match(showcase, /href="https:\/\/templates\.baiwumm\.com\/"/);
+  assert.match(showcase, /2 templates, live on GitHub Pages/);
+  assert.doesNotMatch(showcase, /templates\/fixture-[ab]/);
+});
+
 test('generated demo links omit the trailing slash', () => {
   const { records } = fixtureRepo();
-  const { showcase, table } = renderIndexBlocks(records, 'en');
+  const { table } = renderIndexBlocks(records, 'en');
 
-  assert.match(showcase, /href="https:\/\/templates\.baiwumm\.com\/fixture-b"/);
-  assert.doesNotMatch(showcase, /https:\/\/templates\.baiwumm\.com\/fixture-b\//);
   assert.match(table, /\]\(https:\/\/templates\.baiwumm\.com\/fixture-a\)/);
   assert.doesNotMatch(table, /https:\/\/templates\.baiwumm\.com\/[a-z0-9-]+\//);
 });

@@ -27,13 +27,12 @@
 
 <!-- template-showcase:start -->
 <p align="center">
-  <a href="https://templates.baiwumm.com/open-source-project-homepage">
-    <img src="templates/open-source-project-homepage/preview.webp" width="720" alt="Open Source Project Homepage template preview" />
+  <a href="https://templates.baiwumm.com/">
+    <img src="docs/assets/site-hero.png" width="720" alt="The template gallery homepage" />
   </a>
   <br />
   <sub>
-    <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
-    Vite + React + TypeScript + Tailwind CSS + Motion, original implementation, inspired by an external reference, live on GitHub Pages
+    7 templates, live on GitHub Pages
   </sub>
 </p>
 <!-- template-showcase:end -->

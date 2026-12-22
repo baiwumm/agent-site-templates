@@ -86,25 +86,26 @@ function sourcePhrase(source, localeCode) {
 }
 
 /**
- * Renders the hero showcase: the newest (or featured) template as an image plus caption.
- * Returns an empty string when there are no templates yet.
+ * Renders the hero showcase: a screenshot of the gallery homepage plus a caption that
+ * tracks the template count. The image is a committed file, not the newest template's
+ * preview, so the README top does not change with every merged template.
  */
 export function renderShowcase(records, localeCode) {
   if (records.length === 0) return '';
-  const template = [...records].sort(compareRecords)[0];
-  const locale = localeFor(localeCode);
-  const stack = template.stack.map(displayStack).join(JOINERS[localeCode]?.hero ?? ' + ');
-  const phrase = sourcePhrase(template.source, localeCode);
-  const tail = localeCode === 'zh' ? `，${phrase}，演示跑在 GitHub Pages 上` : `, ${phrase}, live on GitHub Pages`;
+  const isZh = localeCode === 'zh';
+  const alt = isZh ? '模板库首页截图' : 'The template gallery homepage';
+  const count = isZh
+    ? `${records.length} 个模板`
+    : `${records.length} template${records.length === 1 ? '' : 's'}`;
+  const tail = isZh ? `，演示跑在 GitHub Pages 上` : `, live on GitHub Pages`;
 
   return `<p align="center">
-  <a href="${demoUrl(template.slug)}">
-    <img src="templates/${template.slug}/${template.preview}" width="720" alt="${template.title}${localeCode === 'zh' ? ' 模板预览' : ' template preview'}" />
+  <a href="${SITE_URL}">
+    <img src="docs/assets/site-hero.png" width="720" alt="${alt}" />
   </a>
   <br />
   <sub>
-    <a href="templates/${template.slug}/">${template.title}</a> —
-    ${stack}${tail}
+    ${count}${tail}
   </sub>
 </p>`;
 }
