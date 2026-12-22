@@ -32,7 +32,7 @@
   </a>
   <br />
   <sub>
-    8 个模板，演示跑在 GitHub Pages 上
+    9 个模板，演示跑在 GitHub Pages 上
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -74,6 +74,7 @@ Gallery 由模板元数据生成，新增目录会在下次部署后出现。下
 | **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 | **3D Flower Garden Toy** | 3D / WebGL | Vite · TypeScript · Three.js · CSS | [在线](https://templates.baiwumm.com/3d-flower-garden-toy) | [`templates/3d-flower-garden-toy/`](templates/3d-flower-garden-toy/) |
 | **ChromaGrid — Interactive Color Palette Contrast Lab** | 交互 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/interactive-color-palette-contrast-lab) | [`templates/interactive-color-palette-contrast-lab/`](templates/interactive-color-palette-contrast-lab/) |
+| **Sales & Growth Leader Resume — Dual-Mode Executive CV** | 简历 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/sales-growth-leader-resume) | [`templates/sales-growth-leader-resume/`](templates/sales-growth-leader-resume/) |
 | **Service Status Page** | SaaS | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/service-status-page) | [`templates/service-status-page/`](templates/service-status-page/) |
 | **Aurora Coming Soon — Ferrywheel Launch Page** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/aurora-coming-soon) | [`templates/aurora-coming-soon/`](templates/aurora-coming-soon/) |
 | **Minimal Developer Portfolio** | 作品集 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/minimal-developer-portfolio) | [`templates/minimal-developer-portfolio/`](templates/minimal-developer-portfolio/) |
