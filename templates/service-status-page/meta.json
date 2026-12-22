@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/template.schema.json",
+  "slug": "service-status-page",
+  "title": "Service Status Page",
+  "description": "A calm single-page status site for a fictional support platform: 90-day aggregate health chart with per-day tooltips, six component uptime strips, a filterable incident accordion, and a demo-only subscription form.",
+  "category": "saas",
+  "tags": ["status-page", "uptime", "saas", "dashboard", "light"],
+  "createdAt": "2026-12-22",
+  "stack": ["vite", "react", "typescript", "tailwindcss"],
+  "source": {
+    "type": "inspired-by",
+    "url": "https://vibefather.ai/t/service-status-page"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "buildOutput": "dist"
+}
