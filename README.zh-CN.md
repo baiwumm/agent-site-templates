@@ -71,7 +71,6 @@ Gallery 由模板元数据生成，新增目录会在下次部署后出现。下
 <!-- template-table:start -->
 | 模板 | 分类 | 技术栈 | 演示 | 源码 |
 | --- | --- | --- | --- | --- |
-| **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 | **3D Flower Garden Toy** | 3D / WebGL | Vite · TypeScript · Three.js · CSS | [在线](https://templates.baiwumm.com/3d-flower-garden-toy) | [`templates/3d-flower-garden-toy/`](templates/3d-flower-garden-toy/) |
 | **ChromaGrid — Interactive Color Palette Contrast Lab** | 交互 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/interactive-color-palette-contrast-lab) | [`templates/interactive-color-palette-contrast-lab/`](templates/interactive-color-palette-contrast-lab/) |
 | **Sales & Growth Leader Resume — Dual-Mode Executive CV** | 简历 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/sales-growth-leader-resume) | [`templates/sales-growth-leader-resume/`](templates/sales-growth-leader-resume/) |
@@ -80,6 +79,7 @@ Gallery 由模板元数据生成，新增目录会在下次部署后出现。下
 | **Minimal Developer Portfolio** | 作品集 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/minimal-developer-portfolio) | [`templates/minimal-developer-portfolio/`](templates/minimal-developer-portfolio/) |
 | **Kettle Launch — Kanban Project Board** | 仪表盘 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |
 | **Tactile Bento Personal Card** | 作品集 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
+| **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 <!-- template-table:end -->
 
 Gallery 旁还会发布机器可读的 `templates.json`，包含每个模板的演示、源码、prompt 与预览链接。

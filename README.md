@@ -74,7 +74,6 @@ category filters.
 <!-- template-table:start -->
 | Template | Category | Stack | Demo | Source |
 | --- | --- | --- | --- | --- |
-| **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 | **3D Flower Garden Toy** | 3D / WebGL | Vite · TypeScript · Three.js · CSS | [Live](https://templates.baiwumm.com/3d-flower-garden-toy) | [`templates/3d-flower-garden-toy/`](templates/3d-flower-garden-toy/) |
 | **ChromaGrid — Interactive Color Palette Contrast Lab** | Interactive | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/interactive-color-palette-contrast-lab) | [`templates/interactive-color-palette-contrast-lab/`](templates/interactive-color-palette-contrast-lab/) |
 | **Sales & Growth Leader Resume — Dual-Mode Executive CV** | Resume | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/sales-growth-leader-resume) | [`templates/sales-growth-leader-resume/`](templates/sales-growth-leader-resume/) |
@@ -83,6 +82,7 @@ category filters.
 | **Minimal Developer Portfolio** | Portfolio | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/minimal-developer-portfolio) | [`templates/minimal-developer-portfolio/`](templates/minimal-developer-portfolio/) |
 | **Kettle Launch — Kanban Project Board** | Dashboard | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |
 | **Tactile Bento Personal Card** | Portfolio | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
+| **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
 <!-- template-table:end -->
 
 A machine-readable version is published as `templates.json` next to the gallery, with demo, source,
