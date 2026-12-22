@@ -1,0 +1,153 @@
+@import 'tailwindcss';
+
+/*
+ * `paper:` marks everything that belongs to the ATS-safe document. One variant covers both
+ * places that document exists: the on-screen "ATS-Safe Print Mode" (data-mode="ats" on the
+ * app root) and the printed page. The ATS layout is therefore written once.
+ * `ats:` is for screen-only presentation of that mode (notes, the preview's width and border)
+ * and is scoped to `screen` media so it can never override the printed page.
+ */
+@custom-variant paper {
+  &:where([data-mode='ats'], [data-mode='ats'] *) {
+    @slot;
+  }
+
+  @media print {
+    @slot;
+  }
+}
+
+@custom-variant ats {
+  @media screen {
+    &:where([data-mode='ats'], [data-mode='ats'] *) {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  --color-stone: #f6f5f1; /* editorial-stone: the surround the sheet sits on */
+  --color-sheet: #ffffff; /* sheet-white: the document itself */
+  --color-ink: #121417; /* ink-charcoal: headings, figures, print ink */
+  --color-body: #4b5563; /* slate-body: accomplishments and deal stories */
+  --color-muted: #7b828c; /* captions and axis labels */
+  --color-rule: #e5e2da; /* 1px rules between blocks */
+  --color-revenue: #0f6b4e; /* revenue-emerald: beat bars, highlights, active pills */
+  --color-revenue-soft: #e9f2ee;
+  --color-navy: #1e3a5f; /* navy-accent: dividers, ARR bars, secondary marks */
+  --color-navy-soft: #ebeff5;
+
+  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+@page {
+  size: Letter;
+  margin: 0.6in 0.7in;
+}
+
+@layer base {
+  html {
+    background: var(--color-stone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-synthesis: none;
+  }
+
+  @media print {
+    html {
+      background: #fff;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-revenue);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-revenue-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+    }
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-body;
+  }
+
+  .section-label {
+    @apply font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink;
+  }
+
+  .toolbar-button {
+    @apply inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-rule bg-sheet px-2.5 text-[13px] font-medium text-ink transition-[background-color,border-color,color,transform] duration-200 hover:border-ink/30 hover:bg-stone active:scale-98;
+  }
+
+  .filter-pill {
+    @apply inline-flex h-8 shrink-0 cursor-pointer items-center rounded-sm border px-3 text-[13px] font-medium transition-colors duration-200;
+  }
+
+  .tag-pill {
+    @apply inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-medium transition-colors duration-200;
+  }
+
+  .tenure-pill {
+    @apply inline-flex items-center rounded-sm border border-rule bg-stone px-2 py-0.5 font-mono text-xs font-medium text-ink;
+  }
+
+  .card {
+    @apply rounded-md border border-rule bg-sheet;
+  }
+
+  .rich-strong {
+    @apply font-semibold text-ink;
+  }
+
+  /* Re-runs whenever the GTM filter changes, so the remaining roles settle into place. */
+  .role-enter {
+    animation: role-enter 260ms ease-out both;
+  }
+}
+
+@keyframes role-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  /* Pills, tints and rules are part of the design; ask the browser to print them. */
+  .sheet-paper {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Denser leading keeps the sample resume to four pages; the screen layout is untouched. */
+  .sheet-paper p,
+  .sheet-paper li,
+  .sheet-paper dd {
+    line-height: 1.5;
+  }
+}
