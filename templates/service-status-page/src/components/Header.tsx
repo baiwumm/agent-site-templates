@@ -28,10 +28,14 @@ export function Header() {
       <div className="mx-auto max-w-295 px-5 md:px-8">
         {/* Desktop: brand left, nav centered, status pill right */}
         <div className="flex h-18 items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
-          <div className="flex items-center gap-2.5">
-            <BrandMark className="size-5" />
+          <a
+            href="./index.html"
+            aria-label="Fernline status — home"
+            className="flex items-center gap-2.5 transition-opacity duration-150 hover:opacity-80"
+          >
+            <BrandMark className="size-7" />
             <span className="font-display text-base font-semibold tracking-[-0.01em]">{header.wordmark}</span>
-          </div>
+          </a>
           <div className="hidden md:block">{nav}</div>
           {pill}
         </div>
