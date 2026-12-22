@@ -13,13 +13,13 @@ It is not a live monitoring tool: nothing here checks a real service, sends emai
 
 | Section | Contents | Interactions |
 | --- | --- | --- |
-| Header | Three-bar status glyph, `Fernline status`, section anchors, "All systems operational" pill | Anchors smooth-scroll to sections; brand + pill stay on the first row on mobile, anchors drop to a second row |
+| Header | Three-bar status glyph (20px), 16px `Fernline status`, section anchors, "All systems operational" pill | Anchors smooth-scroll and grow a 1px underline from the left on hover/focus; brand + pill stay on the first row on mobile, anchors drop to a second row |
 | Hero | Eyebrow, large check icon, "All systems operational" H1, summary, two anchor CTAs, component/incident meta | Hero copy and chart rise in once on load (420ms, 80ms stagger) |
 | 90-day health panel | Headline `99.98% aggregate uptime`, 90 daily bars (86 green, 3 amber, 1 red), range labels, legend, footer row | Per-bar hover tooltips (day, state, sample uptime) that clamp at the edges; the same 90 details sit in an off-screen table |
 | Components | Six rows — Console, Live chat widget, Inbox API, Automation flows, Outbound email, Search and reporting — each with a 90-bar strip and uptime | Strips brighten on row hover; per-bar tooltips; current state pill on every row |
 | Incident history | Four newest-first entries (3 resolved + 1 completed maintenance) with timestamped update timelines | Segmented filter (All / Incidents / Maintenance) with a 140ms fade; accordion cards, first open by default, multiple can be open; chevron rotates 180ms |
 | Subscribe | Dark panel: "Know when something changes.", work-email form, two notice checkboxes, honest demo note | Inline validation (email + at least one notice type); success swaps the button to "Preferences saved locally" with a drawn check; reset restores the initial form |
-| Footer | Glyph + wordmark, tagline, fictional-data disclaimer, section links, support address, inspiration credit | Static; link color transitions only |
+| Footer | Left: glyph + wordmark, tagline, fictional-data disclaimer. Right column: section links, support address with mail icon, inspiration credit | Static; right-aligned stack on desktop, links transition to operational green on hover |
 
 ## Stack
 

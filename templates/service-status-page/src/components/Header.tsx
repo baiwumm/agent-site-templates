@@ -8,7 +8,7 @@ export function Header() {
         <a
           key={item.href}
           href={item.href}
-          className="text-sm text-muted transition-colors duration-150 hover:text-ink"
+          className="relative text-sm text-muted transition-colors duration-150 hover:text-ink after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-200 hover:after:scale-x-100 focus-visible:after:scale-x-100"
         >
           {item.label}
         </a>
@@ -29,8 +29,8 @@ export function Header() {
         {/* Desktop: brand left, nav centered, status pill right */}
         <div className="flex h-18 items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
           <div className="flex items-center gap-2.5">
-            <BrandMark />
-            <span className="font-display text-sm font-semibold tracking-[-0.01em]">{header.wordmark}</span>
+            <BrandMark className="size-5" />
+            <span className="font-display text-base font-semibold tracking-[-0.01em]">{header.wordmark}</span>
           </div>
           <div className="hidden md:block">{nav}</div>
           {pill}

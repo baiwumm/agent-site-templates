@@ -104,11 +104,12 @@ the swap untouched.
 
 ## Sections
 
-1. **Header** — three-bar status glyph (green/amber/red rounded bars, also the SVG favicon on a
-   dark chip), the wordmark "Fernline status", centered anchors Components / Incidents /
-   Subscribe, and an "All systems operational" pill (soft green background, dot + text). Desktop
-   grid `1fr auto 1fr`; below md the brand and pill share row one and the anchors drop to a second
-   spaced row.
+1. **Header** — three-bar status glyph (20px, green/amber/red rounded bars, also the SVG favicon
+   on a dark chip), the 16px wordmark "Fernline status", centered anchors Components / Incidents /
+   Subscribe, and an "All systems operational" pill (soft green background, dot + text). Anchors
+   are muted and grow a 1px ink underline from the left over 200ms on hover and keyboard focus.
+   Desktop grid `1fr auto 1fr`; below md the brand and pill share row one and the anchors drop to
+   a second spaced row.
 2. **Hero** — left column: mono uppercase eyebrow "Sample status · snapshot refreshed 2 min ago",
    a 32px CircleCheck, the H1 "All systems operational", a one-sentence summary naming the service
    and audience, a primary CTA "View component history" (ink background) and secondary CTA "Get
@@ -162,12 +163,15 @@ the swap untouched.
    was sent." as a polite status line, and reveal a "Reset preferences" text button that restores
    the initial form. Nothing touches `localStorage`. Under the grid, a hairline-topped support
    line: "Questions about service health? status@fernline.example" (mailto).
-6. **Footer** — hairline top border, 32px vertical padding: glyph + "Fernline status", the
-   tagline "Operational communication for support and success teams.", the mono disclaimer "All
-   service names, metrics, and incidents on this page are fictional sample data.", anchor links
-   to `./index.html#components` / `#incidents` / `#subscribe`, the support mailto, and a small
-   "Template by VibeFather" inspiration-credit link. Document title "Fernline Service Status";
-   favicon is the same three-bar glyph as a local SVG.
+6. **Footer** — hairline top border, 32px vertical padding, two columns. Left: 20px glyph + 16px
+   wordmark "Fernline status", the tagline "Operational communication for support and success
+   teams.", and the mono disclaimer "All service names, metrics, and incidents on this page are
+   fictional sample data.". Right column, right-aligned on desktop and stacked with 10px gaps:
+   anchor links Components / Incidents / Subscribe (`./index.html#components` / `#incidents` /
+   `#subscribe`), the support mailto "status@fernline.example" with a small Mail icon, and the
+   "Template by VibeFather" inspiration-credit link; all three rows darken toward operational
+   green on hover. Document title "Fernline Service Status"; favicon is the same three-bar glyph
+   as a local SVG.
 
 ## Constraints
 
