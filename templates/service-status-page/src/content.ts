@@ -240,7 +240,7 @@ export function componentSummary(record: ComponentRecord): string {
   const notes = record.days.filter((day) => day !== 'operational').length;
   const noteText =
     notes === 0 ? 'no interrupted days' : notes === 1 ? 'one interrupted day' : `${notes} interrupted days`;
-  return `${record.name}: ${record.uptime.replace('%', ' percent')} uptime over 90 days; ${noteText}; currently operational.`;
+  return `${record.name}: ${record.uptime.replaceAll('%', ' percent')} uptime over 90 days; ${noteText}; currently operational.`;
 }
 
 /* ------------------------------------------------------------------ */
