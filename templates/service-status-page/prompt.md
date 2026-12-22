@@ -171,8 +171,8 @@ the swap untouched.
    right-aligned on desktop and stacked with 10px gaps:
    anchor links Components / Incidents / Subscribe (`./index.html#components` / `#incidents` /
    `#subscribe`), the support mailto "status@fernline.example" with a small Mail icon, and the
-   "Template by VibeFather" inspiration-credit link; all three rows darken toward operational
-   green on hover. Document title "Fernline Service Status"; favicon is the same three-bar glyph
+   "Template by VibeFather" inspiration-credit link; all three rows are muted and darken to ink
+   on hover. Document title "Fernline Service Status"; favicon is the same three-bar glyph
    as a local SVG.
 
 ## Constraints

@@ -26,7 +26,7 @@ export function Footer() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="text-ink transition-colors duration-150 hover:text-operational"
+                  className="text-muted transition-colors duration-150 hover:text-ink"
                 >
                   {link.label}
                 </a>
@@ -34,14 +34,14 @@ export function Footer() {
             </nav>
             <a
               href={`mailto:${brand.supportEmail}`}
-              className="inline-flex items-center gap-2 text-sm text-ink transition-colors duration-150 hover:text-operational"
+              className="inline-flex items-center gap-2 text-sm text-muted transition-colors duration-150 hover:text-ink"
             >
               <Mail aria-hidden="true" className="size-4" />
               {brand.supportEmail}
             </a>
             <a
               href={footer.credit.href}
-              className="text-sm text-ink transition-colors duration-150 hover:text-operational"
+              className="text-sm text-muted transition-colors duration-150 hover:text-ink"
             >
               {footer.credit.label}
             </a>

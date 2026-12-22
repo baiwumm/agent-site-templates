@@ -19,7 +19,7 @@ It is not a live monitoring tool: nothing here checks a real service, sends emai
 | Components | Six rows — Console, Live chat widget, Inbox API, Automation flows, Outbound email, Search and reporting — each with a 90-bar strip and uptime | Strips brighten on row hover; per-bar tooltips; current state pill on every row |
 | Incident history | Four newest-first entries (3 resolved + 1 completed maintenance) with timestamped update timelines | Segmented filter (All / Incidents / Maintenance) with a 140ms fade; accordion cards, first open by default, multiple can be open; chevron rotates 180ms |
 | Subscribe | Dark panel: "Know when something changes.", work-email form, two notice checkboxes, honest demo note | Inline validation (email + at least one notice type); success swaps the button to "Preferences saved locally" with a drawn check; reset restores the initial form |
-| Footer | Left: chip logo + wordmark (linking home), tagline, fictional-data disclaimer. Right column: section links, support address with mail icon, inspiration credit | Static; right-aligned stack on desktop, links transition to operational green on hover |
+| Footer | Left: chip logo + wordmark (linking home), tagline, fictional-data disclaimer. Right column: section links, support address with mail icon, inspiration credit | Static; right-aligned muted stack on desktop, links darken to ink on hover |
 
 ## Stack
 
