@@ -26,6 +26,5 @@
   "license": "MIT",
   "entry": "index.html",
   "preview": "preview.webp",
-  "buildOutput": "dist",
-  "featured": true
+  "buildOutput": "dist"
 }
