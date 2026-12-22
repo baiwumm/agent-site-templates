@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/template.schema.json",
+  "slug": "interactive-color-palette-contrast-lab",
+  "title": "ChromaGrid — Interactive Color Palette Contrast Lab",
+  "description": "A Swiss-precision OKLCH colour workbench: an 11-step ramp with live curve sliders, an NxN WCAG 2.1 contrast matrix with a pair inspector, colour-vision deficiency simulation, live UI specimens and token export.",
+  "category": "interactive",
+  "tags": ["color", "oklch", "wcag", "accessibility", "design-tokens", "interactive", "light"],
+  "createdAt": "2026-12-22",
+  "stack": ["vite", "react", "typescript", "tailwindcss"],
+  "source": {
+    "type": "inspired-by",
+    "url": "https://vibefather.ai/t/interactive-color-palette-contrast-lab"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "buildOutput": "dist"
+}
