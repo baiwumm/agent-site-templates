@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Palette — light operational canvas, dark hero/subscribe panels */
+  --color-canvas: #f3f6f2;
+  --color-surface: #ffffff;
+  --color-ink: #13241d;
+  --color-muted: #63736b;
+  --color-line: #d8e1da;
+  --color-operational: #16865a;
+  --color-operational-soft: #e3f4e9;
+  --color-degraded: #c48618;
+  --color-degraded-bright: #e7ae4c;
+  --color-outage: #d6574b;
+  --color-panel: #10291f;
+  --color-panel-text: #f2faf5;
+  --color-panel-muted: #a8bdb1;
+  --color-panel-bar: #48d28d;
+  --color-panel-error: #f0a398;
+
+  /* Type */
+  --font-display: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Reserved for the hero chart and visible tooltips only */
+  --shadow-panel: 0 18px 50px rgb(19 36 29 / 0.1);
+
+  /* Motion */
+  --animate-rise: rise 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-bar-grow: bar-grow 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-tooltip-in: tooltip-in 120ms ease-out both;
+  --animate-filter-fade: filter-fade 140ms ease-out both;
+  --animate-check-draw: check-draw 180ms ease-out both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes bar-grow {
+    from {
+      transform: scaleY(0.65);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes tooltip-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--tip-shift, -50%)) translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(var(--tip-shift, -50%)) translateY(0);
+    }
+  }
+
+  @keyframes filter-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes check-draw {
+    from {
+      stroke-dashoffset: 26;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-canvas font-body text-ink antialiased;
+    /* Faint 32px grid at 3% ink opacity */
+    background-image:
+      linear-gradient(to right, rgb(19 36 29 / 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(19 36 29 / 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-operational);
+    outline-offset: 2px;
+  }
+
+  /* Reduced motion: every state lands immediately, nothing loops */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto !important;
+    }
+
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Faint internal grid for the dark hero chart panel */
+@utility panel-grid {
+  background-image:
+    linear-gradient(to right, rgb(242 250 245 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(242 250 245 / 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Focus ring that stays visible on the dark panels */
+@utility focus-ring-panel {
+  &:focus-visible {
+    outline-color: var(--color-panel-bar);
+  }
+}
