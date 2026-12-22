@@ -27,13 +27,12 @@
 
 <!-- template-showcase:start -->
 <p align="center">
-  <a href="https://templates.baiwumm.com/open-source-project-homepage">
-    <img src="templates/open-source-project-homepage/preview.webp" width="720" alt="Open Source Project Homepage 模板预览" />
+  <a href="https://templates.baiwumm.com/">
+    <img src="docs/assets/site-hero.png" width="720" alt="模板库首页截图" />
   </a>
   <br />
   <sub>
-    <a href="templates/open-source-project-homepage/">Open Source Project Homepage</a> —
-    Vite + React + TypeScript + Tailwind CSS + Motion，原创实现（灵感来自外部参考），演示跑在 GitHub Pages 上
+    7 个模板，演示跑在 GitHub Pages 上
   </sub>
 </p>
 <!-- template-showcase:end -->
