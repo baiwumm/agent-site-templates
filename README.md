@@ -32,7 +32,7 @@
   </a>
   <br />
   <sub>
-    9 templates, live on GitHub Pages
+    10 templates, live on GitHub Pages
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -78,6 +78,7 @@ category filters.
 | **ChromaGrid — Interactive Color Palette Contrast Lab** | Interactive | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/interactive-color-palette-contrast-lab) | [`templates/interactive-color-palette-contrast-lab/`](templates/interactive-color-palette-contrast-lab/) |
 | **Sales & Growth Leader Resume — Dual-Mode Executive CV** | Resume | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/sales-growth-leader-resume) | [`templates/sales-growth-leader-resume/`](templates/sales-growth-leader-resume/) |
 | **Service Status Page** | SaaS | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/service-status-page) | [`templates/service-status-page/`](templates/service-status-page/) |
+| **Trending Topics Microblog — Local-First Sample Community** | Blog | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/trending-topics-microblog) | [`templates/trending-topics-microblog/`](templates/trending-topics-microblog/) |
 | **Aurora Coming Soon — Ferrywheel Launch Page** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/aurora-coming-soon) | [`templates/aurora-coming-soon/`](templates/aurora-coming-soon/) |
 | **Minimal Developer Portfolio** | Portfolio | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/minimal-developer-portfolio) | [`templates/minimal-developer-portfolio/`](templates/minimal-developer-portfolio/) |
 | **Kettle Launch — Kanban Project Board** | Dashboard | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |

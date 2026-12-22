@@ -32,7 +32,7 @@
   </a>
   <br />
   <sub>
-    9 个模板，演示跑在 GitHub Pages 上
+    10 个模板，演示跑在 GitHub Pages 上
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -75,6 +75,7 @@ Gallery 由模板元数据生成，新增目录会在下次部署后出现。下
 | **ChromaGrid — Interactive Color Palette Contrast Lab** | 交互 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/interactive-color-palette-contrast-lab) | [`templates/interactive-color-palette-contrast-lab/`](templates/interactive-color-palette-contrast-lab/) |
 | **Sales & Growth Leader Resume — Dual-Mode Executive CV** | 简历 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/sales-growth-leader-resume) | [`templates/sales-growth-leader-resume/`](templates/sales-growth-leader-resume/) |
 | **Service Status Page** | SaaS | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/service-status-page) | [`templates/service-status-page/`](templates/service-status-page/) |
+| **Trending Topics Microblog — Local-First Sample Community** | 博客 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/trending-topics-microblog) | [`templates/trending-topics-microblog/`](templates/trending-topics-microblog/) |
 | **Aurora Coming Soon — Ferrywheel Launch Page** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/aurora-coming-soon) | [`templates/aurora-coming-soon/`](templates/aurora-coming-soon/) |
 | **Minimal Developer Portfolio** | 作品集 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/minimal-developer-portfolio) | [`templates/minimal-developer-portfolio/`](templates/minimal-developer-portfolio/) |
 | **Kettle Launch — Kanban Project Board** | 仪表盘 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |
