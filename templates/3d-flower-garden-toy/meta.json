@@ -3,7 +3,7 @@
   "slug": "3d-flower-garden-toy",
   "title": "3D Flower Garden Toy",
   "description": "A calming, plantable Three.js meadow with four procedural flower families, shared wind, keyboard controls, and clean PNG postcards.",
-  "category": "3d-webgl",
+  "category": "interactive",
   "tags": ["three-js", "interactive", "procedural", "garden", "calming"],
   "createdAt": "2026-12-22",
   "stack": ["vite", "typescript", "three.js", "css"],

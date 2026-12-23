@@ -5,11 +5,13 @@ import { test } from 'node:test';
 
 import {
   CATEGORIES,
+  CATEGORY_LABELS,
   LICENSES,
   META_KEYS,
   REPO_ROOT,
   SOURCE_TYPES,
 } from '../scripts/lib/repo.mjs';
+import { locales } from '../site/locales/index.mjs';
 
 const schema = JSON.parse(
   readFileSync(path.join(REPO_ROOT, 'schema', 'template.schema.json'), 'utf8'),
@@ -32,6 +34,16 @@ test('every schema property is a field the validator accepts, and vice versa', (
 test('every required schema field is required by the validator too', () => {
   for (const field of schema.required) {
     assert.ok(META_KEYS.has(field), `schema requires unknown field ${field}`);
+  }
+});
+
+test('the category taxonomy stays within 8 categories and locales label each one', () => {
+  assert.ok(CATEGORIES.length <= 8, `expected at most 8 categories, got ${CATEGORIES.length}`);
+  assert.deepEqual(Object.keys(CATEGORY_LABELS), [...CATEGORIES]);
+  assert.ok(!CATEGORIES.includes('resume') && !CATEGORIES.includes('3d-webgl'));
+
+  for (const locale of locales) {
+    assert.deepEqual(Object.keys(locale.categories).sort(), [...CATEGORIES].sort());
   }
 });
 

@@ -118,12 +118,8 @@ export default {
     saas: 'SaaS',
     dashboard: 'Dashboard',
     ecommerce: 'E-commerce',
-    'mobile-app': 'Mobile app',
     presentation: 'Presentation',
-    resume: 'Resume',
     blog: 'Blog',
-    '3d-webgl': '3D / WebGL',
-    interactive: 'Interactive',
-    other: 'Other',
+    interactive: 'Interactive / 3D',
   },
 }
