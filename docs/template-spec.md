@@ -92,20 +92,18 @@ templates/<slug>/
 
 ### 分类
 
-| `category` | 展示名 |
-| --- | --- |
-| `landing-page` | Landing page |
-| `portfolio` | Portfolio |
-| `saas` | SaaS |
-| `dashboard` | Dashboard |
-| `ecommerce` | E-commerce |
-| `mobile-app` | Mobile app |
-| `presentation` | Presentation |
-| `resume` | Resume |
-| `blog` | Blog |
-| `3d-webgl` | 3D / WebGL |
-| `interactive` | Interactive |
-| `other` | Other |
+`category` 只能从以下 **8 个固定分类**中选一个（分类总数上限为 8，由测试锁定，避免分类过多过碎；Gallery 筛选栏只显示当前有模板的分类）：
+
+| `category` | 展示名 | 适用范围 |
+| --- | --- | --- |
+| `landing-page` | Landing page | 落地页、产品首页、开源项目主页、活动页 |
+| `portfolio` | Portfolio | 作品集、个人主页、个人名片、简历/CV（原 `resume` 已并入） |
+| `saas` | SaaS | SaaS 产品界面、订阅工具、状态与服务页 |
+| `dashboard` | Dashboard | 仪表盘、数据看板、后台管理工作台 |
+| `ecommerce` | E-commerce | 电商店铺、商品列表与详情页 |
+| `presentation` | Presentation | 演示文稿、课件与幻灯片 |
+| `blog` | Blog | 博客、内容资讯与阅读型页面 |
+| `interactive` | Interactive / 3D | 互动小工具、实验性交互与 3D/WebGL 体验（原 `3d-webgl` 已并入） |
 
 ### models
 

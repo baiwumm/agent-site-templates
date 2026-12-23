@@ -118,12 +118,8 @@ export default {
     saas: 'SaaS',
     dashboard: '仪表盘',
     ecommerce: '电商',
-    'mobile-app': '移动应用',
     presentation: '演示文稿',
-    resume: '简历',
     blog: '博客',
-    '3d-webgl': '3D / WebGL',
-    interactive: '交互',
-    other: '其他',
+    interactive: '交互 / 3D',
   },
 }
