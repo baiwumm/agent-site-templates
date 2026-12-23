@@ -54,7 +54,7 @@ export default {
       note: 'Each card links to a live demo, the source, and the prompt that produced it.',
       filter_aria: 'Filter templates by category',
       search_label: 'Search templates',
-      search_placeholder: 'Search title, description, stack or tag…',
+      search_placeholder: 'Search title, description, stack, model or tag…',
       all: 'All',
       status_one: 'Showing {visible} of {total} template',
       status_other: 'Showing {visible} of {total} templates',
@@ -66,6 +66,8 @@ export default {
       open_demo: 'Open the live demo of {title}',
       preview_alt: '{title} preview',
       featured: 'Featured',
+      built_with: 'Model',
+      built_with_title: 'Initial build models (host:model)',
     },
     workflow: {
       eyebrow: 'The process',

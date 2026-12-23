@@ -79,6 +79,7 @@ export const META_KEYS = new Set([
   'createdAt',
   'updatedAt',
   'stack',
+  'models',
   'source',
   'license',
   'entry',
@@ -252,6 +253,26 @@ function validateMeta(meta, folderSlug, errors) {
     maxItems: 8,
     maxLength: 40,
   });
+
+  if ('models' in meta) {
+    const modelItemPattern = /^[^:\s][^:]*:\S/;
+    validateStringArray(meta.models, 'models', errors, {
+      minItems: 1,
+      maxItems: 8,
+      maxLength: 100,
+      pattern: modelItemPattern,
+      itemDescription: 'in host:model format (non-empty host and model, starting with non-space characters)',
+    });
+
+    if (Array.isArray(meta.models)) {
+      meta.models.forEach((item, index) => {
+        if (typeof item !== 'string' || !modelItemPattern.test(item)) return;
+        if (item.slice(0, item.indexOf(':')).endsWith(' ')) {
+          errors.push(`"models[${index}]" must not have a space before the colon ("host:model")`);
+        }
+      });
+    }
+  }
 
   if (typeof meta.license !== 'string' || !LICENSES.includes(meta.license)) {
     errors.push(`"license" must be one of: ${LICENSES.join(', ')}`);

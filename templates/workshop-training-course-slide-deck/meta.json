@@ -7,6 +7,7 @@
   "tags": ["workshop", "slides", "presentation", "engineering", "interactive", "print"],
   "createdAt": "2026-12-23",
   "stack": ["vite", "react", "typescript", "tailwindcss"],
+  "models": ["Doubao:Kimi K3.2 Flash"],
   "source": {
     "type": "inspired-by",
     "url": "https://vibefather.ai/t/workshop-training-course-slide-deck"

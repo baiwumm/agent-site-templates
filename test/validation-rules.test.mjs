@@ -205,3 +205,49 @@ test('links in the repository URL are not mistaken for README template rows', ()
   writeFileSync(path.join(root, 'README.zh-CN.md'), '| T | [source](templates/listed-template/) |\n');
   assert.deepEqual(validateRepository({ baseDir, readmeDir: root, checkReadmeIndex: true }).errors, []);
 });
+
+test('models is optional and accepts initial-build host:model entries', () => {
+  const templatesDir = makeTemplatesDir();
+  writeTemplate(templatesDir, 'no-models');
+  assert.deepEqual(errorsFor(templatesDir, 'no-models'), []);
+
+  writeTemplate(templatesDir, 'single-model', {
+    meta: { models: ['ZCode:GLM-5.4'] },
+  });
+  assert.deepEqual(errorsFor(templatesDir, 'single-model'), []);
+
+  writeTemplate(templatesDir, 'multi-model', {
+    meta: {
+      models: [
+        'DeepSeek Harness:loomy/deepseek-v4.1-flash-1214',
+        'Doubao:Kimi K3.2 Flash',
+      ],
+    },
+  });
+  assert.deepEqual(errorsFor(templatesDir, 'multi-model'), []);
+});
+
+test('models rejects wrong shapes, bad host:model format, and duplicates', () => {
+  const templatesDir = makeTemplatesDir();
+  const cases = [
+    ['models-not-array', 'ZCode:GLM-5.4', /"models" is required and must be an array/],
+    ['models-empty', [], /"models" must contain 1–8 items/],
+    ['models-too-many', Array.from({ length: 9 }, (_, i) => `Host${i}:m${i}`), /"models" must contain 1–8 items/],
+    ['models-duplicate', ['ZCode:GLM-5.4', 'ZCode:GLM-5.4'], /duplicate value "ZCode:GLM-5.4"/],
+    ['models-no-colon', ['GLM-5.4'], /"models\[0\]" must be in host:model format/],
+    ['models-empty-host', [':GLM-5.4'], /"models\[0\]" must be in host:model format/],
+    ['models-empty-model', ['ZCode:'], /"models\[0\]" must be in host:model format/],
+    ['models-space-after-colon', ['ZCode: GLM-5.4'], /"models\[0\]" must be in host:model format/],
+    ['models-space-before-colon', ['ZCode :GLM-5.4'], /must not have a space before the colon/],
+    ['models-leading-space', [' ZCode:GLM-5.4'], /must not have leading or trailing spaces/],
+    ['models-trailing-space', ['ZCode:GLM-5.4 '], /must not have leading or trailing spaces/],
+    ['models-too-long', [`ZCode:${'m'.repeat(105)}`], /must be at most 100 characters/],
+    ['models-non-string', [42], /"models\[0\]" must be a non-empty string/],
+  ];
+
+  for (const [slug, models, expected] of cases) {
+    writeTemplate(templatesDir, slug, { meta: { models } });
+    const errors = errorsFor(templatesDir, slug).join('\n');
+    assert.match(errors, expected, `${slug} should fail validation: ${errors}`);
+  }
+});

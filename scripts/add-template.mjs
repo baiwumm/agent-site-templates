@@ -5,7 +5,7 @@
 // open the pull request. Steps are idempotent — rerun after fixing anything and it
 // resumes where it stopped.
 
-//   npm run add -- <slug> [--no-pr] [--assisted-by <host:model>]
+//   npm run add -- <slug> [--no-pr] [--assisted-by <host:model>] [--models <host:model,...>]
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -87,7 +87,7 @@ function makeAsker(rl) {
 }
 
 function parseArgs(argv) {
-  const options = { slug: null, noPr: false, assistedBy: null };
+  const options = { slug: null, noPr: false, assistedBy: null, models: null };
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
@@ -99,8 +99,15 @@ function parseArgs(argv) {
       index += 1;
     } else if (argument.startsWith('--assisted-by=')) {
       options.assistedBy = argument.slice('--assisted-by='.length);
+    } else if (argument === '--models' && argv[index + 1]) {
+      options.models = parseModelsList(argv[index + 1]);
+      index += 1;
+    } else if (argument.startsWith('--models=')) {
+      options.models = parseModelsList(argument.slice('--models='.length));
     } else if (argument === '--help' || argument === '-h') {
-      console.log('Usage: npm run add -- <template-slug> [--no-pr] [--assisted-by <host:model>]');
+      console.log(
+        'Usage: npm run add -- <template-slug> [--no-pr] [--assisted-by <host:model>] [--models <host:model,...>]',
+      );
       process.exit(0);
     } else if (!options.slug) {
       options.slug = argument;
@@ -119,6 +126,10 @@ function parseArgs(argv) {
 
   if (RESERVED_SLUGS.has(options.slug)) {
     throw new Error(`"${options.slug}" is reserved for the generated site; choose another slug`);
+  }
+
+  if (options.models !== null && !validModelsList(options.models)) {
+    throw new Error('--models expects 1–8 unique "host:model" entries (no spaces around the colon)');
   }
 
   return options;
@@ -176,6 +187,13 @@ async function initTemplate(ask, options) {
   meta.category ??= await askCategory(ask);
   meta.tags ??= [meta.category ?? 'other'];
   meta.stack ??= inferStack(templateDir, isProject);
+  if (!meta.models) {
+    const fromAssisted = options.assistedBy?.trim();
+    const fallbackModels =
+      options.models ?? (fromAssisted && isValidModelItem(fromAssisted) ? [fromAssisted] : []);
+    meta.models = await askInitialModels(ask, fallbackModels);
+    if (meta.models.length === 0) delete meta.models;
+  }
   meta.createdAt ??= TODAY;
   meta.license ??= 'MIT';
   meta.entry ??= isProject ? 'index.html' : guessStaticEntry(templateDir);
@@ -194,6 +212,7 @@ async function initTemplate(ask, options) {
     createdAt: meta.createdAt,
     ...(meta.updatedAt ? { updatedAt: meta.updatedAt } : {}),
     stack: meta.stack,
+    ...(meta.models ? { models: meta.models } : {}),
     source: meta.source,
     license: meta.license,
     entry: meta.entry,
@@ -458,6 +477,7 @@ Adds the \`${options.slug}\` template: ${meta.description}
 - **Demo after merge:** https://templates.baiwumm.com/${options.slug}
 - **Source type:** ${sourceLine}
 - **Prompt source:** ${answers.promptFinal ? 'final brief, regenerated from the accepted build' : 'TODO — confirm before merge'}
+- **Initial build models (\`meta.models\`):** ${meta.models?.join(', ') || 'not specified'}
 
 - [x] \`meta.json\`, \`README.md\`, \`prompt.md\`, source, and \`preview.<ext>\` are all present
 - [x] Preview generated with \`npm run screenshot -- --slug ${options.slug}\` (1440×900)
@@ -626,6 +646,33 @@ function titleCase(slug) {
 async function askDefault(ask, label, fallback) {
   const answer = (await ask(`  ${label} [${fallback}]: `)).trim();
   return answer || fallback;
+}
+
+function isValidModelItem(item) {
+  if (typeof item !== 'string' || item.length < 3 || item.length > 100) return false;
+  if (!/^[^:\s][^:]*:\S/.test(item)) return false;
+  return !item.slice(0, item.indexOf(':')).endsWith(' ');
+}
+
+function parseModelsList(raw) {
+  return [...new Set(String(raw).split(',').map((item) => item.trim()).filter(Boolean))];
+}
+
+function validModelsList(items) {
+  return Array.isArray(items) && items.length >= 1 && items.length <= 8 && items.every(isValidModelItem);
+}
+
+async function askInitialModels(ask, fallback) {
+  const defaultLabel = fallback.length > 0 ? ` [${fallback.join(', ')}]` : ' (optional, Enter to skip)';
+
+  for (;;) {
+    const answer = (await ask(`  Initial build models${defaultLabel}: `)).trim();
+    const items = answer ? parseModelsList(answer) : fallback;
+
+    if (items.length === 0 || validModelsList(items)) return items;
+
+    console.log('    use 1–8 unique "host:model" entries (e.g. Doubao:Kimi K3.2 Flash), separated by commas');
+  }
 }
 
 async function askDescription(ask) {

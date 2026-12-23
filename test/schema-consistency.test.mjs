@@ -34,3 +34,19 @@ test('every required schema field is required by the validator too', () => {
     assert.ok(META_KEYS.has(field), `schema requires unknown field ${field}`);
   }
 });
+
+test('models stays optional in the schema with limits matching the validator', () => {
+  assert.ok(!schema.required.includes('models'), 'models must stay optional');
+  const modelsSchema = schema.properties.models;
+  assert.deepEqual(
+    {
+      type: modelsSchema.type,
+      minItems: modelsSchema.minItems,
+      maxItems: modelsSchema.maxItems,
+      uniqueItems: modelsSchema.uniqueItems,
+      maxLength: modelsSchema.items.maxLength,
+    },
+    { type: 'array', minItems: 1, maxItems: 8, uniqueItems: true, maxLength: 100 },
+  );
+  assert.equal(modelsSchema.items.minLength, 3);
+});

@@ -19,6 +19,7 @@
     "typescript",
     "tailwindcss"
   ],
+  "models": ["ZCode:GLM-5.4"],
   "source": {
     "type": "inspired-by",
     "url": "https://vibefather.ai/t/sales-growth-leader-resume"

@@ -7,6 +7,7 @@
   "tags": ["personal-site", "portfolio", "bento", "interactive", "light"],
   "createdAt": "2026-12-19",
   "stack": ["vite", "react", "typescript", "tailwindcss"],
+  "models": ["DeepSeek Harness:deepseek-v4.1-flash"],
   "source": {
     "type": "inspired-by",
     "url": "https://vibefather.ai/t/tactile-bento-personal-card"

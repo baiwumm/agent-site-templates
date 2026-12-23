@@ -7,6 +7,7 @@
   "tags": ["kanban", "project-board", "drag-and-drop", "tasks", "light"],
   "createdAt": "2026-12-20",
   "stack": ["vite", "react", "typescript", "tailwindcss", "motion"],
+  "models": ["DeepSeek Harness:loomy/deepseek-v4.1-flash-1214", "WorkBuddy:DeepSeek-V4.1-Flash"],
   "source": {
     "type": "inspired-by",
     "url": "https://vibefather.ai/t/kanban-project-board-app"
