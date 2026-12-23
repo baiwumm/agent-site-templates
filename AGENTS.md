@@ -44,7 +44,7 @@ Templates must never depend on root packages.
 
 - Required files: `meta.json`, `README.md`, `prompt.md`, source, and a preview image.
 - `meta.json` must follow `schema/template.schema.json`; run `npm run validate`.
-- Optional `meta.models`: list only the models used for the **initial** template build as `"host:model"` strings (same format as commit `Assisted-by` trailers, e.g. `["Doubao:Kimi K3.2 Flash"]`); later tweaks do not append to it. Omit the field when human-only or unknown (never write `[]` or guesses).
+- Optional `meta.models`: list only the models used for the **initial** template build as `"host:model"` strings (same format as commit `Assisted-by` trailers, e.g. `["Doubao:Kimi K3.2 Flash"]`); later tweaks do not append to it. Omit the field when human-only or unknown (never write `[]` or guesses). Gallery cards show an inline model-brand logo + short model name right-aligned on the card links row; keep logos incremental in `scripts/lib/model-brands.mjs` (matched by model brand) — add a logo when a new model brand first appears and never pre-add unused ones (`test/model-brands.test.mjs` enforces both).
 - Static site: no `package.json`; `entry` exists in the template folder.
 - Project site: `package.json` with a `build` script, `package-lock.json`, and output at `buildOutput` (default `dist`).
 - Run `npm run validate` and `npm run build` before finishing.

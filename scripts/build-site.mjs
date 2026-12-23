@@ -13,6 +13,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
+import { resolveModelBrand, shortModelName } from './lib/model-brands.mjs';
 import {
   CATEGORY_LABELS,
   OUTPUT_DIR,
@@ -463,9 +464,12 @@ function renderCard(template, { locale, assetPrefix }) {
       }),
     ),
   ];
+  const primaryModel = models[0] ?? '';
+  const primaryBrand = primaryModel ? resolveModelBrand(primaryModel) : null;
+  const extraModels = Math.max(0, models.length - 1);
   const modelsHtml =
-    modelNames.length > 0
-      ? `\n                <p class="template-card__models" title="${escapeHtml(labels.built_with_title)}: ${escapeHtml(models.join(', '))}"><span class="template-card__models-label">${escapeHtml(labels.built_with)}</span><span class="template-card__models-list">${escapeHtml(modelNames.join(' · '))}</span></p>`
+    models.length > 0
+      ? `<span class="template-card__models" title="${escapeHtml(labels.built_with_title)}: ${escapeHtml(models.join(', '))}">${primaryBrand ? `<span class="template-card__model-logo" style="color: ${primaryBrand.color}">${primaryBrand.svg}</span>` : ''}<span class="template-card__model-name">${escapeHtml(shortModelName(primaryModel))}</span>${extraModels > 0 ? `<span class="template-card__model-more">+${extraModels}</span>` : ''}</span>`
       : '';
   const searchText = [
     template.title,
@@ -495,12 +499,12 @@ function renderCard(template, { locale, assetPrefix }) {
                 <h3 class="template-card__title">
                   <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(template.title)}</a>
                 </h3>
-                <p class="template-card__desc">${escapeHtml(template.description)}</p>${modelsHtml}
+                <p class="template-card__desc">${escapeHtml(template.description)}</p>
                 <div class="template-card__tags">${tags}</div>
                 <div class="template-card__links">
                   <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(labels.live)}</a>
                   <a href="${escapeHtml(template.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.source)}</a>
-                  <a href="${escapeHtml(template.promptUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.prompt)}</a>
+                  <a href="${escapeHtml(template.promptUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.prompt)}</a>${modelsHtml}
                 </div>
               </div>
             </article>`;

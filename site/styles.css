@@ -772,24 +772,37 @@ h1 em {
 }
 
 .template-card__models {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 12px 0 0;
-  font-family: var(--mono);
-  font-size: 0.64rem;
-  line-height: 1.5;
-}
-
-.template-card__models-label {
-  color: var(--muted);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.template-card__models-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-left: auto;
   color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.template-card__model-logo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+}
+
+.template-card__model-name {
+  overflow: hidden;
+  max-width: 7.2rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.template-card__model-more {
+  flex: 0 0 auto;
+  color: var(--muted);
 }
 
 .template-card__tags {
@@ -805,7 +818,8 @@ h1 em {
 .template-card__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 20px;
+  align-items: center;
+  gap: 12px 10px;
   margin-top: auto;
   padding-top: 22px;
   font-family: var(--mono);
