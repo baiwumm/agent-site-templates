@@ -5,6 +5,7 @@ import { test } from 'node:test';
 
 import { readImageSize } from '../scripts/lib/image-size.mjs';
 import { validateRepository, validateTemplate } from '../scripts/lib/repo.mjs';
+import { SHOWCASE_END, SHOWCASE_START, renderShowcase } from '../scripts/lib/readme-index.mjs';
 import { makeTemplatesDir, pngBytes, writeTemplate } from './helpers.mjs';
 
 function errorsFor(templatesDir, slug) {
@@ -173,37 +174,25 @@ test('templates with a non-MIT license need a LICENSE file', () => {
   assert.deepEqual(errorsFor(templatesDir, 'apache-with-text'), []);
 });
 
-test('README tables are checked in both directions', () => {
+test('README showcase check never requires or scans per-template table rows', () => {
   const root = makeTemplatesDir();
   const baseDir = path.join(root, 'templates');
   mkdirSync(baseDir, { recursive: true });
   writeTemplate(baseDir, 'listed-template');
 
-  writeFileSync(path.join(root, 'README.md'), '| T | [source](templates/listed-template/) |\n');
-  writeFileSync(path.join(root, 'README.zh-CN.md'), '| T | [source](templates/listed-template/) |\n');
-  assert.deepEqual(validateRepository({ baseDir, readmeDir: root, checkReadmeIndex: true }).errors, []);
-
-  writeFileSync(
-    path.join(root, 'README.zh-CN.md'),
-    '| T | [source](templates/listed-template/) |\n| G | [source](templates/ghost-template/) |\n',
+  const records = validateRepository({ baseDir, checkReadmeIndex: false }).results.map(
+    (result) => result.meta,
   );
-  const stale = validateRepository({ baseDir, readmeDir: root, checkReadmeIndex: true });
-  assert.match(stale.errors.join('\n'), /README\.zh-CN\.md lists templates\/ghost-template\/, but that template does not exist/);
-
-  writeFileSync(path.join(root, 'README.zh-CN.md'), '# no table yet\n');
-  const missing = validateRepository({ baseDir, readmeDir: root, checkReadmeIndex: true });
-  assert.match(missing.errors.join('\n'), /README\.zh-CN\.md has no row for templates\/listed-template\//);
-});
-
-test('links in the repository URL are not mistaken for README template rows', () => {
-  const root = makeTemplatesDir();
-  const baseDir = path.join(root, 'templates');
-  mkdirSync(baseDir, { recursive: true });
-  writeTemplate(baseDir, 'listed-template');
-  const link = '[ci](https://github.com/example/agent-site-templates/actions/workflows/ci.yml)';
-  writeFileSync(path.join(root, 'README.md'), `| T | [source](templates/listed-template/) | ${link}\n`);
-  writeFileSync(path.join(root, 'README.zh-CN.md'), '| T | [source](templates/listed-template/) |\n');
+  const readme = (locale) =>
+    `${SHOWCASE_START}\n${renderShowcase(records, locale)}\n${SHOWCASE_END}\n\nSee [notes](templates/ghost-template/).\n`;
+  writeFileSync(path.join(root, 'README.md'), readme('en'));
+  writeFileSync(path.join(root, 'README.zh-CN.md'), readme('zh'));
   assert.deepEqual(validateRepository({ baseDir, readmeDir: root, checkReadmeIndex: true }).errors, []);
+
+  // Only stale showcase counts fail; links to non-existent template folders do not.
+  writeTemplate(baseDir, 'second-template');
+  const stale = validateRepository({ baseDir, readmeDir: root, checkReadmeIndex: true });
+  assert.match(stale.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
 });
 
 test('models is optional and accepts initial-build host:model entries', () => {

@@ -12,6 +12,7 @@ import {
   validateRepository,
   validateTemplate,
 } from '../scripts/lib/repo.mjs';
+import { SHOWCASE_END, SHOWCASE_START, renderShowcase } from '../scripts/lib/readme-index.mjs';
 import { makeTemplatesDir, projectFiles, writeTemplate } from './helpers.mjs';
 
 function errorsFor(templatesDir, slug) {
@@ -185,30 +186,45 @@ test('symlinks inside a template are rejected', (t) => {
   assert.match(errorsFor(templatesDir, 'with-symlink').join('\n'), /symlinks are not allowed/);
 });
 
-test('the repository check keeps the README template tables in sync', () => {
+test('the repository check keeps the README showcase blocks in sync when enabled', () => {
   const templatesDir = makeTemplatesDir();
-  writeTemplate(templatesDir, 'not-in-readme');
-  // The check compares against these fixture READMEs, not the repository's own
-  // (which carry generated index blocks and are covered by the real-repo test).
-  writeFileSync(path.join(templatesDir, 'README.md'), '# Library\n\nNo rows yet.\n');
-  writeFileSync(path.join(templatesDir, 'README.zh-CN.md'), '# 模板库\n\n还没有条目。\n');
+  writeTemplate(templatesDir, 'first-in-library');
+  // The check compares against these fixture READMEs, not the repository's own.
+  const records = validateRepository({ baseDir: templatesDir, checkReadmeIndex: false }).results.map(
+    (result) => result.meta,
+  );
+  writeFileSync(
+    path.join(templatesDir, 'README.md'),
+    `${SHOWCASE_START}\n${renderShowcase(records, 'en')}\n${SHOWCASE_END}\n`,
+  );
+  writeFileSync(
+    path.join(templatesDir, 'README.zh-CN.md'),
+    `${SHOWCASE_START}\n${renderShowcase(records, 'zh')}\n${SHOWCASE_END}\n`,
+  );
+  assert.deepEqual(
+    validateRepository({ baseDir: templatesDir, checkReadmeIndex: true, readmeDir: templatesDir }).errors,
+    [],
+  );
 
+  // Adding a template changes the expected showcase count, making both READMEs stale.
+  writeTemplate(templatesDir, 'second-template');
   const checked = validateRepository({
     baseDir: templatesDir,
     checkReadmeIndex: true,
     readmeDir: templatesDir,
   });
-  assert.match(checked.errors.join('\n'), /README\.md has no row for templates\/not-in-readme\//);
-  assert.match(
-    checked.errors.join('\n'),
-    /README\.zh-CN\.md has no row for templates\/not-in-readme\//,
-  );
+  assert.match(checked.errors.join('\n'), /README\.md template index \(showcase\) is out of date/);
+  assert.match(checked.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
 
-  const unchecked = validateRepository({ baseDir: templatesDir, checkReadmeIndex: false });
+  const unchecked = validateRepository({
+    baseDir: templatesDir,
+    checkReadmeIndex: false,
+    readmeDir: templatesDir,
+  });
   assert.deepEqual(unchecked.errors, []);
 });
 
-test('the real repository validates cleanly, README tables included', () => {
+test('the real repository validates cleanly, README showcase included', () => {
   const report = validateRepository();
   assert.deepEqual(report.errors, []);
 });

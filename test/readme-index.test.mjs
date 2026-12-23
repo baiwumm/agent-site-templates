@@ -7,9 +7,8 @@ import { validateRepository, validateTemplate } from '../scripts/lib/repo.mjs';
 import {
   SHOWCASE_END,
   SHOWCASE_START,
-  TABLE_END,
-  TABLE_START,
-  renderIndexBlocks,
+  hasIndexBlocks,
+  renderShowcase,
   staleIndexBlocks,
   syncReadmeIndex,
 } from '../scripts/lib/readme-index.mjs';
@@ -30,8 +29,7 @@ function fixtureRepo() {
 }
 
 function readmeContent(records, locale) {
-  const { showcase, table } = renderIndexBlocks(records, locale);
-  return `${SHOWCASE_START}\n${showcase}\n${SHOWCASE_END}\n\n# Library\n\n${TABLE_START}\n${table}\n${TABLE_END}\n`;
+  return `# Library\n\n${SHOWCASE_START}\n${renderShowcase(records, locale)}\n${SHOWCASE_END}\n`;
 }
 
 function writeReadmes(root, records) {
@@ -39,7 +37,7 @@ function writeReadmes(root, records) {
   writeFileSync(path.join(root, 'README.zh-CN.md'), readmeContent(records, 'zh'));
 }
 
-test('a fresh generated index passes the repository check', () => {
+test('a fresh generated showcase passes the repository check', () => {
   const { root, baseDir, records } = fixtureRepo();
   writeReadmes(root, records);
 
@@ -47,18 +45,9 @@ test('a fresh generated index passes the repository check', () => {
   assert.deepEqual(report.errors, []);
 });
 
-test('the featured template leads the generated table', () => {
-  const { records } = fixtureRepo();
-  const { table } = renderIndexBlocks(records, 'en');
-  const positionA = table.indexOf('fixture-a');
-  const positionB = table.indexOf('fixture-b');
-
-  assert.ok(positionB > 0 && positionB < positionA, 'fixture-b is featured and must sort first');
-});
-
 test('the showcase pins the gallery homepage, not the newest template', () => {
   const { records } = fixtureRepo();
-  const { showcase } = renderIndexBlocks(records, 'en');
+  const showcase = renderShowcase(records, 'en');
 
   // The hero image is a committed site screenshot and the caption tracks the count;
   // neither may drift when a new template is merged.
@@ -66,33 +55,30 @@ test('the showcase pins the gallery homepage, not the newest template', () => {
   assert.match(showcase, /href="https:\/\/templates\.baiwumm\.com\/"/);
   assert.match(showcase, /2 templates, live on GitHub Pages/);
   assert.doesNotMatch(showcase, /templates\/fixture-[ab]/);
+  assert.match(renderShowcase(records, 'zh'), /2 个模板/);
 });
 
-test('generated demo links omit the trailing slash', () => {
-  const { records } = fixtureRepo();
-  const { table } = renderIndexBlocks(records, 'en');
-
-  assert.match(table, /\]\(https:\/\/templates\.baiwumm\.com\/fixture-a\)/);
-  assert.doesNotMatch(table, /https:\/\/templates\.baiwumm\.com\/[a-z0-9-]+\//);
-});
-
-test('a stale generated index fails with a sync hint', () => {
+test('a stale generated showcase fails with a sync hint', () => {
   const { root, baseDir, records } = fixtureRepo();
   writeReadmes(root, records);
   writeFileSync(
     path.join(root, 'README.md'),
-    readmeContent(records, 'en').replace('Fixture Template', 'Renamed Template'),
+    readmeContent(records, 'en').replace('2 templates', '99 templates'),
   );
 
   const report = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
   assert.match(report.errors.join('\n'), /README\.md template index .* is out of date; run "npm run sync"/);
   assert.doesNotMatch(report.errors.join('\n'), /README\.zh-CN\.md template index/);
+
+  writeTemplate(baseDir, 'fixture-c');
+  const drifted = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
+  assert.match(drifted.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
 });
 
-test('syncReadmeIndex repairs a stale index and is idempotent', () => {
+test('syncReadmeIndex repairs a stale showcase and is idempotent', () => {
   const { root, records } = fixtureRepo();
   writeReadmes(root, records);
-  const stale = readmeContent(records, 'en').replace('fixture-a', 'renamed-a');
+  const stale = readmeContent(records, 'en').replace('2 templates', '99 templates');
   writeFileSync(path.join(root, 'README.md'), stale);
 
   const updated = syncReadmeIndex({ readmeDir: root, records });
@@ -104,24 +90,33 @@ test('syncReadmeIndex repairs a stale index and is idempotent', () => {
   assert.equal(readFileSync(path.join(root, 'README.md'), 'utf8'), readmeContent(records, 'en'));
 });
 
-test('files without markers keep the legacy row-presence check', () => {
+test('READMEs with a fresh showcase need no per-template rows and are not scanned for stale rows', () => {
   const { root, baseDir, records } = fixtureRepo();
-  const legacy = [
-    '# Library',
-    '',
-    `| T | [source](templates/fixture-a/) |`,
-    '',
-    '```',
-    'code blocks do not count as rows for missing-row purposes, but the stale-row scan still sees links',
-    '```',
-    '',
-    `generated: ${records.length}`,
-  ].join('\n');
+  writeReadmes(root, records);
+  const extraLine = '\nSee [templates/listed-somewhere](templates/ghost-template/) for notes.\n';
+  writeFileSync(
+    path.join(root, 'README.zh-CN.md'),
+    readmeContent(records, 'zh') + extraLine,
+  );
+
+  const report = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
+  assert.deepEqual(report.errors, []);
+});
+
+test('files without showcase markers are reported stale and left untouched by sync', () => {
+  const { root, baseDir, records } = fixtureRepo();
+  const legacy = '# Library\n\nNo generated markers here.\n';
   writeFileSync(path.join(root, 'README.md'), legacy);
   writeFileSync(path.join(root, 'README.zh-CN.md'), legacy);
 
+  assert.equal(hasIndexBlocks(legacy), false);
+  assert.deepEqual(staleIndexBlocks(legacy, records, 'en'), ['showcase']);
+  assert.deepEqual(syncReadmeIndex({ readmeDir: root, records }), []);
+  assert.equal(readFileSync(path.join(root, 'README.md'), 'utf8'), legacy);
+
   const report = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
-  assert.match(report.errors.join('\n'), /README\.(zh-CN\.)?md has no row for templates\/fixture-b\//);
+  assert.match(report.errors.join('\n'), /README\.md template index \(showcase\) is out of date/);
+  assert.match(report.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
 });
 
 test('previewOptional downgrades a missing preview to a warning', () => {
