@@ -171,8 +171,12 @@ test('symlinks inside a template are rejected', (t) => {
   try {
     symlinkSync(path.join(templateDir, 'index.html'), path.join(templateDir, 'alias.html'), 'file');
   } catch (error) {
-    if (error.code === 'EPERM' || error.code === 'EACCES') {
-      t.skip('creating symlinks requires extra privileges on this machine');
+    if (
+      error.code === 'EPERM' ||
+      error.code === 'EACCES' ||
+      (process.platform === 'win32' && error.code === 'EBADF')
+    ) {
+      t.skip(`creating symlinks is unavailable on this machine (${error.code})`);
       return;
     }
     throw error;
