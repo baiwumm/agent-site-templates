@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { readImageSize } from '../scripts/lib/image-size.mjs';
 import { validateRepository, validateTemplate } from '../scripts/lib/repo.mjs';
@@ -238,5 +241,39 @@ test('models rejects wrong shapes, bad host:model format, and duplicates', () =>
     writeTemplate(templatesDir, slug, { meta: { models } });
     const errors = errorsFor(templatesDir, slug).join('\n');
     assert.match(errors, expected, `${slug} should fail validation: ${errors}`);
+  }
+});
+
+test('setup:hooks installs a LF pre-commit hook, refuses foreign hooks, and cleans up', () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const installerPath = path.join(rootDir, 'scripts', 'install-hooks.mjs');
+  const tempRoot = mkdtempSync(path.join(tmpdir(), 'precommit-hook-test-'));
+
+  try {
+    const customHooks = path.join(tempRoot, 'nested-hooks');
+    execFileSync(process.execPath, [installerPath, '--dir', customHooks], { cwd: rootDir, stdio: 'pipe' });
+    const hookPath = path.join(customHooks, 'pre-commit');
+    assert.ok(existsSync(hookPath));
+    const installed = readFileSync(hookPath, 'utf8');
+    assert.ok(installed.startsWith('#!/bin/sh\n'));
+    assert.ok(!installed.includes('\r'), 'hook must use LF line endings');
+    assert.ok(installed.includes('agent-site-templates pre-commit'));
+    assert.ok(installed.includes('node scripts/validate.mjs'));
+
+    // Idempotent re-install over our own hook succeeds.
+    execFileSync(process.execPath, [installerPath, '--dir', customHooks], { cwd: rootDir, stdio: 'pipe' });
+
+    // A foreign pre-commit hook is never overwritten without --force.
+    writeFileSync(hookPath, '#!/bin/sh\necho custom\n', 'utf8');
+    assert.throws(() => {
+      execFileSync(process.execPath, [installerPath, '--dir', customHooks], { cwd: rootDir, stdio: 'pipe' });
+    });
+    assert.equal(readFileSync(hookPath, 'utf8'), '#!/bin/sh\necho custom\n');
+
+    // Repo-tracked hook template itself stays LF with the shebang first.
+    const tracked = readFileSync(path.join(rootDir, 'scripts', 'git-hooks', 'pre-commit'), 'utf8');
+    assert.ok(tracked.startsWith('#!/bin/sh\n') && !tracked.includes('\r'));
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
   }
 });
