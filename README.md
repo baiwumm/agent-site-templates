@@ -32,7 +32,7 @@
   </a>
   <br />
   <sub>
-    10 templates, live on GitHub Pages
+    11 templates, live on GitHub Pages
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -74,6 +74,7 @@ category filters.
 <!-- template-table:start -->
 | Template | Category | Stack | Demo | Source |
 | --- | --- | --- | --- | --- |
+| **SystemsGuild — Interactive Engineering Workshop Deck** | Presentation | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/workshop-training-course-slide-deck) | [`templates/workshop-training-course-slide-deck/`](templates/workshop-training-course-slide-deck/) |
 | **3D Flower Garden Toy** | 3D / WebGL | Vite · TypeScript · Three.js · CSS | [Live](https://templates.baiwumm.com/3d-flower-garden-toy) | [`templates/3d-flower-garden-toy/`](templates/3d-flower-garden-toy/) |
 | **ChromaGrid — Interactive Color Palette Contrast Lab** | Interactive | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/interactive-color-palette-contrast-lab) | [`templates/interactive-color-palette-contrast-lab/`](templates/interactive-color-palette-contrast-lab/) |
 | **Sales & Growth Leader Resume — Dual-Mode Executive CV** | Resume | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/sales-growth-leader-resume) | [`templates/sales-growth-leader-resume/`](templates/sales-growth-leader-resume/) |
