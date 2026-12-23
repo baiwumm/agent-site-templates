@@ -116,7 +116,8 @@ templates/<slug>/
 - 数量 1～8 个且不重复；初版由多个模型协作完成时（如首版提交有多个 `Assisted-by`），按实际使用的顺序全部列出。
 - 纯人工构建或无法确认初版模型时，**直接省略 `models` 字段**，不要写 `[]` 或占位字符串。
 - `npm run add` 会询问初版模型（默认取 `--models` 或 `--assisted-by` 的值，直接回车可跳过），也可以事后手工补进 `meta.json`。
-- Gallery 卡片会展示模型名（悬停可见完整 `host:model`），并支持按模型名或宿主名搜索；`templates.json` 也会带上该字段。
+- Gallery 卡片在底部链接行右侧展示紧凑模型徽标（品牌 Logo + 短模型名；去掉 `loomy/` 这类命名空间前缀，多个模型时显示首个徽标加 `+n`，悬停可见完整 `host:model` 列表），并支持按模型名或宿主名搜索；`templates.json` 也会带上该字段。
+- **品牌 Logo 按模型系列匹配、按需增量维护**：统一内联在 `scripts/lib/model-brands.mjs`（本地 SVG，不加载外链图片）。按 `model` 部分识别品牌（例如 `Doubao:Kimi K3.2 Flash` 配 Kimi Logo）。每次引入新模型品牌时在 `scripts/lib/model-brands.mjs` 补上它的内联 SVG Logo，**不要提前一次性加当前没用到的 Logo**；`test/model-brands.test.mjs` 会同时强制“模板用到的品牌必须已登记 Logo”和“Logo 表不能含有未使用的品牌”。
 
 ### source
 

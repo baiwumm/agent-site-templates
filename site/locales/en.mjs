@@ -66,7 +66,6 @@ export default {
       open_demo: 'Open the live demo of {title}',
       preview_alt: '{title} preview',
       featured: 'Featured',
-      built_with: 'Model',
       built_with_title: 'Initial build models (host:model)',
     },
     workflow: {

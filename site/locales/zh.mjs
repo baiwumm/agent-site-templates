@@ -66,7 +66,6 @@ export default {
       open_demo: '打开 {title} 的在线演示',
       preview_alt: '{title} 预览',
       featured: '精选',
-      built_with: '开发模型',
       built_with_title: '初版开发模型（host:model）',
     },
     workflow: {
