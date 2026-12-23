@@ -50,6 +50,7 @@ screenshot command. Templates must never rely on root packages.
 
 ```bash
 npm install        # once, for the screenshot tooling
+npm run setup:hooks # once, install the pre-commit repository validation hook
 npm test           # unit tests for the validator and build helpers
 npm run validate   # schema + structural checks for every template
 npm run build      # build the gallery and all template demos into _site/
@@ -64,6 +65,13 @@ Run `validate` and `build` before pushing, `test` whenever you touch `scripts/` 
 cover only the templates they change, while `main` builds everything and render-checks every demo
 at 1440/768/390 before deploy. A PR without a green Verify check is not merged — branch protection
 enforces it. If a check fails locally, fix it — do not rely on CI to find it.
+
+`npm run setup:hooks` installs `scripts/git-hooks/pre-commit` into Git's hooks directory (LF line
+endings, refuses to overwrite a non-managed hook unless `--force` is passed). On every `git commit`
+it runs `node scripts/validate.mjs` in ~0.2 seconds, so invalid `meta.json` fields — including
+`models` entries not formatted as `host:model` — are rejected locally before the commit is created.
+It runs alongside the `commit-msg` attribution hook from `ai-commit-trailer` and CI still runs
+`npm run validate` independently.
 
 ## Adding a template
 
@@ -218,6 +226,9 @@ and see [`SECURITY.md`](SECURITY.md) for scope and what to include.
 
 - 一个模板 = 一个目录 = 一条 `template/<slug>` 分支 = 一个 PR，不要一次提交多个模板。
 - 先读 `docs/workflow.md`、`docs/template-spec.md`、`docs/licensing.md` 与 `AGENTS.md`。
+- 首次克隆后在根目录运行一次 `npm run setup:hooks` 安装 `pre-commit` 钩子：每次 `git commit` 会自动运行
+  `node scripts/validate.mjs`（约 0.2 秒），当场拦截 `models` 冒号格式错误等 `meta.json` 问题（与 `commit-msg`
+  署名钩子互不冲突，CI 仍会独立执行 `validate`）。
 - 提交前必须在仓库根目录跑通 `npm run validate`、`npm run build`，并用 `npm run preview` 打开
   `http://127.0.0.1:4173/<slug>` 检查子路径下的表现；改动 `scripts/` 或 `schema/` 时还要跑 `npm test`。
 - 预览图用 `npm run screenshot -- --slug <slug>` 生成（首次使用前在根目录 `npm install` 一次，

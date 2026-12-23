@@ -31,7 +31,7 @@ Templates must never depend on root packages.
 - Before committing, resolve `GIT_DIR="$(git rev-parse --git-dir)"`, save the complete message as UTF-8 (no BOM) to `$GIT_DIR/COMMIT_TRAILER_MSG`, and run:
   `node .agents/skills/ai-commit-trailer/scripts/normalize.mjs check --require-assisted-by --message "$GIT_DIR/COMMIT_TRAILER_MSG"`
   Exit 0 is the gate. Use `node .agents/skills/ai-commit-trailer/scripts/normalize.mjs fix --message "$GIT_DIR/COMMIT_TRAILER_MSG" --write` to normalize resolvable trailers, then commit with `git commit -F "$GIT_DIR/COMMIT_TRAILER_MSG"`.
-- Never rewrite pushed history; rewriting unpushed commits needs an explicit user request.
+- Local hooks: run `npm run setup:hooks` once after cloning to install `pre-commit` (`node scripts/validate.mjs`, ~0.2s — blocks bad `meta.json` formats such as `models` colon spacing before commit). It coexists with `ai-commit-trailer`'s `commit-msg` hook; CI `validate` still enforces the same rules independently. Never rewrite pushed history; rewriting unpushed commits needs an explicit user request.
 
 ## Before adding a template
 

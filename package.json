@@ -30,6 +30,7 @@
     "screenshot": "node scripts/screenshot.mjs",
     "preview": "node scripts/serve.mjs",
     "sync": "node scripts/sync-readme.mjs",
+    "setup:hooks": "node scripts/install-hooks.mjs",
     "add": "node scripts/add-template.mjs"
   },
   "devDependencies": {
