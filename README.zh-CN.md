@@ -55,7 +55,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `meta.json` | 身份与构建信息：slug、分类、标签、技术栈、许可证、入口、预览图。由 [`schema/template.schema.json`](schema/template.schema.json) 校验。 |
+| `meta.json` | 身份与构建信息：slug、分类、标签、技术栈、可选初版模型（models）、许可证、入口、预览图。由 [`schema/template.schema.json`](schema/template.schema.json) 校验。 |
 | `prompt.md` | 最终验收版本的可复现 brief —— 足够让另一个 Agent（或人）复现它；UI 或交互微调后按最终成品和验收标准重新生成。 |
 | `README.md` | 模板定位、页面与交互、本地运行方式、素材署名、已知限制。 |
 | `preview.<ext>` | 自己构建后的页面截图，1440×900，不是参考站截图（推荐 WebP）。 |
@@ -63,28 +63,12 @@
 
 每个模板还会发布在 `https://templates.baiwumm.com/<slug>`。
 
-## 模板列表
+## 模板库
 
-Gallery 由模板元数据生成，新增目录会在下次部署后出现。下表是可读索引；
-[templates.baiwumm.com](https://templates.baiwumm.com/) 的在线 Gallery 才是权威列表，支持搜索与分类筛选。
+所有模板都发布在在线 Gallery：[templates.baiwumm.com](https://templates.baiwumm.com/)（[中文版](https://templates.baiwumm.com/zh/)），
+支持搜索与分类筛选，也可以直接按技术栈或模型名搜索。卡片由每个模板的 `meta.json` 生成，展示技术栈、标签与初版开发模型。
 
-<!-- template-table:start -->
-| 模板 | 分类 | 技术栈 | 演示 | 源码 |
-| --- | --- | --- | --- | --- |
-| **SystemsGuild — Interactive Engineering Workshop Deck** | 演示文稿 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/workshop-training-course-slide-deck) | [`templates/workshop-training-course-slide-deck/`](templates/workshop-training-course-slide-deck/) |
-| **3D Flower Garden Toy** | 3D / WebGL | Vite · TypeScript · Three.js · CSS | [在线](https://templates.baiwumm.com/3d-flower-garden-toy) | [`templates/3d-flower-garden-toy/`](templates/3d-flower-garden-toy/) |
-| **ChromaGrid — Interactive Color Palette Contrast Lab** | 交互 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/interactive-color-palette-contrast-lab) | [`templates/interactive-color-palette-contrast-lab/`](templates/interactive-color-palette-contrast-lab/) |
-| **Sales & Growth Leader Resume — Dual-Mode Executive CV** | 简历 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/sales-growth-leader-resume) | [`templates/sales-growth-leader-resume/`](templates/sales-growth-leader-resume/) |
-| **Service Status Page** | SaaS | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/service-status-page) | [`templates/service-status-page/`](templates/service-status-page/) |
-| **Trending Topics Microblog — Local-First Sample Community** | 博客 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/trending-topics-microblog) | [`templates/trending-topics-microblog/`](templates/trending-topics-microblog/) |
-| **Aurora Coming Soon — Ferrywheel Launch Page** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/aurora-coming-soon) | [`templates/aurora-coming-soon/`](templates/aurora-coming-soon/) |
-| **Minimal Developer Portfolio** | 作品集 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/minimal-developer-portfolio) | [`templates/minimal-developer-portfolio/`](templates/minimal-developer-portfolio/) |
-| **Kettle Launch — Kanban Project Board** | 仪表盘 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |
-| **Tactile Bento Personal Card** | 作品集 | Vite · React · TypeScript · Tailwind CSS | [在线](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
-| **Open Source Project Homepage** | 落地页 | Vite · React · TypeScript · Tailwind CSS · Motion | [在线](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
-<!-- template-table:end -->
-
-Gallery 旁还会发布机器可读的 `templates.json`，包含每个模板的演示、源码、prompt 与预览链接。
+Gallery 旁还会发布机器可读的 [`templates.json`](https://templates.baiwumm.com/templates.json)，包含每个模板的演示、源码、prompt、预览链接、`stack` 与 `models`。
 
 ## 快速开始
 
@@ -93,10 +77,10 @@ Gallery 旁还会发布机器可读的 `templates.json`，包含每个模板的�
 使用截图命令前在根目录执行一次 `npm install` 即可。模板本身不得依赖根目录的包。
 
 ```bash
-# 端到端新增一个模板：meta.json 脚手架、README 行、构建、预览图、校验、PR
+# 端到端新增一个模板：meta.json 脚手架、README 门面区块同步、构建、预览图、校验、PR
 npm run add -- <slug>
 
-# 从 meta.json 重新生成 README 的模板行（重命名或删除模板后运行）
+# 同步根 README 的主站门面区块（模板数量），增删模板后运行
 npm run sync
 
 # 校验器的单元测试（改 scripts/ 或 schema/ 时运行）
@@ -126,7 +110,7 @@ npm run preview
 
 - **校验**（[`scripts/validate.mjs`](scripts/validate.mjs)）检查 schema、必需文件、slug 与分类规则、
   保留 slug、符号链接、许可证与来源声明、预览图格式、大小与 1440×900 尺寸、非 MIT 模板的 LICENSE 文件，
-  以及两份根 README 是否各有一行且没有残留行；模板里的密钥、本机绝对路径和 `.env` 文件也会让校验失败。
+  以及两份根 README 的主站门面区块是否最新；模板里的密钥、本机绝对路径和 `.env` 文件也会让校验失败。
   错误会让校验失败；预览图 1～2 MB 是警告，超过 2 MB 是错误。
 - **构建**（[`scripts/build-site.mjs`](scripts/build-site.mjs)）把模板复制或构建到 `_site/<slug>/`，
   把预览图复制到 `_site/previews/`，用 `meta.json` 渲染 Gallery，并写出 `_site/templates.json`；

@@ -49,7 +49,7 @@ Constraints:
 - Do not commit node_modules, dist, _site, .env, or secrets.
 - Do not add analytics, tracking, third-party requests, API keys, or personal data.
 - Do not create releases or tags, and do not change LICENSE, CODE_OF_CONDUCT.md, or SECURITY.md.
-- Add the template row to README.md and README.zh-CN.md.
+- Run npm run sync so the showcase block in README.md and README.zh-CN.md reflects the template count (root READMEs do not list individual templates).
 
 Final report (match the pull request template):
 - Files added or changed
@@ -85,7 +85,7 @@ Final report (match the pull request template):
 - 尊重 `prefers-reduced-motion`；动画不要阻塞内容。
 - 资源使用相对路径；如果使用 Vite，设置 `base: './'`。
 - 不加入统计、追踪、密钥、个人数据或来源不明的外链。
-- 编写 `meta.json`、`README.md`、`prompt.md`（可以先写初稿）；先构建，再用 `npm run screenshot -- --slug <slug>` 生成 1440×900 的 `preview.<ext>`（不要手工截图）。UI 或交互微调后，验收完成时再按最终成品重新生成 `prompt.md` 与预览图。
+- 编写 `meta.json`、`README.md`、`prompt.md`（可以先写初稿）；在 `meta.json` 中如实填写初版开发模型 `models`（`host:model`，只记初版、后续小修不追加，无法确认则省略，见 `docs/template-spec.md`）。先构建，再用 `npm run screenshot -- --slug <slug>` 生成 1440×900 的 `preview.<ext>`（不要手工截图）。UI 或交互微调后，验收完成时再按最终成品重新生成 `prompt.md` 与预览图。
 
 ## 阶段三：自检
 
@@ -125,7 +125,7 @@ http://127.0.0.1:4173/<slug>
 审查者至少确认：
 
 - `prompt.md` 是原创、真实、可复用的 brief，描述的是最终验收版本，而不是过期初稿
-- `meta.json` 字段完整，来源声明与实际一致
+- `meta.json` 字段完整，来源声明与实际一致（若记录 `models`，只包含初版开发模型 `host:model`）
 - 没有复制受限的代码、文案、图片、字体、图标或品牌元素
 - 视觉和交互有明确设计意图，不是通用块状拼装
 - 代码结构清晰，没有不必要的依赖
@@ -151,7 +151,7 @@ http://127.0.0.1:4173/<slug>
 | `prompt.md` 还是初稿，或与最终 UI、交互不一致 | 验收后按最终成品和验收标准重新生成，覆盖已修改的布局、交互和状态 |
 | 预览图里出现本机路径、用户名或邮箱 | 重新截图并隐藏这些信息；不要提交带隐私的图 |
 | 提交里出现 `.env`、密钥或令牌 | 移除并轮换凭据，按 `SECURITY.md` 处理，必要时清理历史 |
-| README 模板列表没有更新或有残留行 | 在 `README.md` 与 `README.zh-CN.md` 各补一行；删除模板时同时删掉两处对应行 |
+| 校验提示 README template index (showcase) is out of date | 运行 `npm run sync` 同步 `README.md` 与 `README.zh-CN.md` 的主站门面区块（模板数量） |
 | PR 没写 AI 参与说明 | 补充使用的工具，以及你本人审查了哪些部分 |
 
 ## 批量构建

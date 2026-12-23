@@ -4,8 +4,8 @@
 
 | Task | Command |
 | --- | --- |
-| Scaffold a template end to end (meta, README rows, build, preview, validate, PR) | `npm run add -- <slug>` |
-| Regenerate the README template rows from `meta.json` | `npm run sync` |
+| Scaffold a template end to end (meta, README showcase sync, build, preview, validate, PR) | `npm run add -- <slug>` |
+| Sync the README showcase block (gallery link + template count) from `meta.json` | `npm run sync` |
 | Run script tests | `npm test` |
 | Validate all templates | `npm run validate` |
 | Build gallery + templates | `npm run build` |
@@ -50,7 +50,7 @@ Templates must never depend on root packages.
 - Run `npm run validate` and `npm run build` before finishing.
 - Generate the preview with `npm run build -- --slug <slug>` followed by `npm run screenshot -- --slug <slug>`; it must be 1440×900 and under 1 MB. Do not crop it by hand.
 - `validate` fails on secrets, local absolute paths, `.env` files, symlinks, a preview whose header is not 1440×900, and non-MIT templates without a `LICENSE` file.
-- Run `npm run sync` so the template rows in `README.md` and `README.zh-CN.md` are regenerated from `meta.json` (the `npm run add -- <slug>` pipeline does this too); `validate` fails on a stale index.
+- Run `npm run sync` so the showcase block in `README.md` and `README.zh-CN.md` matches the current template count (the `npm run add -- <slug>` pipeline does this too); `validate` fails on a stale showcase. Root READMEs intentionally have no per-template table — the live gallery is the catalog.
 - `prompt.md` must describe the final accepted template, not an earlier draft. If UI or interactions are tuned after the initial prompt, regenerate `prompt.md` from the final implementation and acceptance criteria after acceptance, and record the revision in the template README.
 - Prompt sources (self-written, no prompt, another platform, third party) follow `docs/licensing.md` section 4. A third-party prompt that produced the first draft means `source.type: "inspired-by"` with a source URL; do not commit that prompt or a rewrite of it, and write `prompt.md` from the final implementation.
 - Tailwind: use the canonical utility when an exact one exists — numeric spacing (`max-w-52.5`, `h-1.75`, `-rotate-4`, `z-70`) and slash opacity (`bg-white/6`). `npm run validate` rejects bracket arbitrary values that have a canonical form; keep brackets for colors, shadows, grid templates, type sizes and other values without an exact utility.

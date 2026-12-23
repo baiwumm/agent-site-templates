@@ -56,7 +56,7 @@ and check the result yourself. Nothing here is a scraped or paid template — th
 
 | File | Purpose |
 | --- | --- |
-| `meta.json` | Identity and build info: slug, category, tags, stack, license, entry, preview. Validated against [`schema/template.schema.json`](schema/template.schema.json). |
+| `meta.json` | Identity and build info: slug, category, tags, stack, optional initial-build models, license, entry, preview. Validated against [`schema/template.schema.json`](schema/template.schema.json). |
 | `prompt.md` | The brief for the final accepted template — enough for another agent (or person) to reproduce it. Regenerated from the finished build and acceptance criteria after UI or interaction tweaks. |
 | `README.md` | What the template is for, its sections and interactions, how to run it, asset credits, known limits. |
 | `preview.<ext>` | A 1440×900 screenshot of the built page, not of a reference site (WebP preferred). |
@@ -66,29 +66,13 @@ Every template is also served at `https://templates.baiwumm.com/<slug>`.
 
 ## The library
 
-The gallery is generated from template metadata, so a new folder appears in it after the next
-deploy. This table is the human-readable index; the live gallery at
-[templates.baiwumm.com](https://templates.baiwumm.com/) is authoritative and supports search and
-category filters.
+Browse, search, and filter every template on the live gallery at
+[templates.baiwumm.com](https://templates.baiwumm.com/) (or the [Chinese gallery](https://templates.baiwumm.com/zh/)).
+Cards are generated from each template's `meta.json` and show its stack, tags, and initial-build models.
 
-<!-- template-table:start -->
-| Template | Category | Stack | Demo | Source |
-| --- | --- | --- | --- | --- |
-| **SystemsGuild — Interactive Engineering Workshop Deck** | Presentation | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/workshop-training-course-slide-deck) | [`templates/workshop-training-course-slide-deck/`](templates/workshop-training-course-slide-deck/) |
-| **3D Flower Garden Toy** | 3D / WebGL | Vite · TypeScript · Three.js · CSS | [Live](https://templates.baiwumm.com/3d-flower-garden-toy) | [`templates/3d-flower-garden-toy/`](templates/3d-flower-garden-toy/) |
-| **ChromaGrid — Interactive Color Palette Contrast Lab** | Interactive | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/interactive-color-palette-contrast-lab) | [`templates/interactive-color-palette-contrast-lab/`](templates/interactive-color-palette-contrast-lab/) |
-| **Sales & Growth Leader Resume — Dual-Mode Executive CV** | Resume | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/sales-growth-leader-resume) | [`templates/sales-growth-leader-resume/`](templates/sales-growth-leader-resume/) |
-| **Service Status Page** | SaaS | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/service-status-page) | [`templates/service-status-page/`](templates/service-status-page/) |
-| **Trending Topics Microblog — Local-First Sample Community** | Blog | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/trending-topics-microblog) | [`templates/trending-topics-microblog/`](templates/trending-topics-microblog/) |
-| **Aurora Coming Soon — Ferrywheel Launch Page** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/aurora-coming-soon) | [`templates/aurora-coming-soon/`](templates/aurora-coming-soon/) |
-| **Minimal Developer Portfolio** | Portfolio | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/minimal-developer-portfolio) | [`templates/minimal-developer-portfolio/`](templates/minimal-developer-portfolio/) |
-| **Kettle Launch — Kanban Project Board** | Dashboard | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/kanban-project-board-app) | [`templates/kanban-project-board-app/`](templates/kanban-project-board-app/) |
-| **Tactile Bento Personal Card** | Portfolio | Vite · React · TypeScript · Tailwind CSS | [Live](https://templates.baiwumm.com/tactile-bento-personal-card) | [`templates/tactile-bento-personal-card/`](templates/tactile-bento-personal-card/) |
-| **Open Source Project Homepage** | Landing page | Vite · React · TypeScript · Tailwind CSS · Motion | [Live](https://templates.baiwumm.com/open-source-project-homepage) | [`templates/open-source-project-homepage/`](templates/open-source-project-homepage/) |
-<!-- template-table:end -->
-
-A machine-readable version is published as `templates.json` next to the gallery, with demo, source,
-prompt and preview links for every entry.
+A machine-readable catalog is published alongside the gallery as
+[`templates.json`](https://templates.baiwumm.com/templates.json), with demo, source, prompt, and preview
+links, `stack`, and `models` for every entry.
 
 ## Quick start
 
@@ -98,10 +82,10 @@ devDependency, `playwright-core`, powers the screenshot command and drives a Chr
 already have; run `npm install` once at the root to use it.
 
 ```bash
-# Add a template end to end: meta.json scaffold, README rows, build, preview, validation, PR
+# Add a template end to end: meta.json scaffold, README showcase sync, build, preview, validation, PR
 npm run add -- <slug>
 
-# Regenerate the README template rows from meta.json (after renaming or removing)
+# Sync the README showcase (template count) from the current templates/ metadata
 npm run sync
 
 # Unit tests for the validator and build helpers (when scripts/ or schema/ change)
@@ -132,8 +116,8 @@ its own `build` script; a static template is copied as-is.
 
 - **Validation** ([`scripts/validate.mjs`](scripts/validate.mjs)) checks the schema, required files,
   slug/category rules, reserved slugs, symlinks, license and source declarations, preview format,
-  size and 1440×900 dimensions, a LICENSE file for non-MIT templates, and that both root READMEs
-  list every template without stale rows. It also fails on secrets, local absolute paths, and
+  size and 1440×900 dimensions, a LICENSE file for non-MIT templates, and that the generated
+  showcase block in both root READMEs is up to date. It also fails on secrets, local absolute paths, and
   `.env` files inside a template. Errors fail the run; a preview between 1 MB and 2 MB is a warning,
   above 2 MB is an error.
 - **Build** ([`scripts/build-site.mjs`](scripts/build-site.mjs)) copies or builds each template into

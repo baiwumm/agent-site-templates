@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { locales } from '../../site/locales/index.mjs';
 import { scanTemplateContent } from './content-scan.mjs';
-import { hasIndexBlocks, staleIndexBlocks } from './readme-index.mjs';
+import { staleIndexBlocks } from './readme-index.mjs';
 import { readImageSize } from './image-size.mjs';
 import { scanTemplateClasses } from './tailwind-classes.mjs';
 
@@ -57,8 +57,8 @@ export const RESERVED_SLUGS = Object.freeze(
   ]),
 );
 
-// Root READMEs that carry the generated template index, kept in sync with templates/.
-export const README_INDEX_FILES = Object.freeze([
+// Root READMEs that carry the generated gallery showcase block, kept in sync with templates/.
+export const README_SHOWCASE_FILES = Object.freeze([
   { file: 'README.md', locale: 'en' },
   { file: 'README.zh-CN.md', locale: 'zh' },
 ]);
@@ -538,51 +538,25 @@ export function validateRepository({
   const repositoryErrors = [];
 
   if (checkReadmeIndex) {
-    const indexes = README_INDEX_FILES.map(({ file, locale }) => ({
-      file,
-      locale,
-      content: isFile(path.join(readmeDir, file))
-        ? readFileSync(path.join(readmeDir, file), 'utf8')
-        : null,
-    }));
-    const existingSlugs = new Set(results.map((result) => result.slug));
+    // Root READMEs no longer list individual templates; only the showcase block (gallery
+    // link and template count) must stay in sync. Skip when any meta.json failed to parse
+    // so we do not report misleading count drift on top of the real metadata error.
     const records = results.filter((result) => result.meta).map((result) => result.meta);
 
-    for (const result of results) {
-      for (const { file, content } of indexes) {
+    if (records.length === results.length) {
+      for (const { file, locale } of README_SHOWCASE_FILES) {
+        const filePath = path.join(readmeDir, file);
+        const content = isFile(filePath) ? readFileSync(filePath, 'utf8') : null;
+
         if (content === null) {
-          result.errors.push(`${file} is missing, so the template table cannot be checked`);
-        } else if (!hasIndexBlocks(content) && !content.includes(`templates/${result.slug}/`)) {
-          result.errors.push(`${file} has no row for templates/${result.slug}/; add it to the template table`);
+          repositoryErrors.push(`${file} is missing, so the README showcase cannot be checked`);
+          continue;
         }
-      }
-    }
 
-    for (const { file, content, locale } of indexes) {
-      if (content === null) continue;
-
-      // Files with the generated markers are compared against freshly rendered output;
-      // files without them fall back to the legacy row-presence check above.
-      if (hasIndexBlocks(content)) {
         const stale = staleIndexBlocks(content, records, locale);
-
         if (stale.length > 0) {
           repositoryErrors.push(
             `${file} template index (${stale.join(', ')}) is out of date; run "npm run sync" to regenerate it`,
-          );
-        }
-      }
-
-      const listed = new Set(
-        [...content.matchAll(/(?<![A-Za-z0-9_-])templates\/([a-z0-9]+(?:-[a-z0-9]+)*)\//g)].map(
-          (match) => match[1],
-        ),
-      );
-
-      for (const slug of [...listed].sort()) {
-        if (!existingSlugs.has(slug)) {
-          repositoryErrors.push(
-            `${file} lists templates/${slug}/, but that template does not exist; remove the stale row`,
           );
         }
       }

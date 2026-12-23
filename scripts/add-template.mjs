@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-// One command for the whole template pipeline: scaffold meta.json, generate the README
-// index, build, capture the preview, validate, ask the three human-only questions, then
+// One command for the whole template pipeline: scaffold meta.json, sync the README
+// showcase, build, capture the preview, validate, ask the three human-only questions, then
 // open the pull request. Steps are idempotent — rerun after fixing anything and it
 // resumes where it stopped.
 
@@ -305,7 +305,7 @@ function listFiles(dir) {
 // ---------------------------------------------------------------- 2. sync + build + check
 
 function syncIndex(options) {
-  console.log('\n▸ Regenerating the README template index');
+  console.log('\n▸ Syncing the README showcase index');
   const report = validateRepository({ checkReadmeIndex: false, previewOptionalSlugs: [options.slug] });
 
   if (report.errors.length > 0) {
@@ -389,7 +389,7 @@ async function openPullRequest(ask, options, answers) {
 
   git(
     ['add', '--', `templates/${options.slug}`, 'README.md', 'README.zh-CN.md'],
-    'could not stage the template and README index',
+    'could not stage the template and README showcase',
   );
 
   const meta = JSON.parse(readFileSync(path.join(TEMPLATES_DIR, options.slug, 'meta.json'), 'utf8'));
@@ -481,7 +481,7 @@ Adds the \`${options.slug}\` template: ${meta.description}
 
 - [x] \`meta.json\`, \`README.md\`, \`prompt.md\`, source, and \`preview.<ext>\` are all present
 - [x] Preview generated with \`npm run screenshot -- --slug ${options.slug}\` (1440×900)
-- [x] Library index regenerated in \`README.md\` and \`README.zh-CN.md\` via \`npm run sync\`
+- [x] README showcase in \`README.md\` and \`README.zh-CN.md\` synced via \`npm run sync\`
 - [x] Demo reviewed in a browser at 1440 px before opening this PR
 - [ ] Asset paths are relative and work under \`/${options.slug}\`
 - [ ] Sections, interactions, and responsiveness match \`prompt.md\`
@@ -506,7 +506,7 @@ exit 0 (wrote ${meta.preview}, 1440×900)
 
 ## Checklist
 
-- [x] One logical change: one template, its generated README rows, nothing else
+- [x] One logical change: one template and its synced README showcase, nothing else
 - [ ] Source and assets are original or permissively licensed, with traceable provenance
 - [x] No paid template prompts, source, build kits, screenshots, or brand assets were copied
 `;
@@ -569,7 +569,7 @@ function summarize(options, report) {
   console.log('\n▸ Summary');
   console.log(`  template:  templates/${options.slug}/`);
   console.log(`  preview:   templates/${options.slug}/preview.webp (1440×900)`);
-  console.log(`  index:     README.md + README.zh-CN.md regenerated`);
+  console.log(`  showcase:  README.md + README.zh-CN.md synced`);
   console.log(`  validate:  ✓ ${report.count} template(s), 0 errors`);
 }
 

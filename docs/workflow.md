@@ -65,7 +65,7 @@ templates/<slug>/
 
 可以把 [agent-workflow.md](agent-workflow.md) 里的任务提示词交给 Agent，也可以自己完成。Agent 开始前必须阅读 `AGENTS.md`。
 
-最省事的入口是 `npm run add -- <slug>`：它会补全 `meta.json`、重新生成根 README 的模板行、构建、截预览图、跑校验，问三个只有人能回答的问题（是否看过演示、`prompt.md` 是否定稿、来源声明），最后建分支提交并开 PR。它也可以分步手工替代，见下文。
+最省事的入口是 `npm run add -- <slug>`：它会补全 `meta.json`（并询问初版开发模型 `models`）、同步根 README 的主站门面区块、构建、截预览图、跑校验，问三个只有人能回答的问题（是否看过演示、`prompt.md` 是否定稿、来源声明），最后建分支提交并开 PR。它也可以分步手工替代，见下文。
 
 实现约定：
 
@@ -80,7 +80,7 @@ templates/<slug>/
 - 预览图必须来自本模板自己的构建结果，不能截取参考站。
 - `prompt.md` 写能复现最终验收版本的 brief：没有提示词、自己做的模板在验收后按成品补写；先有初稿再微调 UI 或交互的，验收后按最终验收标准和实际成品重新生成。不要写空泛的占位话，也不要保留过期初稿；提示词来源按 [licensing.md](licensing.md) 第 4 节判断。
 - 模板内的 `README.md` 说明结构、交互、本地运行方式、素材来源和已知限制。
-- 在根 `README.md` 与 `README.zh-CN.md` 的模板列表中加入一行，写清分类、技术栈和演示链接。
+- 运行 `npm run sync` 同步根 `README.md` 与 `README.zh-CN.md` 的主站门面区块（模板数量）；根 README 不再维护单模板表格，完整模板目录以在线 Gallery 为准。
 
 生成预览图（不要手工截图）：
 
@@ -99,7 +99,7 @@ npm run screenshot -- --slug <slug>
 本地必须通过的三道硬门槛：
 
 ```bash
-npm run validate   # meta.json、文件结构、预览尺寸、密钥扫描、README 表
+npm run validate   # meta.json、文件结构、预览尺寸、密钥扫描、README 门面区块
 npm run build      # Gallery 与全部模板演示
 npm run preview    # 打开 http://127.0.0.1:4173/<slug> 检查子路径下的表现
 ```
@@ -151,7 +151,7 @@ CI 会在 PR 上运行 `npm test`、`npm run validate`，再只构建改动过�
 - 修改已有模板同样通过 PR；更新预览图和 `meta.json`，并确认演示 URL 不变。若 UI 或交互改动影响验收结果，同时按最终成品重新生成 `prompt.md`。
 - 删除模板是破坏性变更：在 PR 中说明原因，删除 `templates/<slug>/`，相关演示会在下一次部署后消失。
 - 收到侵权或来源投诉时，先移除或替换有争议的素材，再讨论是否保留模板。
-- 删除模板或改动 slug 时，`npm run validate` 会要求同步更新根 README 的模板列表（`README.md` 与 `README.zh-CN.md`）：缺行或残留行都会失败，相关文档也要一起改。
+- 删除模板或改动 slug 后，运行 `npm run sync` 同步根 README 门面区块中的模板数量（`README.md` 与 `README.zh-CN.md`），并确认相关文档里没有遗留指向已删除模板的链接。
 - 行为问题按 [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) 处理；安全问题按 [SECURITY.md](../SECURITY.md)
   走私密报告渠道，不要在 issue 中披露细节。
 

@@ -81,9 +81,9 @@ enforces it. If a check fails locally, fix it — do not rely on CI to find it.
    rejects any preview that is not 1440×900.
 7. After acceptance, regenerate `prompt.md` from the final accepted UI, interactions, and
    acceptance criteria if anything was tuned after the initial prompt. Then regenerate the preview.
-8. Add a row for the template to the library table in both [`README.md`](README.md) and
-   [`README.zh-CN.md`](README.zh-CN.md); `npm run validate` fails when a template is missing from
-   either table or a row is left behind for a deleted template.
+8. Run `npm run sync` so the gallery showcase block in [`README.md`](README.md) and
+   [`README.zh-CN.md`](README.zh-CN.md) reflects the new template count. Root READMEs do not list
+   individual templates — the live gallery is the catalog.
 9. Open a PR with the template checklist filled in.
 
 A template cannot land if:
@@ -101,8 +101,8 @@ A template cannot land if:
 - Update `meta.json`, the template `README.md`, and the preview image together when the design
   changes.
 - Re-run `validate` and `build`, and re-check the demo at three widths: 1440, 768, 390.
-- Removing a template is a breaking change: explain why in the PR, delete the folder, and remove its
-  row from the README tables. The demo disappears on the next deploy.
+- Removing a template is a breaking change: explain why in the PR, delete the folder, and run
+  `npm run sync` to update the README showcase count. The demo disappears on the next deploy.
 
 ## Changing shared files
 
@@ -227,7 +227,7 @@ and see [`SECURITY.md`](SECURITY.md) for scope and what to include.
   要按最终成品和验收标准重新生成 `prompt.md`，再重新生成预览图。
 - `meta.json` 必须如实填写来源：`original` / `inspired-by`（需 URL）/ `adapted`（需 URL、许可证与
   `CREDITS.md`）。
-- 新增模板时同步更新 `README.md` 与 `README.zh-CN.md` 的模板列表，缺少任一份 `validate` 都会失败。
+- 新增或删除模板后运行 `npm run sync` 同步 `README.md` 与 `README.zh-CN.md` 的主站门面区块（模板数量），`validate` 会检查其是否最新；根 README 不再维护模板表格。
 - 不得复制付费模板的 prompt、源码、Build Kit、截图或品牌素材；不得提交密钥、`.env`、
   `node_modules/`、`dist/`、`_site/` 或本机绝对路径。
 - 修改 `scripts/`、`site/`、`schema/`、`.github/` 请单独提 PR，并说明原因、验证所有模板仍可构建。

@@ -35,8 +35,9 @@ npm run build
 npm run preview   # then open http://127.0.0.1:4173/<slug>
 ```
 
-The library table in the root [`README.md`](../README.md) and
-[`README.zh-CN.md`](../README.zh-CN.md) is generated from `meta.json`: run `npm run sync` after
-adding, renaming, or removing a template (`npm run add -- <slug>` does this automatically), and
-fill in the template checklist in the pull request template. Licensed, third-party, and adapted
-material is covered by [docs/licensing.md](../docs/licensing.md).
+The gallery showcase block in the root [`README.md`](../README.md) and
+[`README.zh-CN.md`](../README.zh-CN.md) tracks the template count: run `npm run sync` after
+adding or removing a template (`npm run add -- <slug>` does this automatically). Root READMEs do
+not list individual templates — the live gallery is the catalog. Fill in the template checklist
+in the pull request template; licensed, third-party, and adapted material is covered by
+[docs/licensing.md](../docs/licensing.md).

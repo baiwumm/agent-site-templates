@@ -43,7 +43,7 @@ Closes #
 - [ ] Asset paths are relative and work under `/<slug>` (Vite: `base: './'`)
 - [ ] Tailwind classes use canonical numeric spacing, slash opacity, and `rotate`/`scale`/`z` forms where an exact utility exists
 - [ ] Preview was generated with `npm run screenshot -- --slug <slug>` (1440×900, under 2 MB), not cropped or copied from a reference site
-- [ ] Library table updated in `README.md` and `README.zh-CN.md`, with no stale rows
+- [ ] README showcase in `README.md` and `README.zh-CN.md` is up to date (`npm run sync`; root READMEs do not list individual templates)
 - [ ] Existing template: the slug and demo URL are unchanged
 
 ## Shared change details
