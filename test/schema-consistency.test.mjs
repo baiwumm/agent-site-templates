@@ -47,6 +47,18 @@ test('the category taxonomy stays within 8 categories and locales label each one
   }
 });
 
+test('the template idea issue dropdown offers exactly the allowed categories', () => {
+  const issueTemplate = readFileSync(
+    path.join(REPO_ROOT, '.github', 'ISSUE_TEMPLATE', 'template-idea.yml'),
+    'utf8',
+  ).replace(/\r\n/g, '\n');
+  const categorySection = issueTemplate.split('    id: category\n')[1];
+  assert.ok(categorySection, 'template-idea.yml must have a category dropdown with id "category"');
+  const optionsBlock = categorySection.split('      options:\n')[1].split('    validations:')[0];
+  const options = [...optionsBlock.matchAll(/^\s+- ([a-z-]+)\s*$/gm)].map((m) => m[1]);
+  assert.deepEqual(options, [...CATEGORIES]);
+});
+
 test('models stays optional in the schema with limits matching the validator', () => {
   assert.ok(!schema.required.includes('models'), 'models must stay optional');
   const modelsSchema = schema.properties.models;
