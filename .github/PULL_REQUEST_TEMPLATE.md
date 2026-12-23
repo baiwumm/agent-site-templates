@@ -28,6 +28,7 @@ Closes #
 - **Demo after merge:** `https://templates.baiwumm.com/<slug>`
 - **Source type:** `original` / `inspired-by` (<url>) / `adapted` (<url>, <license>)
 - **Prompt source:** self-written / no prompt (reconstructed after acceptance) / third-party prompt (`inspired-by`) / adapted prompt (<url>, <license>)
+- **Initial build models (`meta.models`):**
 
 - [ ] `meta.json`, `README.md`, `prompt.md`, source, and `preview.<ext>` are all present
 - [ ] `prompt.md` is the reproducible brief for the final accepted build, not a placeholder or earlier draft; it was regenerated after UI or interaction tweaks and matches the acceptance criteria

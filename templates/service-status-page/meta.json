@@ -7,6 +7,7 @@
   "tags": ["status-page", "uptime", "saas", "dashboard", "light"],
   "createdAt": "2026-12-22",
   "stack": ["vite", "react", "typescript", "tailwindcss"],
+  "models": ["ZCode:GLM-5.3-Flash"],
   "source": {
     "type": "inspired-by",
     "url": "https://vibefather.ai/t/service-status-page"

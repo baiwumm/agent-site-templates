@@ -7,6 +7,7 @@
   "tags": ["portfolio", "minimal", "monospace", "dark", "light"],
   "createdAt": "2026-12-21",
   "stack": ["vite", "react", "typescript", "tailwindcss", "motion"],
+  "models": ["ZCode:GLM-5.3-Flash"],
   "source": {
     "type": "inspired-by",
     "url": "https://vibefather.ai/t/minimal-developer-portfolio"

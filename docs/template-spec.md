@@ -34,6 +34,7 @@ templates/<slug>/
   "tags": ["saas", "developer-tools", "dark"],
   "createdAt": "2026-12-18",
   "stack": ["html", "css", "javascript"],
+  "models": ["ZCode:GLM-5.4"],
   "source": {
     "type": "original"
   },
@@ -55,6 +56,7 @@ templates/<slug>/
   "tags": ["portfolio", "three.js", "dark"],
   "createdAt": "2026-12-18",
   "stack": ["vite", "react", "three.js"],
+  "models": ["Doubao:Kimi K3.2 Flash"],
   "source": {
     "type": "original"
   },
@@ -78,6 +80,7 @@ templates/<slug>/
 | `createdAt` | string | 是 | `YYYY-MM-DD`，有效日期 |
 | `updatedAt` | string | 否 | `YYYY-MM-DD`，有效日期，不能早于 `createdAt`；用于 Gallery 的"最近更新"和 sitemap 的 `lastmod` |
 | `stack` | string[] | 是 | 1～8 个，不能重复，每项 1～40 字符 |
+| `models` | string[] | 否 | **初版开发模型**列表，1～8 个不重复，每项为 `host:model` 格式（见下方 `models` 说明）；不填表示未记录或纯人工构建 |
 | `source` | object | 是 | 来源声明，见下方 |
 | `license` | string | 是 | 只能是允许的许可证列表中的值 |
 | `entry` | string | 是 | 演示入口的相对路径；静态模板相对于模板目录，项目模板相对于 `buildOutput` |
@@ -103,6 +106,19 @@ templates/<slug>/
 | `3d-webgl` | 3D / WebGL |
 | `interactive` | Interactive |
 | `other` | Other |
+
+### models
+
+`models` 只记录**模板初版（首次验收定稿的那一版）开发时使用的模型**，后续的修 bug、调样式、改交互等小幅迭代**不会**追加到这个字段里。
+
+- 格式为 `host:model`，与首版提交 trailer 里的 `Assisted-by` 原串一致（例如 `Doubao:Kimi K3.2 Flash`、`ZCode:GLM-5.4`）：
+  - `host` 是宿主工具或平台名（冒号前部分），允许含空格（如 `DeepSeek Harness`）；
+  - `model` 是模型名（第一个冒号之后的部分），必须与用户或界面确认的真实模型名一致，不能编造或写成 `unknown`；
+  - 冒号两侧不能有空格，整项首尾不能有空格，每项 3～100 字符。
+- 数量 1～8 个且不重复；初版由多个模型协作完成时（如首版提交有多个 `Assisted-by`），按实际使用的顺序全部列出。
+- 纯人工构建或无法确认初版模型时，**直接省略 `models` 字段**，不要写 `[]` 或占位字符串。
+- `npm run add` 会询问初版模型（默认取 `--models` 或 `--assisted-by` 的值，直接回车可跳过），也可以事后手工补进 `meta.json`。
+- Gallery 卡片会展示模型名（悬停可见完整 `host:model`），并支持按模型名或宿主名搜索；`templates.json` 也会带上该字段。
 
 ### source
 
@@ -225,7 +241,7 @@ templates/<slug>/
 - `_site/index.html`：Gallery
 - `_site/<slug>/`：模板演示（旧的 `_site/templates/<slug>/` 仅保留跳转页）
 - `_site/previews/<slug>.<ext>`：预览图
-- `_site/templates.json`：机器可读的目录，包含演示、源码、prompt 和预览链接
+- `_site/templates.json`：机器可读的目录，包含演示、源码、prompt、初版模型（`models`）和预览链接
 - `_site/sitemap.xml`、`_site/robots.txt`、`_site/404.html`：站点级 SEO 与错误页
 - `_site/og.png`：社交分享卡片，来自 `site/public/`
 

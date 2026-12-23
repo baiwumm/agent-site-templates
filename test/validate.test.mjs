@@ -220,7 +220,7 @@ test('validator constants stay in step with the schema and the site', () => {
   assert.ok(RESERVED_SLUGS.has('zh'), 'the Chinese gallery route must be reserved');
   assert.ok(!RESERVED_SLUGS.has('index.html'), 'names with dots cannot be slugs');
 
-  for (const field of ['slug', 'title', 'description', 'category', 'tags', 'createdAt', 'updatedAt', 'stack', 'source', 'license', 'entry', 'preview', 'buildOutput', 'featured']) {
+  for (const field of ['slug', 'title', 'description', 'category', 'tags', 'createdAt', 'updatedAt', 'stack', 'models', 'source', 'license', 'entry', 'preview', 'buildOutput', 'featured']) {
     assert.ok(META_KEYS.has(field), `META_KEYS is missing ${field}`);
   }
 

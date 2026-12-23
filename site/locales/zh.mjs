@@ -54,7 +54,7 @@ export default {
       note: '模板标题与介绍保持英文，演示内容为英文；每张卡片可进入在线演示、源码与生成它的 Prompt。',
       filter_aria: '按分类筛选模板',
       search_label: '搜索模板',
-      search_placeholder: '搜索标题、描述、技术栈或标签…',
+      search_placeholder: '搜索标题、描述、技术栈、模型或标签…',
       all: '全部',
       status_one: '显示 {visible} / {total} 个模板',
       status_other: '显示 {visible} / {total} 个模板',
@@ -66,6 +66,8 @@ export default {
       open_demo: '打开 {title} 的在线演示',
       preview_alt: '{title} 预览',
       featured: '精选',
+      built_with: '开发模型',
+      built_with_title: '初版开发模型（host:model）',
     },
     workflow: {
       eyebrow: '流程',
