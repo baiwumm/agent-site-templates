@@ -37,13 +37,9 @@ body:
         - saas
         - dashboard
         - ecommerce
-        - mobile-app
         - presentation
-        - resume
         - blog
-        - 3d-webgl
         - interactive
-        - other
         - Not sure yet
     validations:
       required: true
