@@ -59,7 +59,9 @@ as props and contains no literal FAQ copy.
 - Empty state: `No matching questions`, helper text inviting a shorter phrase or clearing the
   filter, and a `Clear filter` button.
 - Bulk labels: `Expand All` / `Collapse All`. Count templates: `{open} of {total} open`; empty
-  count: `No matches`. Single-mode hint: “Single-open mode expands the first matching question.”
+  count: `No matches`. Single-mode hint (`copy.singleModeHint`): “Expand All is unavailable in
+  single-open mode.” The single-open Controls helper reads: “Opening an answer folds the previous
+  one away. Expand All is disabled.”
 - Five rows, ids `faq-1` … `faq-5`, indices `01` … `05`, categories `Billing`, `Access`, `Export`,
   `Publishing`, `Support`:
 
@@ -182,7 +184,8 @@ already measured and fully open on first paint — no mount animation, no flash 
   regex built from escaped terms sorted longest-first. Do not highlight keywords, indices or tags.
 - Empty state replaces the `<ul>`: centered column with a 44 px roundel holding a `Search` icon,
   serif `No matching questions`, short helper copy, and an outlined `Clear filter` button. The list
-  header stays; the bulk button becomes disabled (`opacity ~45%`).
+  header stays; the bulk button becomes disabled (`opacity ~45%`). The same disabled styling
+  applies in single-open mode.
 - The inline clear `X` and the empty-state `Clear filter` both reset the query and move focus back
   to the input. `Clear filter` inside the empty state is labelled the same as the input's
   accessible “clear” label only if that doesn't create ambiguity — make sure tests can find the
@@ -195,14 +198,23 @@ already measured and fully open on first paint — no mount animation, no flash 
 - Multi mode: toggle inserts or removes just that id. Single mode: opening an id replaces the open
   set with `[id]`; closing removes it. Switching from multi to single in the popover keeps the
   first open row in document order (if several were open).
-- Bulk action: let `bulkIsCollapse = multi ? (filtered.length > 0 && all visible are open) :
-  visibleOpenCount > 0`.
-  - Collapse: remove every visible id from the open set; play `collapseAll`.
-  - Multi expand: open every visible row, and pass a delay for each **newly opened** row equal to
-    its index in the visible list × 35 ms; play `expandAll`.
-  - Single mode when nothing visible is open: open the first visible row; play `expandAll`.
-  - Ignore the bulk click when the filtered list is empty. The bulk label flips between
-    `copy.expandAll` and `copy.collapseAll` based on `bulkIsCollapse`.
+- Bulk action exists only in multi-open mode. Define `bulkLocked = expansionMode === 'single'`,
+  `bulkDisabled = bulkLocked || filtered.length === 0`, `allVisibleOpen = filtered.length > 0 &&
+  visibleOpenCount === filtered.length` and `bulkIsCollapse = !bulkLocked && allVisibleOpen`.
+  - Bind `disabled={bulkDisabled}` on the bulk button. In single-open mode the button stays
+    disabled even when a row is open, and keeps the resting `copy.expandAll` label (never
+    `Collapse All`). Give it `title={copy.singleModeHint}` and `aria-describedby` pointing at a
+    hidden `sr-only` span with the same hint while in single mode.
+  - Guard `handleBulkToggle` with `if (bulkDisabled) return;` before any state, cascade or sound
+    work, so no click or programmatic call can act. There is no single-mode bulk branch: Expand
+    All must neither open the first match nor collapse the visible open row.
+  - Collapse (multi, every visible row open): remove every visible id from the open set; play
+    `collapseAll`.
+  - Expand (multi): open every visible row, and pass a delay for each **newly opened** row equal
+    to its index in the visible list × 35 ms; play `expandAll`.
+  - The bulk label flips between `copy.expandAll` and `copy.collapseAll` based on
+    `bulkIsCollapse`, so it only reads `Collapse All` in multi-open mode when all visible rows
+    are open. Empty-filter disabling keeps its own reduced-opacity treatment.
 - `resetToken`: when the prop changes after mount, clear the query, restore `['faq-1']`, and clear
   any pending cascade. Do not reset on first render.
 - Any manual row/bulk action or filter change clears the cascade delay map.
@@ -406,9 +418,13 @@ favicon link and `<div id="root"></div>` with the module entry.
   reads `Collapse All`; keyboard ArrowDown×3 lands on the fourth visible trigger, Home + Enter
   collapses the first row to `4 of 5 open`; typing `export` leaves one row, highlights the word
   twice, shows `1 of 1 open`; typing `zzz` reveals the empty state; Clear filter restores five
-  rows; Controls → Single-open leaves `1 of 5 open`; Escape closes the popover and returns focus
-  to its trigger; Code opens a dialog named by the filename, shows source with no relative
-  imports, copies exactly the displayed text and shows `Copied TSX`; Escape sets the drawer
+  rows; Controls → Single-open leaves `1 of 5 open`, the bulk button becomes disabled (native
+  `disabled`, ~45% opacity, `cursor: not-allowed`), still reads `Expand All` and exposes the
+  hint “Expand All is unavailable in single-open mode.”; clicking it leaves the count at `1 of 5
+  open` and plays no bulk sound; opening another row still swaps the open answer so exactly one
+  row stays open; Escape closes the popover and returns focus to its trigger; Code opens a
+  dialog named by the filename, shows source with no relative imports and the same bulk guard,
+  copies exactly the displayed text and shows `Copied TSX`; Escape sets the drawer
   `aria-hidden="true"`.
 - Reduced-motion emulation: clicking a closed row leaves its panel at `height: auto`,
   `opacity: 1` within one frame; accent and glyph have no transition classes.

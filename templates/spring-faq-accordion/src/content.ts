@@ -109,7 +109,7 @@ const copy: FaqCopy = {
   collapseAll: 'Collapse All',
   expandOne: 'Expand',
   collapseOne: 'Collapse',
-  singleModeHint: 'Single-open mode expands the first matching question.',
+  singleModeHint: 'Expand All is unavailable in single-open mode.',
   countTemplate: '{open} of {total} open',
   noMatches: 'No matches',
 };
@@ -140,7 +140,7 @@ export const content = {
     modeMultiLabel: 'Multi-open',
     modeSingleLabel: 'Single-open',
     modeMultiDescription: 'Several answers can remain open together.',
-    modeSingleDescription: 'Opening an answer folds the previous one away.',
+    modeSingleDescription: 'Opening an answer folds the previous one away. Expand All is disabled.',
     presetLabel: 'Spring Feel',
     presetPhysicsLabel: 'Stiffness / damping',
     presets: {

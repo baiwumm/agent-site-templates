@@ -26,11 +26,11 @@ in one collapsed capsule pinned to the bottom-right corner.
 | Area | Contents | Key interactions |
 | --- | --- | --- |
 | Studio stage (`App.tsx`) | Full-bleed solid `#F6F3EC` flex stage (`min-h-dvh`, `p-3` mobile / `p-8` desktop) with one 20 px-radius card, `max-w-[660px]`, 1 px `#E4DDD0` border and a soft warm elevation shadow | Pure solid background with no gradient, texture or vignette; the card fills `calc(100vw - 24px)` on a 390 px viewport with zero horizontal overflow |
-| Editorial card header | Fraunces heading, muted Inter subtitle, monospace open/matched count pill, then one toolbar row: filter input with a `Search` icon and an `X` clear button beside the `Expand All` / `Collapse All` button (`ChevronsUpDown` / `ChevronsDownUp`) | Live filtering against question, answer, category and keywords; all whitespace-separated tokens must match (case- and diacritic-insensitive); matches get a terracotta-blush `<mark>`; the count reads `{open} of {visible} open`, or `No matches`; the bulk button toggles to `Collapse All` when every visible row is open; on mobile the count sits above the heading and the toolbar stacks |
+| Editorial card header | Fraunces heading, muted Inter subtitle, monospace open/matched count pill, then one toolbar row: filter input with a `Search` icon and an `X` clear button beside the `Expand All` / `Collapse All` button (`ChevronsUpDown` / `ChevronsDownUp`) | Live filtering against question, answer, category and keywords; all whitespace-separated tokens must match (case- and diacritic-insensitive); matches get a terracotta-blush `<mark>`; the count reads `{open} of {visible} open`, or `No matches`; in multi-open mode the bulk button toggles to `Collapse All` when every visible row is open, while in single-open mode it stays `Expand All` and is disabled with an explanatory hint; on mobile the count sits above the heading and the toolbar stacks |
 | Five FAQ rows | Rows `01`–`05` with mono index, question, topic badge (`Billing`, `Access`, `Export`, `Publishing`, `Support`) and a 20 px hairline plus/minus glyph; each row has a `#B84A27` 3 px vertical accent bar and `#F7F3EA` wash when expanded | Native button trigger (44 px+ target): Enter/Space toggles; `ArrowUp`/`ArrowDown` move focus, `Home`/`End` jump to first/last visible row; `aria-expanded`, `aria-controls`, `role="region"` panel labelled by its trigger, `inert` on closed panels; body copy is never clipped |
 | Empty filter state | Inline empty-state panel with a small search roundel, serif `No matching questions` heading, short helper copy and a `Clear filter` button | One click restores all five rows and returns focus to the input; bulk toggle is disabled with reduced opacity while nothing matches |
 | Corner chrome (`StageCornerChrome.tsx`) | Outer fixed wrapper `fixed bottom-4 right-4 z-30` carrying the exact attribute **`data-vf-stage-chrome`**; inside sits the collapsed 38 px capsule (`h-9.5`, `rounded-full`, ivory/95 with `backdrop-blur-md`) holding the mute toggle, `Controls` and `Code` | Fully interactive in the live demo; mute/unmute (`aria-pressed`) swaps `Volume2`/`VolumeX` plus a sage/grey status dot; while panels are open the matching trigger is tinted terracotta; Escape closes a panel and returns focus to its trigger |
-| Controls popover (`ControlsPopover.tsx`) | Archival popover (`w-[296px]`, `max-w-[calc(100vw-24px)]`, `fixed bottom-[62px] right-4 z-40`) with Expansion Mode (`Multi-open` / `Single-open`), Spring Feel (`Silk 240 / 26`, `Snappy 380 / 32`, `Editorial 150 / 22`), a one-line description per choice, and `Reset Default` | Scale-fade in 180 ms; outside pointerdown or Escape closes it; Single-open keeps the first open row in document order and opening another folds the previous one; Reset returns to multi-open + Silk + empty filter + item 01 open |
+| Controls popover (`ControlsPopover.tsx`) | Archival popover (`w-[296px]`, `max-w-[calc(100vw-24px)]`, `fixed bottom-[62px] right-4 z-40`) with Expansion Mode (`Multi-open` / `Single-open`), Spring Feel (`Silk 240 / 26`, `Snappy 380 / 32`, `Editorial 150 / 22`), a one-line description per choice, and `Reset Default` | Scale-fade in 180 ms; outside pointerdown or Escape closes it; Single-open keeps the first open row in document order, opening another folds the previous one, and the card's `Expand All` button is disabled; Reset returns to multi-open + Silk + empty filter + item 01 open |
 | Code drawer (`CodeDrawer.tsx`, `lib/exportTsx.ts`) | Right-edge slide-over `fixed inset-y-0 right-0 z-50 w-full max-w-[540px]` with an ivory code panel, an 88%-opacity ink backdrop, line count, and a dark `Copy TSX` button that flashes sage `Copied TSX` for 2.2 s | 240 ms slide; clicking Code opens it, Escape, the `X` or the backdrop closes it and focus returns to the Code trigger; body scroll locks while open; `<pre>` wraps long lines so nothing is clipped horizontally; the snippet is assembled from the live source files and contains only React + Lucide imports |
 
 ### Filtering and expansion semantics
@@ -41,8 +41,10 @@ in one collapsed capsule pinned to the bottom-right corner.
   All** closes every matching row immediately (the spring then settles each panel on its own).
   With a filter active, only matching rows are affected; open rows hidden by the filter stay open
   in state and reappear expanded when the filter is cleared.
-- In single-open mode the bulk button collapses the visible open row when there is one, otherwise
-  it opens the first match — one row can never be open alongside another.
+- In single-open mode the bulk button is disabled and keeps the `Expand All` label: one answer
+  open at a time makes "expand all" meaningless. Its tooltip, `aria-describedby` hint and the
+  Controls helper line all explain that `Expand All` is unavailable; clicking it changes nothing
+  and plays no sound. Rows still open one at a time by click or keyboard.
 - Type a query and the pill becomes `{open} of {matched} open`; `No matches` replaces the count and
   the empty state replaces the list. The clear `X` inside the field is shown only while there is
   text.
@@ -90,7 +92,7 @@ Mono for the `01`–`05` indices, count pill, category badges and code.
 - Opening and closing share one normalized progress value: opacity runs 0→1 and the panel lifts
   `translateY(8px → 0)`. Opening also carries the animating content slightly; the final resting
   transform is zero.
-- **Bulk cascade:** when Expand All opens several rows, each newly opened row receives a
+- **Bulk cascade:** in multi-open mode, when Expand All opens several rows, each newly opened row receives a
   `delayMs` of `index × 35` before its spring starts; collapse and ordinary row toggles start
   immediately.
 - **`PlusMinusGlyph`:** a 20 px SVG with 1.5 px strokes. The horizontal line is fixed; the
@@ -215,9 +217,16 @@ npm run preview
   - arbitrary spacing values with an exact Tailwind equivalent were replaced with canonical
     utilities (`max-w-165`, `max-w-135`, `w-74`, `w-0.75`, `size-3.75`, `py-4.5`, `bottom-15.5`,
     `right-1.75`, `top-1.75`) so the repository validator passes without exceptions.
-- **Prompt revision.** After the final visual and interaction pass, `prompt.md` was written from
-  the shipped implementation and its acceptance checks, so it describes this build rather than an
-  earlier draft. `preview.webp` is captured from the same final build by `npm run screenshot`.
+- **Review revision — single-open bulk button.** During acceptance review the user asked that
+  `Expand All` be non-clickable in Single-open mode. The bulk control is now disabled whenever
+  `expansionMode === 'single'`, keeps its `Expand All` label, exposes the hint “Expand All is
+  unavailable in single-open mode.” through `title` and `aria-describedby`, and ignores handler
+  calls without playing a sound. The Controls helper line mentions the disabled bulk button, and
+  the copied TSX from the Code drawer contains the same guard because it is built from source.
+- **Prompt revision.** After the final visual and interaction pass, `prompt.md` was rewritten from
+  the shipped implementation and its acceptance checks (including the single-open bulk-button
+  revision), so it describes this build rather than an earlier draft. `preview.webp` is captured
+  from the same final build by `npm run screenshot`.
 
 ## Assets and licensing
 

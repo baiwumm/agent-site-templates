@@ -99,6 +99,7 @@ export function SpringFaqAccordion({
   const headingId = `${baseId}-heading`;
   const filterId = `${baseId}-filter`;
   const bodyId = `${baseId}-body`;
+  const bulkHintId = `${baseId}-bulk-hint`;
 
   const normalizedQuery = normalizeText(query);
   const terms = useMemo(() => getQueryTerms(query), [query]);
@@ -121,9 +122,11 @@ export function SpringFaqAccordion({
     0,
   );
   const allVisibleOpen = filtered.length > 0 && visibleOpenCount === filtered.length;
-  // A single-open accordion can never have every visible row open at once, so
-  // its bulk action collapses an open set and otherwise opens the first match.
-  const bulkIsCollapse = expansionMode === 'single' ? visibleOpenCount > 0 : allVisibleOpen;
+  // A single-open accordion allows one answer at a time, so its bulk action is
+  // unavailable: the button stays labelled "Expand All" and is disabled.
+  const bulkLocked = expansionMode === 'single';
+  const bulkDisabled = bulkLocked || filtered.length === 0;
+  const bulkIsCollapse = !bulkLocked && allVisibleOpen;
   const countLabel =
     filtered.length === 0
       ? copy.noMatches
@@ -173,22 +176,13 @@ export function SpringFaqAccordion({
   };
 
   const handleBulkToggle = () => {
-    if (filtered.length === 0) return;
+    if (bulkDisabled) return;
     setCascade(null);
 
     if (bulkIsCollapse) {
       const visibleIds = new Set(filtered.map((item) => item.id));
       setOpenIds((previous) => previous.filter((id) => !visibleIds.has(id)));
       playSound('collapseAll');
-      return;
-    }
-
-    if (expansionMode === 'single') {
-      const firstId = filtered[0].id;
-      setOpenIds((previous) =>
-        previous.length === 1 && previous[0] === firstId ? previous : [firstId],
-      );
-      playSound('expandAll');
       return;
     }
 
@@ -317,9 +311,10 @@ export function SpringFaqAccordion({
           <button
             type="button"
             onClick={handleBulkToggle}
-            disabled={filtered.length === 0}
+            disabled={bulkDisabled}
             aria-controls={bodyId}
-            title={expansionMode === 'single' ? copy.singleModeHint : undefined}
+            aria-describedby={bulkLocked ? bulkHintId : undefined}
+            title={bulkLocked ? copy.singleModeHint : undefined}
             className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-[#E4DDD0] bg-[#FCFBF8] px-4 text-[12.5px] font-medium text-[#1E1B18] transition duration-200 hover:bg-[#F7F3EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B84A27]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCFBF8] active:scale-98 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-[#FCFBF8] disabled:active:scale-100 sm:w-auto"
           >
             {bulkIsCollapse ? (
@@ -329,6 +324,11 @@ export function SpringFaqAccordion({
             )}
             <span>{bulkIsCollapse ? copy.collapseAll : copy.expandAll}</span>
           </button>
+          {bulkLocked && (
+            <span id={bulkHintId} className="sr-only">
+              {copy.singleModeHint}
+            </span>
+          )}
         </div>
       </header>
 
