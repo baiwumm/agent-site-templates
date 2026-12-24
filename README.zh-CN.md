@@ -32,7 +32,7 @@
   </a>
   <br />
   <sub>
-    13 个模板，演示跑在 GitHub Pages 上
+    14 个模板，演示跑在 GitHub Pages 上
   </sub>
 </p>
 <!-- template-showcase:end -->
