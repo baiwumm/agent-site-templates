@@ -32,7 +32,7 @@
   </a>
   <br />
   <sub>
-    12 templates, live on GitHub Pages
+    13 templates, live on GitHub Pages
   </sub>
 </p>
 <!-- template-showcase:end -->
