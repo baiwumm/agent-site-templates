@@ -237,3 +237,21 @@ updates:
         update-types:
           - minor
           - patch
+
+  # spring-faq-accordion (Vite + React + Tailwind): weekly grouped minor/patch updates.
+  - package-ecosystem: npm
+    directory: /templates/spring-faq-accordion
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      template-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch

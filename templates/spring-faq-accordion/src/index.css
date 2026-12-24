@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #f6f3ec;
+    color: #1e1b18;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-width: 320px;
+    margin: 0;
+    overflow-x: clip;
+    background-color: #f6f3ec;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  ::selection {
+    background-color: #f3e4dc;
+    color: #1e1b18;
+  }
+}
+
+@keyframes stage-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.stage-popover {
+  animation: stage-popover-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: bottom right;
+}
+
+.stage-code-scroll {
+  scrollbar-color: #d9d0c1 transparent;
+  scrollbar-width: thin;
+}
+
+.stage-code-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.stage-code-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: #d9d0c1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-popover {
+    animation: none;
+  }
+}
