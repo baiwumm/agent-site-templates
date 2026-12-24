@@ -223,6 +223,9 @@ npm run preview
   unavailable in single-open mode.” through `title` and `aria-describedby`, and ignores handler
   calls without playing a sound. The Controls helper line mentions the disabled bulk button, and
   the copied TSX from the Code drawer contains the same guard because it is built from source.
+  Browser acceptance checks confirmed the native disabled state with zero, one, and swapped rows,
+  the tooltip and hidden description, no action on forced clicks, Reset restoring multi-open, and
+  the updated copied snippet.
 - **Prompt revision.** After the final visual and interaction pass, `prompt.md` was rewritten from
   the shipped implementation and its acceptance checks (including the single-open bulk-button
   revision), so it describes this build rather than an earlier draft. `preview.webp` is captured
