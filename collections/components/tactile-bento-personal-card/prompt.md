@@ -93,7 +93,7 @@ Container `max-w-bento mx-auto px-3.5 sm:px-6 xl:px-0`.
      `Soundwalk Workshop`) that open the inquiry drawer pre-selected to that topic.
 5. **Footer**: hairline top border, copyright line `© 2026 Milo Sato — fictional field recordist
    profile. Wild places, recorded with care.` on left and `Back to trailhead` anchor (`#top`) with
-   `ArrowUp` on right. **No `Template by` credit links.**
+   `ArrowUp` on right. Keep the footer limited to these original notebook lines with no external credit links.
 
 ## 4. Field Soundscape Mixer (signature interactive instrument)
 

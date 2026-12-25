@@ -213,7 +213,7 @@ No external sound files.
 
 ## 8. Acceptance checks
 
-- No `Template by` credits, no third-party gallery URLs, no real company or maintainer names.
+- Use fictional press branding and IANA-reserved example URLs only; no external attribution or commercial gallery URLs.
 - 1440×900, 768×1024 and 390×844 viewports have zero horizontal page overflow; on 1440×900 the
   entire docket card (header, viewport, coverage meter and 3 plate buttons) sits fully above the
   bottom-right chrome capsule.
