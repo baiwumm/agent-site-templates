@@ -96,8 +96,7 @@ export function PairInspector({ pair, palette, view, cvd, onSwap }: PairInspecto
     <aside className={cn(card, 'flex min-w-0 flex-col')} aria-labelledby="inspector-title">
       <header className="flex h-10 items-center justify-between gap-3 border-b border-hairline px-4">
         <SectionTitle
-          index="05"
-          id="inspector-title"
+           id="inspector-title"
           icon={<ShieldCheck aria-hidden="true" className="size-3.5" strokeWidth={1.75} />}
         >
           {inspectorCopy.title}

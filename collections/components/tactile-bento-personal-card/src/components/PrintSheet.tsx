@@ -1,7 +1,7 @@
 import { content } from '../content';
 
 export default function PrintSheet() {
-  const { profile, print, projects, career, skills } = content;
+  const { profile, print, recordings, career, skills } = content;
   return (
     <main className="print-sheet" aria-label={content.print.ariaLabel}>
       <header className="print-header">
@@ -26,7 +26,7 @@ export default function PrintSheet() {
       <section className="print-section">
         <h2>{print.workTitle}</h2>
         <div className="print-project-grid">
-          {[projects.chroma, projects.pulse].map((project) => (
+          {recordings.map((project) => (
             <article key={project.title}>
               <h3>{project.title} — {project.subtitle}</h3>
               <p>{project.description}</p>

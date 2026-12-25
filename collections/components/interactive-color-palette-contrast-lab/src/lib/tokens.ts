@@ -19,7 +19,7 @@ const lines = (ramp: RampStep[], slug: string) =>
 
 export function buildCssVariables(ramp: RampStep[], name: string): string {
   return [
-    `/* ${name} — 11-step OKLCH ramp exported from ChromaGrid */`,
+    `/* ${name} — 11-step OKLCH ramp exported from Nightshift */`,
     ':root {',
     ...lines(ramp, slugify(name)),
     '}',

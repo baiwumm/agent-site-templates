@@ -2,8 +2,7 @@ import faqTypesSource from '../types/faq.ts?raw';
 import paperAudioSource from './paperAudio.ts?raw';
 import reducedMotionSource from '../hooks/useReducedMotion.ts?raw';
 import springHeightSource from '../components/SpringHeight.tsx?raw';
-import plusMinusSource from '../components/PlusMinusGlyph.tsx?raw';
-import accordionSource from '../components/SpringFaqAccordion.tsx?raw';
+import accordionSource from '../components/TicketFaqAccordion.tsx?raw';
 
 /**
  * The drawer exports the components exactly as they ship, so the snippet cannot
@@ -13,12 +12,12 @@ import accordionSource from '../components/SpringFaqAccordion.tsx?raw';
  */
 const HEADER = [
   '/**',
-  ' * SpringFaqAccordion — a self-contained spring FAQ card.',
+  ' * TicketFaqAccordion — a tear-off ticket style spring FAQ accordion.',
   ' *',
   ' * Requires react, lucide-react, and Tailwind CSS 4.',
   ' *',
   ' * Usage:',
-  ' *   <SpringFaqAccordion items={items} copy={copy} />',
+  ' *   <TicketFaqAccordion items={items} copy={copy} />',
   ' *',
   ' * Optional props: expansionMode ("multi" | "single"), preset',
   ' * ("silk" | "snappy" | "editorial"), soundEnabled, resetToken, className.',
@@ -35,7 +34,7 @@ const HEADER = [
   '  type KeyboardEvent as ReactKeyboardEvent,',
   '  type ReactNode,',
   "} from 'react';",
-  "import { ChevronsDownUp, ChevronsUpDown, Search, X } from 'lucide-react';",
+  "import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Flame } from 'lucide-react';",
 ].join('\n');
 
 /** Remove top-level `import … from '…';` statements, keeping everything else. */
@@ -85,10 +84,9 @@ function section(title: string, source: string): string {
 export const standaloneAccordionSource = [
   HEADER,
   section('Types', faqTypesSource),
-  section('Paper-click audio (gesture-gated Web Audio)', paperAudioSource),
+  section('Ticket-stamp audio (gesture-gated Web Audio)', paperAudioSource),
   section('Reduced-motion preference', reducedMotionSource),
   section('SpringHeight — requestAnimationFrame damped harmonic spring', springHeightSource),
-  section('PlusMinusGlyph — geometric hairline indicator', plusMinusSource),
-  section('SpringFaqAccordion — the card', accordionSource),
+  section('TicketFaqAccordion — the ticket list', accordionSource),
   '',
 ].join('\n');

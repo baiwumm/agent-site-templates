@@ -30,7 +30,7 @@ export function Specimen({ palette, cvd }: SpecimenProps) {
   return (
     <section aria-labelledby="specimen-title" className={cn(card, 'min-w-0')}>
       <header className="flex h-10 items-center justify-between gap-3 border-b border-hairline px-4">
-        <SectionTitle index="06" id="specimen-title">
+        <SectionTitle id="specimen-title">
           {specimen.title} · {specimen.product}
         </SectionTitle>
         <span className="font-mono text-xs text-muted">{cvdLabel}</span>
@@ -48,7 +48,7 @@ export function Specimen({ palette, cvd }: SpecimenProps) {
           <span className="inline-flex h-9 items-center rounded-lg border border-(--s200) bg-(--s100) px-4 text-sm font-semibold text-(--s700)">
             {specimen.buttons.secondary}
           </span>
-          <span className="inline-flex h-9 items-center rounded-lg border border-(--s600)/40 px-4 text-sm font-semibold text-(--s700)">
+          <span className="inline-flex h-9 items-center rounded-lg border border-(--s600)/40 bg-(--s50) px-4 text-sm font-semibold text-(--s700)">
             {specimen.buttons.ghost}
           </span>
         </div>

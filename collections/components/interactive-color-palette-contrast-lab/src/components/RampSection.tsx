@@ -92,12 +92,9 @@ export function RampSection({ ramp, view }: RampSectionProps) {
   return (
     <section id="ramp" aria-labelledby="ramp-title" className={cn(card, 'scroll-mt-20')}>
       <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-2">
-        <h1 id="ramp-title" className="flex items-baseline gap-2 font-mono text-xs font-medium tracking-[0.08em] text-ink-soft uppercase">
-          <span className="text-faint" aria-hidden="true">
-            01
-          </span>
+        <h1 id="ramp-title" className="m-0 font-mono text-xs font-medium tracking-[0.08em] text-ink-soft uppercase">
           <span className="sr-only">{brand.name} — </span>
-          OKLCH 11-step perceptual scale
+          {rampCopy.title}
         </h1>
         <p className="hidden items-center gap-1.5 font-mono text-xs text-muted sm:flex">
           <Copy aria-hidden="true" className="size-3.5" strokeWidth={1.75} />

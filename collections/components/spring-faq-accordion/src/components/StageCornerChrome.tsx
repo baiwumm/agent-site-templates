@@ -92,7 +92,7 @@ export function StageCornerChrome({
 
   return (
     <div
-      data-vf-stage-chrome
+      data-stage-chrome
       className="fixed bottom-4 right-4 z-30 flex flex-col items-end"
     >
       {panel === 'controls' && (

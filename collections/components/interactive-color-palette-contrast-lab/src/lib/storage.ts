@@ -8,7 +8,7 @@ export interface SavedPalette {
   hexes: string[];
 }
 
-export const STORAGE_KEY = 'chromagrid:palettes';
+export const STORAGE_KEY = 'nightshift:palettes';
 export const MAX_SAVED = 12;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

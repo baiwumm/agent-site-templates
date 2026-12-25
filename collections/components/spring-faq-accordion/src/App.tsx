@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SpringFaqAccordion } from './components/SpringFaqAccordion';
+import { TicketFaqAccordion } from './components/TicketFaqAccordion';
 import { StageCornerChrome } from './components/StageCornerChrome';
 import { content } from './content';
 import { unlockPaperAudio } from './lib/paperAudio';
@@ -25,8 +25,14 @@ export default function App() {
 
   return (
     <>
-      <main className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden bg-[#F6F3EC] p-3 sm:p-8">
-        <SpringFaqAccordion
+      <main
+        className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden bg-[#20261f] px-3 pb-28 pt-8 sm:px-8 sm:pb-24 sm:pt-10"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(243, 238, 226, 0.065) 1px, transparent 1px)',
+          backgroundSize: '22px 22px',
+        }}
+      >
+        <TicketFaqAccordion
           items={content.faq.items}
           copy={content.faq.copy}
           expansionMode={expansionMode}

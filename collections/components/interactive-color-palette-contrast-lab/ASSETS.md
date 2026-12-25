@@ -6,14 +6,13 @@
 | Inter Variable (body) | `@fontsource-variable/inter` (Fontsource, self-hosted) | SIL Open Font License 1.1 |
 | JetBrains Mono Variable (hex, OKLCH, ratios, code) | `@fontsource-variable/jetbrains-mono` (Fontsource, self-hosted) | SIL Open Font License 1.1 |
 | Interface icons | `lucide-react` (Eye, Copy, Check, Download, Sliders, ShieldCheck, Bookmark, RotateCcw, X, CircleCheck), stroke 1.75–2.5, `currentColor` | ISC |
-| Brand glyph + favicon | Hand-written SVG (`src/components/ui.tsx`, `public/favicon.svg`) — a 2×2 chip grid tinted with the live ramp (same artwork) | MIT (this repository) |
+| Brand glyph + favicon | Hand-written SVG (`src/components/ui.tsx`, `public/favicon.svg`) — a moon disc above three ascending tone steps tinted with the live ramp | MIT (this repository) |
 | Lightness × chroma graph, contrast matrix, slider tracks, specimen | Drawn in code (SVG + CSS gradients, runtime-computed) | MIT (this repository) |
 | Preview image | Screenshot of the built demo at 1440×900 | MIT (this repository) |
 
 Everything visual is code-drawn; the typefaces ship through Fontsource npm packages and every font
-file is bundled locally. No logos, brand marks, photographs, or screenshots from any third party
-are included. The VibeFather gallery page that inspired the template is credited with a footer
-link only — nothing from it (prompt, source, assets) is bundled.
+file is bundled locally. The brand (`Nightshift`), presets and specimen copy are original fictional
+content written for this repository, and no external links are rendered in the page footer.
 
 ## Colour-science references
 

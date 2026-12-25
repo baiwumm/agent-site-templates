@@ -2,14 +2,14 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "components",
   "slug": "interactive-color-palette-contrast-lab",
-  "title": "ChromaGrid — Interactive Color Palette Contrast Lab",
-  "description": "A Swiss-precision OKLCH colour workbench: an 11-step ramp with live curve sliders, an NxN WCAG 2.1 contrast matrix with a pair inspector, colour-vision deficiency simulation, live UI specimens and token export.",
-    "i18n": {
-      "zh": {
-        "title": "ChromaGrid 交互式色板对比度实验室",
-        "description": "瑞士精密风格的 OKLCH 色彩工作台：11 级色阶曲线滑块、N×N WCAG 2.1 对比度矩阵与配对检查、色觉障碍模拟、实时界面样张与令牌导出。"
-      }
-    },
+  "title": "Nightshift — Dark-UI Palette & Contrast Bench",
+  "description": "A dark-console OKLCH palette bench for night-shift UIs: 11-step tone scale with mixer sliders, tabbed WCAG contrast matrix, gamut view, UI specimen and token export.",
+  "i18n": {
+    "zh": {
+      "title": "Nightshift 暗色调色对比度工作台",
+      "description": "为夜班控制台设计的暗色 OKLCH 调色台：色板与混色侧栏、实时色阶、ARIA 多视图对比矩阵、色觉模拟、样张检查与令牌导出。"
+    }
+  },
   "category": "widgets",
   "style": "minimal",
   "tags": [
@@ -19,7 +19,7 @@
     "accessibility",
     "design-tokens",
     "interactive",
-    "light"
+    "dark"
   ],
   "createdAt": "2026-12-22",
   "stack": [
@@ -32,8 +32,7 @@
     "ZCode:GLM-5.4"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/interactive-color-palette-contrast-lab"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

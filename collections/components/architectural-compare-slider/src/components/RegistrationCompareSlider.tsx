@@ -15,9 +15,9 @@ import type {
 } from 'react';
 
 /**
- * Casa Meridiana — Editorial Before/After Compare Slider
+ * ProofPress — RegistrationCompareSlider
  *
- * Self-contained React + Tailwind CSS component. Depends only on `react` (no icon
+ * Self-contained React + Tailwind CSS before/after compare component. Depends only on `react` (no icon
  * package, no audio library, no external network requests). Pass any two aligned
  * visual layers (`before` and `after` ReactNode elements, e.g. two matching <img>
  * tags or inline SVGs) and they are clipped cleanly by the divider hairline.
@@ -37,7 +37,7 @@ export interface CompareSliderHandle {
   stopSweep: () => void;
 }
 
-export interface EditorialCompareSliderProps {
+export interface RegistrationCompareSliderProps {
   before: ReactNode;
   after: ReactNode;
   beforeLabel?: string;
@@ -97,30 +97,43 @@ function usePrefersReducedMotion(override?: boolean): boolean {
   return override ?? prefers;
 }
 
-function ChevronGlyph({ direction }: { direction: 'left' | 'right' }) {
+function RegistrationCrosshair() {
   return (
     <svg
-      viewBox="0 0 16 16"
+      viewBox="0 0 32 32"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="size-4"
+      className="size-7"
       aria-hidden="true"
       focusable="false"
     >
-      {direction === 'left' ? (
-        <path d="M10 3.5 5.5 8l4.5 4.5" />
-      ) : (
-        <path d="m6 3.5 4.5 4.5L6 12.5" />
-      )}
+      <circle cx="16" cy="16" r="7.5" strokeWidth={1.6} />
+      <path d="M16 3v26M3 16h26" strokeWidth={1.4} />
+      <path d="M9 11.5 6.5 16 9 20.5M23 11.5l2.5 4.5-2.5 4.5" strokeWidth={1.5} />
     </svg>
   );
 }
 
-export const EditorialCompareSlider = forwardRef(function EditorialCompareSlider(
-  props: EditorialCompareSliderProps,
+function CornerRegister({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      className={`pointer-events-none absolute size-4 opacity-75 ${className}`}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="5" />
+      <path d="M12 1v22M1 12h22" />
+    </svg>
+  );
+}
+
+export const RegistrationCompareSlider = forwardRef(function RegistrationCompareSlider(
+  props: RegistrationCompareSliderProps,
   ref: Ref<CompareSliderHandle>,
 ) {
   const {
@@ -551,10 +564,12 @@ export const EditorialCompareSlider = forwardRef(function EditorialCompareSlider
     opacity: 1,
   };
 
+  const rulerTicks = Array.from({ length: 21 }, (_, i) => i * 5);
+
   return (
     <div
       ref={viewportRef}
-      className={`relative aspect-[16/10] w-full touch-none overflow-hidden rounded-[14px] bg-[#16202E] select-none ${
+      className={`relative aspect-[16/10] w-full touch-none overflow-hidden rounded-[6px] border-2 border-[#161310] bg-[#1D3B63] select-none ${
         isDragging ? 'cursor-grabbing' : 'cursor-ew-resize'
       } ${className}`}
       onPointerDown={handlePointerDown}
@@ -576,18 +591,36 @@ export const EditorialCompareSlider = forwardRef(function EditorialCompareSlider
         {before}
       </div>
 
-      {/* Hairline divider and frosted optical-glass grip knob. */}
+      {/* Print-bed millimeter ruler strip along the top edge. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-5 items-end justify-between border-b border-black/40 bg-[#1B1713]/88 px-2 pb-0.5 font-mono text-[8px] leading-none text-[#F3EBD8]/80"
+      >
+        {rulerTicks.map((tick) => (
+          <span key={tick} className="relative flex flex-col items-center">
+            <span className="mb-0.5 hidden sm:inline">{tick % 10 === 0 ? tick : ''}</span>
+            <span className={`block w-px bg-[#F3EBD8]/70 ${tick % 10 === 0 ? 'h-1.5' : 'h-1'}`} />
+          </span>
+        ))}
+      </div>
+
+      {/* Cinnabar registration cut rule, brass crosshair carriage and ruler pointer. */}
       <div
         ref={dividerRef}
         className="pointer-events-none absolute inset-y-0 left-0 z-10 w-0"
         style={{ left: `${initialClamped}%` }}
       >
+        <div className="absolute inset-y-0 -left-0.75 w-px bg-black/65" />
         <div
-          className={`absolute inset-y-0 -left-[0.75px] w-[1.5px] bg-white transition-shadow duration-200 ${
-            isDragging
-              ? 'shadow-[0_0_14px_rgba(255,255,255,0.75),0_0_3px_rgba(0,0,0,0.35)]'
-              : 'shadow-[0_0_6px_rgba(0,0,0,0.28)]'
+          className={`absolute inset-y-0 -left-0.25 w-0.5 bg-[#E4572E] transition-shadow duration-200 ${
+            isDragging ? 'shadow-[0_0_12px_rgba(228,87,46,0.85)]' : ''
           }`}
+        />
+        <div className="absolute inset-y-0 left-0.5 w-px bg-black/65" />
+
+        <div
+          aria-hidden="true"
+          className="absolute top-0 -translate-x-1/2 border-t-[8px] border-r-[7px] border-l-[7px] border-t-[#E7B957] border-r-transparent border-l-transparent drop-shadow-[0_1px_0_rgba(0,0,0,0.6)]"
         />
 
         <div
@@ -600,52 +633,53 @@ export const EditorialCompareSlider = forwardRef(function EditorialCompareSlider
           aria-valuemax={maxSplit}
           aria-valuenow={leftPercent}
           aria-valuetext={`${beforeLabel} ${leftPercent}%, ${afterLabel} ${rightPercent}%`}
-          className={`group pointer-events-auto absolute top-1/2 left-0 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-white/90 bg-white/35 text-[#1C1917] shadow-[0_6px_24px_rgba(15,12,8,0.28),inset_0_1px_1px_rgba(255,255,255,0.85)] backdrop-blur-md outline-none transition-[scale,box-shadow,background-color] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-[#C89B63] focus-visible:ring-offset-2 focus-visible:ring-offset-[#16202E] ${
+          className={`group pointer-events-auto absolute top-1/2 left-0 flex h-14 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[6px] border-2 border-[#161310] bg-[#E7B957] text-[#1B1713] shadow-[3px_4px_0_rgba(22,19,16,0.55),inset_0_1px_0_rgba(255,255,255,0.45)] outline-none transition-[transform,background-color,box-shadow] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-[#E4572E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B1713] ${
             isDragging
-              ? 'scale-108 bg-white/55 shadow-[0_8px_30px_rgba(15,12,8,0.36),0_0_0_5px_rgba(255,255,255,0.2)]'
-              : 'hover:scale-108 hover:bg-white/48 hover:shadow-[0_8px_28px_rgba(15,12,8,0.32),0_0_0_4px_rgba(255,255,255,0.16)]'
+              ? 'scale-106 bg-[#F2C969] shadow-[2px_3px_0_rgba(22,19,16,0.65),0_0_0_4px_rgba(228,87,46,0.28)]'
+              : 'hover:bg-[#F0C462] hover:shadow-[3px_5px_0_rgba(22,19,16,0.6),0_0_0_3px_rgba(231,185,87,0.25)]'
           }`}
           onKeyDown={handleKeyDown}
         >
-          <span className="flex items-center text-[#1C1917]/85">
-            <span
-              className={`transition-transform duration-200 ease-out ${
-                isDragging ? '-translate-x-0.5' : 'group-hover:-translate-x-0.5'
-              }`}
-            >
-              <ChevronGlyph direction="left" />
-            </span>
-            <span
-              className={`transition-transform duration-200 ease-out ${
-                isDragging ? 'translate-x-0.5' : 'group-hover:translate-x-0.5'
-              }`}
-            >
-              <ChevronGlyph direction="right" />
-            </span>
+          <span className="pointer-events-none absolute inset-y-2 left-1 flex flex-col justify-between py-0.5 opacity-60" aria-hidden="true">
+            <span className="block h-0.5 w-1 bg-[#1B1713]" />
+            <span className="block h-0.5 w-1 bg-[#1B1713]" />
+            <span className="block h-0.5 w-1 bg-[#1B1713]" />
           </span>
+          <span className="pointer-events-none absolute inset-y-2 right-1 flex flex-col justify-between py-0.5 opacity-60" aria-hidden="true">
+            <span className="block h-0.5 w-1 bg-[#1B1713]" />
+            <span className="block h-0.5 w-1 bg-[#1B1713]" />
+            <span className="block h-0.5 w-1 bg-[#1B1713]" />
+          </span>
+          <RegistrationCrosshair />
         </div>
       </div>
 
-      {/* Translucent ivory frosted corner readout pills; sum strictly to 100%. */}
+      {/* Corner registration crosshairs printed on the proof sheet. */}
+      <CornerRegister className="bottom-2 left-2.5 text-[#F4EDDC] drop-shadow-[0_0_2px_rgba(0,0,0,0.95)]" />
+      <CornerRegister className="right-2.5 bottom-2 text-[#F4EDDC] drop-shadow-[0_0_2px_rgba(0,0,0,0.95)]" />
+
+      {/* Ink-stamp docket tags; complementary integers sum strictly to 100%. */}
       {showPills ? (
         <>
           <div
             ref={pillLeftRef}
             aria-hidden="true"
             style={pillBaseStyle}
-            className="pointer-events-none absolute top-2.5 left-2.5 z-20 rounded-full border border-white/75 bg-[#FAF9F5]/84 px-2.5 py-1 font-mono text-[9.5px] font-medium tracking-[0.06em] text-[#78716C] uppercase shadow-[0_4px_14px_rgba(20,16,10,0.12)] backdrop-blur-md sm:top-3.5 sm:left-3.5 sm:px-3 sm:py-1.5 sm:text-[11px] sm:tracking-[0.09em]"
+            className="pointer-events-none absolute top-7 left-3 z-20 flex items-center gap-1.5 rounded-[3px] border border-[#1B1713]/30 bg-[#F4EDDC]/94 px-2.5 py-1 font-mono text-[9.5px] font-medium tracking-[0.06em] text-[#5B5146] uppercase shadow-[2px_2px_0_rgba(22,19,16,0.4)] sm:top-8 sm:left-4 sm:px-3 sm:py-1.5 sm:text-[11px]"
           >
-            {beforeLabel} <span className="mx-1 text-[#A8A29A]">·</span>
-            <span className="font-semibold tabular-nums text-[#1C1917]">{leftPercent}%</span>
+            <span className="size-2 rounded-[1px] bg-[#1B1713]" aria-hidden="true" />
+            <span>{beforeLabel}</span>
+            <span className="font-bold tabular-nums text-[#1B1713]">{leftPercent}%</span>
           </div>
           <div
             ref={pillRightRef}
             aria-hidden="true"
             style={pillBaseStyle}
-            className="pointer-events-none absolute top-2.5 right-2.5 z-20 rounded-full border border-white/75 bg-[#FAF9F5]/84 px-2.5 py-1 font-mono text-[9.5px] font-medium tracking-[0.06em] text-[#78716C] uppercase shadow-[0_4px_14px_rgba(20,16,10,0.12)] backdrop-blur-md sm:top-3.5 sm:right-3.5 sm:px-3 sm:py-1.5 sm:text-[11px] sm:tracking-[0.09em]"
+            className="pointer-events-none absolute top-7 right-3 z-20 flex items-center gap-1.5 rounded-[3px] border border-[#1B1713]/30 bg-[#F4EDDC]/94 px-2.5 py-1 font-mono text-[9.5px] font-medium tracking-[0.06em] text-[#5B5146] uppercase shadow-[2px_2px_0_rgba(22,19,16,0.4)] sm:top-8 sm:right-4 sm:px-3 sm:py-1.5 sm:text-[11px]"
           >
-            {afterLabel} <span className="mx-1 text-[#A8A29A]">·</span>
-            <span className="font-semibold tabular-nums text-[#1C1917]">{rightPercent}%</span>
+            <span className="size-2 rounded-[1px] bg-[#E4572E]" aria-hidden="true" />
+            <span>{afterLabel}</span>
+            <span className="font-bold tabular-nums text-[#1B1713]">{rightPercent}%</span>
           </div>
         </>
       ) : null}
