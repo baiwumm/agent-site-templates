@@ -4,6 +4,12 @@
   "slug": "editorial-line-reveal",
   "title": "Atelier Mask — Editorial Line Reveal Motion",
   "description": "A typographic mask-reveal motion study with line-by-line rise, staggered timing presets, rule drawing, and a live text editor for testing custom headlines.",
+    "i18n": {
+      "zh": {
+        "title": "Atelier Mask 编辑风逐行文字揭幕动效",
+        "description": "排版感遮罩揭幕动效实验：逐行上升、错峰节奏预设与分隔线描绘动画，并附实时文字编辑器方便测试自定义标题。"
+      }
+    },
   "category": "text",
   "style": "editorial",
   "tags": ["typography", "mask-reveal", "motion", "cubic-bezier", "editorial", "spring-easing"],

@@ -4,6 +4,12 @@
   "slug": "service-status-page",
   "title": "Service Status Page",
   "description": "A calm single-page status site for a fictional support platform: 90-day aggregate health chart with per-day tooltips, six component uptime strips, a filterable incident accordion, and a demo-only subscription form.",
+    "i18n": {
+      "zh": {
+        "title": "服务状态监控页",
+        "description": "为虚构支持平台打造的安静单页状态站：90 天聚合健康趋势图（悬停查看单日详情）、六个组件在线率条、可筛选事件手风琴与演示用订阅表单。"
+      }
+    },
   "category": "saas",
   "style": "minimal",
   "tags": [

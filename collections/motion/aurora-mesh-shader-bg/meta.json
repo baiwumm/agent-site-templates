@@ -4,6 +4,12 @@
   "slug": "aurora-mesh-shader-bg",
   "title": "Aurora Silk — Interactive Mesh Shader Background",
   "description": "A real-time WebGL aurora silk shader background with pointer-driven flow warping, four curated color fields, speed control, pause, and a static reduced-motion mode.",
+    "i18n": {
+      "zh": {
+        "title": "Aurora Silk 交互式极光网格着色器背景",
+        "description": "实时 WebGL 极光丝绸着色器背景，支持指针驱动的流场扭曲、四组精选色域、速度调节、暂停控制，以及静态的减弱动态降级模式。"
+      }
+    },
   "category": "shader",
   "style": "aurora",
   "tags": ["webgl", "shader", "background", "aurora", "canvas", "interactive"],

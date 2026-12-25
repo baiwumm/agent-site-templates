@@ -4,6 +4,12 @@
   "slug": "architectural-compare-slider",
   "title": "Casa Meridiana — Before & After Compare Slider",
   "description": "A gallery-stage before/after comparison frame on warm alabaster, with three code-drawn architectural artwork pairs, spring-smoothed scrubbing, keyboard control and soft Web Audio detents.",
+    "i18n": {
+      "zh": {
+        "title": "Casa Meridiana 前后对比滑块",
+        "description": "暖奶油石台座上的前后对比展示框，内置三组代码绘制的建筑插画对比，支持弹簧平滑拖动、键盘控制与轻柔的 Web Audio 刻度音效。"
+      }
+    },
   "category": "widgets",
   "style": "editorial",
   "tags": [

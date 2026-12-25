@@ -285,6 +285,7 @@ function main() {
     slug: item.slug,
     title: item.title,
     description: item.description,
+    ...(item.i18n ? { i18n: item.i18n } : {}),
     ...(item.category ? { category: item.category } : {}),
     style: item.styleTag,
     tags: item.tags,
@@ -937,8 +938,11 @@ export function renderCard(item, { locale, styleBase, relatedCountByStyle, relat
   const demoHref = `/${item.livePath}`;
   const previewHref = `/${item.previewPath}`;
   const promptFetchUrl = `/${item.promptPath}`;
-  const openDemo = labels.open_demo.replaceAll('{title}', item.title);
-  const previewAlt = labels.preview_alt.replaceAll('{title}', item.title);
+  const zhCopy = locale.code === 'zh' ? item.i18n?.zh : null;
+  const cardTitle = zhCopy?.title ?? item.title;
+  const cardDesc = zhCopy?.description ?? item.description;
+  const openDemo = labels.open_demo.replaceAll('{title}', cardTitle);
+  const previewAlt = labels.preview_alt.replaceAll('{title}', cardTitle);
   const tags = item.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join('');
   const models = Array.isArray(item.models) ? item.models : [];
   const modelNames = [
@@ -961,6 +965,8 @@ export function renderCard(item, { locale, styleBase, relatedCountByStyle, relat
   const searchText = [
     item.title,
     item.description,
+    item.i18n?.zh?.title,
+    item.i18n?.zh?.description,
     categoryLabel,
     item.category,
     item.type,
@@ -1007,9 +1013,9 @@ export function renderCard(item, { locale, styleBase, relatedCountByStyle, relat
                   <time class="template-card__date" datetime="${escapeHtml(item.createdAt)}">${escapeHtml(formatDate(item.createdAt, locale.dateLocale))}</time>
                 </div>
                 <h3 class="template-card__title">
-                  <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(item.title)}</a>
+                  <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(cardTitle)}</a>
                 </h3>
-                <p class="template-card__desc">${escapeHtml(item.description)}</p>
+                <p class="template-card__desc">${escapeHtml(cardDesc)}</p>
                 <div class="template-card__tags">${tags}</div>
                 <div class="template-card__links">
                   <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(labels.live)}</a>

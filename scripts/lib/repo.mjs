@@ -157,6 +157,7 @@ export const META_KEYS = new Set([
   'slug',
   'title',
   'description',
+  'i18n',
   'category',
   'style',
   'tags',
@@ -360,6 +361,41 @@ function validateMeta(meta, folderSlug, folderType, errors) {
     errors.push('"description" must not have leading or trailing spaces');
   } else if (meta.description.length < 20 || meta.description.length > 240) {
     errors.push('"description" must be 20–240 characters');
+  }
+
+  if ('i18n' in meta) {
+    if (meta.i18n === null || typeof meta.i18n !== 'object' || Array.isArray(meta.i18n)) {
+      errors.push('"i18n" must be an object with a "zh" entry');
+    } else {
+      for (const key of Object.keys(meta.i18n)) {
+        if (key !== 'zh') {
+          errors.push(`unknown field "i18n.${key}" (only "zh" is supported; root title/description are the English default)`);
+        }
+      }
+      const zh = meta.i18n.zh;
+      if (zh === null || typeof zh !== 'object' || Array.isArray(zh)) {
+        errors.push('"i18n.zh" is required and must be an object with "title" and "description"');
+      } else {
+        for (const key of Object.keys(zh)) {
+          if (key !== 'title' && key !== 'description') errors.push(`unknown field "i18n.zh.${key}"`);
+        }
+        if (typeof zh.title !== 'string') {
+          errors.push('"i18n.zh.title" is required and must be a string');
+        } else if (zh.title !== zh.title.trim()) {
+          errors.push('"i18n.zh.title" must not have leading or trailing spaces');
+        } else if (zh.title.length < 2 || zh.title.length > 80) {
+          errors.push('"i18n.zh.title" must be 2–80 characters');
+        }
+
+        if (typeof zh.description !== 'string') {
+          errors.push('"i18n.zh.description" is required and must be a string');
+        } else if (zh.description !== zh.description.trim()) {
+          errors.push('"i18n.zh.description" must not have leading or trailing spaces');
+        } else if (zh.description.length < 20 || zh.description.length > 240) {
+          errors.push('"i18n.zh.description" must be 20–240 characters');
+        }
+      }
+    }
   }
 
   if (effectiveType === 'styles') {

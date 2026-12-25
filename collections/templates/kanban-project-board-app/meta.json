@@ -4,6 +4,12 @@
   "slug": "kanban-project-board-app",
   "title": "Kettle Launch — Kanban Project Board",
   "description": "A calm, paper-toned kanban project board for a small product launch, with pointer drag-and-drop, quick card editing, live filters, checklist progress and local persistence.",
+    "i18n": {
+      "zh": {
+        "title": "Kettle Launch 看板项目协作板",
+        "description": "米白纸感的小型产品发布看板，支持指针拖拽排序、快速编辑卡片、实时筛选、检查清单进度与本地持久化保存。"
+      }
+    },
   "category": "dashboard",
   "style": "tactile",
   "tags": [

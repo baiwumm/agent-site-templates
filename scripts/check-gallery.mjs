@@ -264,6 +264,63 @@ async function runInteractions(browser, base, failures) {
       console.log(`✓ style tile deep link consistent (${destInfo.hash || '(scroll to style directory)'}, ${destInfo.visible} items)`);
     }
 
+    // Localized card copy (i18n.zh on Chinese pages, root fields on English pages)
+    // and bilingual search in both directions, cross-checked against catalog.json.
+    {
+      const catalog = await (await page.request.get(base + '/catalog.json')).json();
+      const bySlug = new Map(catalog.items.map((entry) => [`${entry.type}/${entry.slug}`, entry]));
+      let localizedOk = true;
+      for (const [route, isZh] of [['/templates/', true], ['/en/templates/', false]]) {
+        await page.goto(base + route, { waitUntil: 'networkidle' });
+        const rendered = await page.evaluate(() =>
+          [...document.querySelectorAll('.template-card')].map((card) => {
+            const href = card.querySelector('.template-card__media')?.getAttribute('href') ?? '';
+            const slug = new URL(href, location.origin).pathname.split('/').filter(Boolean)[1];
+            return {
+              key: `${card.getAttribute('data-type')}/${slug}`,
+              title: card.querySelector('.template-card__title')?.textContent.trim() ?? '',
+              desc: card.querySelector('.template-card__desc')?.textContent.trim() ?? '',
+            };
+          }),
+        );
+        for (const cardInfo of rendered) {
+          const entry = bySlug.get(cardInfo.key);
+          const expectedTitle = isZh ? (entry?.i18n?.zh?.title ?? entry?.title) : entry?.title;
+          const expectedDesc = isZh ? (entry?.i18n?.zh?.description ?? entry?.description) : entry?.description;
+          if (!entry || cardInfo.title !== expectedTitle || cardInfo.desc !== expectedDesc) {
+            localizedOk = false;
+            failures.push(`localized card copy mismatch on ${route} for ${cardInfo.key}: got title "${cardInfo.title}"`);
+            break;
+          }
+        }
+        if (!localizedOk) break;
+      }
+      if (localizedOk) {
+        const sample = catalog.items.find((entry) => entry.i18n?.zh?.title && entry.type === 'templates');
+        if (sample) {
+          await page.goto(base + '/templates/', { waitUntil: 'networkidle' });
+          const search = page.locator('.js-search').first();
+          const matchesSample = () =>
+            page.evaluate((targetSlug) =>
+              [...document.querySelectorAll('.template-card')].some(
+                (card) => !card.hidden && (card.querySelector('.template-card__media')?.getAttribute('href') ?? '').includes(`/${targetSlug}/`),
+              ),
+            sample.slug);
+          await search.fill(sample.i18n.zh.title);
+          const zhHitVisible = await matchesSample();
+          await search.fill(sample.title);
+          const enHitVisible = await matchesSample();
+          if (!zhHitVisible || !enHitVisible) {
+            failures.push(`bilingual search failed for ${sample.slug} (zh=${zhHitVisible}, en=${enHitVisible})`);
+          } else {
+            console.log(`✓ localized card copy and bilingual search (${catalog.items.filter((e) => e.i18n?.zh).length} localized items)`);
+          }
+        } else {
+          console.log('✓ localized card copy fallback verified (no i18n overrides yet)');
+        }
+      }
+    }
+
     // 6. Hover preview sandbox must not reach parent DOM. Hover preview is
     // intentionally disabled under prefers-reduced-motion, so use a dedicated
     // normal-motion context here.

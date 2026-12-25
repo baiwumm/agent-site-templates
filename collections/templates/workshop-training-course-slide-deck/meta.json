@@ -4,6 +4,12 @@
   "slug": "workshop-training-course-slide-deck",
   "title": "SystemsGuild — Interactive Engineering Workshop Deck",
   "description": "A 12-slide 16:9 engineering workshop deck with blueprint styling, clickable knowledge checks, a live reliability trade-off simulator, a breakout timer, instructor notes and 16:9 PDF handout printing.",
+    "i18n": {
+      "zh": {
+        "title": "SystemsGuild 工程工作坊互动课件",
+        "description": "12 页 16:9 蓝图风工程培训课件，包含可点击知识检查、实时可靠性权衡模拟器、分组讨论计时器、讲师备注与 16:9 PDF 讲义打印。"
+      }
+    },
   "category": "presentation",
   "style": "swiss",
   "tags": [

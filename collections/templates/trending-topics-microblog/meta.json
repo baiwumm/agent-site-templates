@@ -4,6 +4,12 @@
   "slug": "trending-topics-microblog",
   "title": "Trending Topics Microblog — Local-First Sample Community",
   "description": "A fictional microblog where home bakers scan rising conversations, publish short posts with a local image, and watch a deterministic heat simulation reorder the trend board.",
+    "i18n": {
+      "zh": {
+        "title": "热议话题微博客 — 本地优先示例社区",
+        "description": "虚构微博客社区：家庭烘焙爱好者浏览上升话题、发布带本地图片的短帖，并观察确定性热度模拟如何实时重排话题榜单。"
+      }
+    },
   "category": "blog",
   "style": "minimal",
   "tags": [

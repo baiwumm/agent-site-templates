@@ -338,3 +338,51 @@ test('setup:hooks installs a LF pre-commit hook, refuses foreign hooks, and clea
     rmSync(tempRoot, { recursive: true, force: true });
   }
 });
+
+test('i18n is optional and accepts complete zh title and description overrides', () => {
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'no-i18n');
+  assert.deepEqual(errorsFor(repoRoot, 'no-i18n'), []);
+
+  writeTemplate(repoRoot, 'with-i18n', {
+    meta: {
+      i18n: {
+        zh: {
+          title: '示例项目 — 中文标题',
+          description: '这是一段用于卡片展示的中文描述，长度足够覆盖二十个字符的最低要求，并且内容与英文描述保持一致。',
+        },
+      },
+    },
+  });
+  assert.deepEqual(errorsFor(repoRoot, 'with-i18n'), []);
+});
+
+test('i18n rejects wrong shapes, unknown locales/keys, missing fields and bad lengths', () => {
+  const repoRoot = makeTemplatesDir();
+  const validZh = {
+    title: '中文标题',
+    description: '这是一段用于卡片展示的中文描述，长度足够覆盖二十个字符的最低要求。',
+  };
+  const cases = [
+    ['i18n-string', 'zh', /"i18n" must be an object/],
+    ['i18n-array', [], /"i18n" must be an object/],
+    ['i18n-null', null, /"i18n" must be an object/],
+    ['i18n-en-locale', { en: validZh }, /"i18n\.zh" is required|unknown field "i18n\.en"/],
+    ['i18n-unknown-locale', { zh: validZh, fr: validZh }, /unknown field "i18n\.fr"/],
+    ['i18n-zh-null', { zh: null }, /"i18n\.zh" is required and must be an object/],
+    ['i18n-missing-title', { zh: { description: validZh.description } }, /"i18n\.zh\.title" is required and must be a string/],
+    ['i18n-missing-desc', { zh: { title: '中文标题' } }, /"i18n\.zh\.description" is required and must be a string/],
+    ['i18n-extra-key', { zh: { ...validZh, tags: '标签' } }, /unknown field "i18n\.zh\.tags"/],
+    ['i18n-title-space', { zh: { ...validZh, title: ' 中文标题' } }, /"i18n\.zh\.title" must not have leading or trailing spaces/],
+    ['i18n-title-short', { zh: { ...validZh, title: '字' } }, /"i18n\.zh\.title" must be 2–80 characters/],
+    ['i18n-title-long', { zh: { ...validZh, title: '标'.repeat(81) } }, /"i18n\.zh\.title" must be 2–80 characters/],
+    ['i18n-desc-short', { zh: { ...validZh, description: '太短的中文描述。' } }, /"i18n\.zh\.description" must be 20–240 characters/],
+    ['i18n-desc-long', { zh: { ...validZh, description: '描'.repeat(241) } }, /"i18n\.zh\.description" must be 20–240 characters/],
+  ];
+
+  for (const [slug, i18n, expected] of cases) {
+    writeTemplate(repoRoot, slug, { meta: { i18n } });
+    const errors = errorsFor(repoRoot, slug).join('\n');
+    assert.match(errors, expected, `${slug} should fail validation: ${errors}`);
+  }
+});
