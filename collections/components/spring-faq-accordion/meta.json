@@ -2,16 +2,16 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "components",
   "slug": "spring-faq-accordion",
-  "title": "Vellum Cloud — Spring Expandable FAQ Accordion",
-  "description": "A warm archival FAQ card with rAF spring height, rotating plus/minus glyphs, live filtering, keyboard navigation, and soft paper-click sounds on a solid paper stage.",
-    "i18n": {
-      "zh": {
-        "title": "Vellum Cloud 弹簧展开 FAQ 手风琴",
-        "description": "暖色档案纸质感的常见问题卡片，带 rAF 弹簧高度动画、旋转加减图标、实时筛选、键盘导航，以及实体纸面上的柔和纸张点击音效。"
-      }
-    },
+  "title": "Kilnfolk — Spring Ticket FAQ Accordion",
+  "description": "A kiln-green studio FAQ stage with tear-off ticket accordions, category pill filtering, damped-spring height, keyboard navigation and soft stamp-click sounds.",
+  "i18n": {
+    "zh": {
+      "title": "Kilnfolk 窑票手风琴",
+      "description": "深窑绿点阵舞台上的陶艺工作室问答窑票：分类胶囊筛选、打孔票根与条码、圆形箭头徽章、错峰弹簧展开与窑况参数双栏卡片。"
+    }
+  },
   "category": "data-display",
-  "style": "warm-paper",
+  "style": "tactile",
   "tags": [
     "faq",
     "accordion",
@@ -19,7 +19,7 @@
     "tailwindcss",
     "react",
     "web-audio",
-    "filtering"
+    "category-filter"
   ],
   "createdAt": "2026-12-24",
   "stack": [
@@ -35,8 +35,7 @@
     "DeepSeek Harness:sn-deepseek-v4-1-flash-1214"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/spring-expandable-faq-accordion"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

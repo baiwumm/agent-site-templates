@@ -4,27 +4,36 @@ export type ExpansionMode = 'multi' | 'single';
 
 export interface FaqItem {
   id: string;
-  indexLabel: string;
-  categoryTag: string;
+  /** Printed stub code on the tear-off ticket, e.g. "K-01". */
+  ticketCode: string;
+  /** Category slug used by the filter pills. */
+  category: string;
+  categoryLabel: string;
   question: string;
   answer: string;
-  keywords: string[];
+  /** Short kiln note shown in the spec card beside an open answer. */
+  specLabel: string;
+  specValue: string;
+}
+
+export interface FaqCategory {
+  id: string;
+  label: string;
 }
 
 export interface FaqCopy {
+  eyebrow: string;
+  studioBadge: string;
   heading: string;
   subheading: string;
-  filterPlaceholder: string;
-  filterLabel: string;
-  clearFilterLabel: string;
-  emptyTitle: string;
-  emptyBody: string;
-  emptyAction: string;
+  allCategoriesLabel: string;
+  categories: FaqCategory[];
   expandAll: string;
   collapseAll: string;
-  expandOne: string;
-  collapseOne: string;
   singleModeHint: string;
   countTemplate: string;
   noMatches: string;
+  emptyTitle: string;
+  emptyBody: string;
+  emptyAction: string;
 }
