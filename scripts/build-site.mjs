@@ -599,14 +599,21 @@ export function renderHomeMain(items, { locale, homeBase, latestDate }) {
       const visual = swatches.length >= 3
         ? `<div class="style-tile__swatches" aria-hidden="true">${swatches}</div>`
         : `<div class="style-tile__previews" aria-hidden="true">${previews}</div>`;
+      const isSpecOnly = entry.specOnly;
+      const tileHref = isSpecOnly && entry.specLivePath
+        ? `/${entry.specLivePath}`
+        : `${homeBase}styles/?style=${encodeURIComponent(entry.slug)}#style-directory`;
+      const metaText = isSpecOnly
+        ? m.styleExplore.spec_only
+        : m.styleExplore.count.replace('{count}', String(entry.count));
       return `
-            <a class="style-tile" href="${homeBase}styles/?style=${encodeURIComponent(entry.slug)}#style-directory">
+            <a class="style-tile" href="${escapeHtml(tileHref)}"${isSpecOnly ? ' data-style-spec-only="true"' : ''}>
               ${visual}
               <div class="style-tile__head">
                 <span class="style-tile__name">${escapeHtml(styleLabel(locale, entry.slug))}</span>
                 <span aria-hidden="true">→</span>
               </div>
-              <div class="style-tile__meta">${escapeHtml(m.styleExplore.count.replace('{count}', String(entry.count)))}</div>
+              <div class="style-tile__meta">${escapeHtml(metaText)}</div>
             </a>`;
     })
     .join('');
@@ -1052,15 +1059,27 @@ export function summarizeStyles(items) {
   const nonStyles = items.filter((item) => item.type !== 'styles');
   const counts = countStyles(nonStyles);
   const specsBySlug = new Map(items.filter((item) => item.type === 'styles').map((item) => [item.slug, item]));
+  const slugs = new Set([...counts.keys(), ...specsBySlug.keys()]);
 
-  return [...counts.entries()]
-    .map(([slug, count]) => {
+  return [...slugs]
+    .map((slug) => {
+      const count = counts.get(slug) ?? 0;
       const spec = specsBySlug.get(slug);
       const relatedItems = nonStyles.filter((item) => item.styleTag === slug);
       const swatches = spec?.colors?.length >= 3 ? spec.colors.slice(0, 4) : [];
-      return { slug, count, swatches, previews: relatedItems.slice(0, 3).map((item) => item.previewPath) };
+      // Authored specs with real swatches stay visible on the home style grid even
+      // when no non-style item uses their slug yet; count still means related works.
+      const specOnly = count === 0 && swatches.length >= 3;
+      return {
+        slug,
+        count,
+        swatches,
+        previews: relatedItems.slice(0, 3).map((item) => item.previewPath),
+        specOnly,
+        specLivePath: specOnly ? (spec?.livePath ?? `styles/${slug}/`) : null,
+      };
     })
-    .filter((entry) => entry.count > 0 && (entry.swatches.length >= 3 || entry.previews.length > 0))
+    .filter((entry) => entry.swatches.length >= 3 || entry.previews.length > 0)
     .sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug, 'en'))
     .map((entry, index) => ({ ...entry, index }));
 }

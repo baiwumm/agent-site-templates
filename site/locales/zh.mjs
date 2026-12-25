@@ -12,6 +12,7 @@ export default {
   },
   styleLabels: {
     aurora: '极光',
+    blueprint: '蓝图',
     editorial: '编辑风',
     isometric: '等距',
     minimal: '极简',
@@ -79,8 +80,9 @@ export default {
     styleExplore: {
       eyebrow: '按视觉语言',
       title: '按风格探索',
-      note: '风格横向串起模板、组件、动效和风格规范。有 tokens 规范的风格展示真实色板，其余展示同风格代表作品封面；点进去直接查看该风格的作品。',
+      note: '风格横向串起模板、组件、动效和风格规范。有 tokens 规范的风格展示真实色板，其余展示同风格代表作品封面；暂无关联作品的规范直达样板页。',
       count: '{count} 件同风格作品',
+      spec_only: '查看风格规范样板',
     },
     types: {
       templates: {

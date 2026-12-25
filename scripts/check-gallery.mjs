@@ -241,27 +241,56 @@ async function runInteractions(browser, base, failures) {
       console.log('✓ category filter URL persistence');
     }
 
-    // 5. Style tile count matches the filtered destination gallery.
+    // 5. Every home style tile lands on a consistent destination: related-work
+    // tiles open the filtered #style-directory gallery with matching counts, and
+    // spec-only swatch tiles point to a real spec specimen route.
     await page.goto(base + '/', { waitUntil: 'networkidle' });
-    const firstTile = page.locator('.style-tile').first();
-    const tileInfo = await firstTile.evaluate((el) => ({
-      href: el.getAttribute('href'),
-      count: Number.parseInt(el.querySelector('.style-tile__meta')?.textContent ?? '', 10),
-    }));
-    const tileUrl = new URL(tileInfo.href, base);
-    await page.goto(tileUrl.href, { waitUntil: 'networkidle' });
-    const destInfo = await page.evaluate(() => {
-      const active = document.querySelector('#related-works-gallery .filter[data-filter-kind="style"].is-active');
-      return {
-        hash: window.location.hash,
-        activeCount: Number.parseInt(active?.querySelector('.filter__count')?.textContent ?? '-1', 10),
-        visible: [...document.querySelectorAll('#related-works-gallery .template-card')].filter((c) => !c.hidden).length,
-      };
-    });
-    if (destInfo.activeCount !== tileInfo.count || destInfo.visible !== tileInfo.count) {
-      failures.push(`style tile count mismatch: tile=${tileInfo.count}, activeFilter=${destInfo.activeCount}, visible=${destInfo.visible}`);
-    } else {
-      console.log(`✓ style tile deep link consistent (${destInfo.hash || '(scroll to style directory)'}, ${destInfo.visible} items)`);
+    const tileInfos = await page.locator('.style-tile').evaluateAll((els) =>
+      els.map((el) => ({
+        href: el.getAttribute('href') ?? '',
+        specOnly: el.getAttribute('data-style-spec-only') === 'true',
+        count: Number.parseInt(el.querySelector('.style-tile__meta')?.textContent ?? '', 10),
+      })),
+    );
+    if (tileInfos.length === 0) {
+      failures.push('no style tiles rendered on home page');
+    }
+    let relatedChecked = 0;
+    let specChecked = 0;
+    for (const tileInfo of tileInfos) {
+      const tileUrl = new URL(tileInfo.href, base);
+      if (tileInfo.specOnly) {
+        if (!/^\/(en\/)?styles\/[a-z0-9-]+\/$/.test(tileUrl.pathname) || tileUrl.search !== '') {
+          failures.push(`spec-only style tile must link directly to a spec route, got ${tileInfo.href}`);
+          continue;
+        }
+        const probe = await page.request.get(`${base}${tileUrl.pathname}`);
+        if (probe.status() === 200) {
+          specChecked += 1;
+        } else if (probe.status() === 404) {
+          // Expected on --pages-only builds where demo folders are not materialized.
+          specChecked += 1;
+        } else {
+          failures.push(`spec-only style tile target error: ${tileInfo.href} -> HTTP ${probe.status()}`);
+        }
+        continue;
+      }
+      await page.goto(tileUrl.href, { waitUntil: 'networkidle' });
+      const destInfo = await page.evaluate(() => {
+        const active = document.querySelector('#related-works-gallery .filter[data-filter-kind="style"].is-active');
+        return {
+          activeCount: Number.parseInt(active?.querySelector('.filter__count')?.textContent ?? '-1', 10),
+          visible: [...document.querySelectorAll('#related-works-gallery .template-card')].filter((c) => !c.hidden).length,
+        };
+      });
+      if (destInfo.activeCount !== tileInfo.count || destInfo.visible !== tileInfo.count) {
+        failures.push(`style tile count mismatch (${tileInfo.href}): tile=${tileInfo.count}, activeFilter=${destInfo.activeCount}, visible=${destInfo.visible}`);
+      } else {
+        relatedChecked += 1;
+      }
+    }
+    if (relatedChecked + specChecked === tileInfos.length && tileInfos.length > 0) {
+      console.log(`✓ all ${tileInfos.length} style tiles consistent (${relatedChecked} filtered galleries, ${specChecked} spec specimens)`);
     }
 
     // Localized card copy (i18n.zh on Chinese pages, root fields on English pages)

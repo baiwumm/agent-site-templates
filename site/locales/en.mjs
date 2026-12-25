@@ -12,6 +12,7 @@ export default {
   },
   styleLabels: {
     aurora: 'Aurora',
+    blueprint: 'Blueprint',
     editorial: 'Editorial',
     isometric: 'Isometric',
     minimal: 'Minimal',
@@ -79,8 +80,9 @@ export default {
     styleExplore: {
       eyebrow: 'By visual language',
       title: 'Explore by style',
-      note: 'Styles cut across templates, components, motion, and style specs. Token-backed styles show real swatches; others show covers from matching work. Select one to view its matching works.',
+      note: 'Styles cut across templates, components, motion, and style specs. Token-backed styles show real swatches; others show covers from matching work. Specs without matching works yet open their specimen page.',
       count: '{count} related works',
+      spec_only: 'View style spec specimen',
     },
     types: {
       templates: {

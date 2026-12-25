@@ -29,10 +29,25 @@ test('summarizeStyles counts related non-style works, never hash-invented swatch
   assert.equal(summary[0].previews.length, 3);
   assert.equal(summary[1].count, 1, 'style specimen itself is not counted as a related work');
   assert.deepEqual(summary[1].swatches, ['#FFFFFF', '#111111', '#E62314', 'rgba(230,35,20,0.08)']);
+  assert.ok(summary.every((entry) => !entry.specOnly && entry.specLivePath === null));
 });
 
-test('summarizeStyles returns empty array when no non-style work exists', () => {
-  assert.deepEqual(summarizeStyles([{ type: 'styles', slug: 'solo', styleTag: 'solo', colors: ['#fff', '#000', '#c7371d'] }]), []);
+test('summarizeStyles keeps swatch-backed specs visible at zero related works without counting the spec itself', () => {
+  const summary = summarizeStyles([
+    { type: 'styles', slug: 'swiss', styleTag: 'swiss', livePath: 'styles/swiss/', colors: ['#FFFFFF', '#111111', '#E62314'], previewPath: 'previews/styles/swiss.webp' },
+    { type: 'templates', slug: 'deck', styleTag: 'blueprint', previewPath: 'previews/templates/deck.webp' },
+  ]);
+  assert.deepEqual(summary.map((entry) => entry.slug), ['blueprint', 'swiss']);
+  assert.equal(summary[0].count, 1);
+  assert.equal(summary[0].specOnly, false);
+  assert.equal(summary[1].count, 0, 'spec-only tile must still report zero related non-style works');
+  assert.equal(summary[1].specOnly, true);
+  assert.equal(summary[1].specLivePath, 'styles/swiss/');
+  assert.deepEqual(summary[1].swatches, ['#FFFFFF', '#111111', '#E62314']);
+});
+
+test('summarizeStyles returns empty array when neither specs with swatches nor non-style works exist', () => {
+  assert.deepEqual(summarizeStyles([{ type: 'styles', slug: 'solo', styleTag: 'solo', colors: [] }]), []);
 });
 
 test('readTokenColors reads DTCG $value colors and rgb/rgba only inside color groups', () => {
