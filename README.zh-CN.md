@@ -123,7 +123,9 @@ npm run preview
 
 ## 以后新增分类怎么扩展
 
-新增交付形态属于共享改动：在 `scripts/lib/constants.mjs` 的 `ITEM_TYPES` 加一项、`repo.mjs` 的 `CATEGORIES_BY_TYPE` 加对应子分类词表，同步 `schema/template.schema.json`、语言文件的 `typeLabels` / `messages.types`（需要进顶栏就同步 `site/page.html` 和 `build-site.mjs` 导航 token）、`template-idea.yml` 的 `id: type` 下拉与对应测试即可；扫描、构建、Dependabot 生成和增量检测都会读取 `ITEM_TYPES`。
+新增交付形态属于共享改动，完整清单见 [`docs/workflow.md`](docs/workflow.md) 第 6 节：`ITEM_TYPES`（`scripts/lib/constants.mjs`）、`CATEGORIES_BY_TYPE` / `CATEGORY_LABELS`（`scripts/lib/repo.mjs`）、schema enum 与 `allOf`、`scripts/lib/readme-index.mjs` 的每类计数文案、语言文件 `typeLabels` / `messages.types` / `nav` 与导航 token、`build-site.mjs` 的筛选与预览分支、`site/404.html`、`template-idea.yml` 的 `id: type` 下拉、文档与测试期望。只给现有类型加子分类则只需改该类型的词表、schema enum、语言标签、文档与测试。扫描、构建、Dependabot 生成和增量检测都会读取 `ITEM_TYPES`。
+
+提示词 / 想法没有写明分类时，按 [`docs/workflow.md`](docs/workflow.md) 第 1 节的分类判定规则确定；仍不明确先问提出者，不要把 `npm run add` 的默认值当作决定。
 
 ## 参与贡献与许可
 

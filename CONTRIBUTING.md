@@ -52,7 +52,7 @@ npm run preview      # serve _site/ at http://127.0.0.1:4173
 ## Adding an item
 
 1. Branch: `git switch -c <type>/<slug>` (for example `git switch -c motion/liquid-ripple`).
-2. Folder: `collections/<type>/<slug>/` — never create new type folders at the repository root. Run `npm run add -- <type>/<slug>` for the guided pipeline, or scaffold by hand.
+2. Folder: `collections/<type>/<slug>/` — never create new type folders at the repository root. Run `npm run add -- <type>/<slug>` for the guided pipeline, or scaffold by hand. If the brief or prompt does not name a `type` or `category`, apply the classification rules in `docs/workflow.md` §1 and ask the requester when still ambiguous — never rely on the CLI defaults.
 3. Required files: `meta.json` (`"$schema": "../../../schema/template.schema.json"`, `type` matching folder, `style`, `category` for non-styles), `README.md`, `prompt.md`, source, and `preview.<ext>`. For `styles` also include an original `DESIGN.md` and `tokens.json`.
 4. Run `npm run sync` to update README showcase counts and `.github/dependabot.yml` (auto-generated per project item folder since Dependabot has no wildcard directory support).
 5. Build and capture preview:
@@ -78,10 +78,11 @@ An item cannot land if it copies paid/restricted prompts or DESIGN.md files, bre
 
 Extending beyond `templates`/`components`/`motion`/`styles` touches shared code and should be its own PR:
 
-- Add the type to `ITEM_TYPES` (`scripts/lib/constants.mjs`) and `CATEGORIES_BY_TYPE` (`scripts/lib/repo.mjs`).
-- Update `schema/template.schema.json` (`properties.type.enum` and per-type `category` `allOf` block).
-- Add `typeLabels` and `messages.types.<type>` plus `categories` labels in `site/locales/en.mjs` and `zh.mjs`; add nav links in `site/page.html` and `scripts/build-site.mjs` shell tokens if it belongs in the top navigation.
-- Add the option under `id: type` in `.github/ISSUE_TEMPLATE/template-idea.yml` and update any hardcoded expectations in `test/`.
+- Add the type to `ITEM_TYPES` (`scripts/lib/constants.mjs`) and `CATEGORIES_BY_TYPE` / `CATEGORY_LABELS` (`scripts/lib/repo.mjs`); special per-type rules (like `styles` requiring `DESIGN.md` and `tokens.json`) go in `validateMeta` / `validateItem`.
+- Update `schema/template.schema.json` (`properties.type.enum`, per-type `category` `allOf` block, description).
+- Add `typeLabels`, `messages.types.<type>`, `categories`, and `nav.<type>` in `site/locales/en.mjs` and `zh.mjs`; add nav links in `site/page.html` and `scripts/build-site.mjs` shell tokens if it belongs in the top navigation. Also add the per-type count label in `scripts/lib/readme-index.mjs`, review the `kind === ...` filter/preview branches in `build-site.mjs`, and update the hardcoded type links in `site/404.html`.
+- Add the option under `id: type` in `.github/ISSUE_TEMPLATE/template-idea.yml`, update docs (`docs/template-spec.md`, `collections/README.md`, both READMEs, `AGENTS.md`), and update hardcoded expectations in `test/` (`schema-consistency`, `readme-index`).
+- Run `npm test`, `npm run sync`, and `npm run validate`.
 
 ## Commit messages
 

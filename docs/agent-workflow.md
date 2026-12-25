@@ -16,6 +16,7 @@ Agent 必须阅读：
 人需要先确认：
 
 - `type`、`slug`、`category`（`styles` 可省）和 `style` 已确定，`slug` 全站唯一
+- 如果 brief / 提示词没有写明分类：先按 `docs/workflow.md` 第 1 节的分类判定规则确定 `type`、`category`、`style`；仍不明确时向提出者确认，不要把 `npm run add` 的默认值当成分类结论
 - 条目范围清晰，第一版不会无限膨胀
 - 参考来源合法，没有要求复制付费 prompt、DESIGN.md 或源码
 - 素材来源可用，或允许 Agent 生成原创素材
@@ -64,7 +65,7 @@ Final report (match the pull request template):
 
 ## 阶段一：冻结需求
 
-- 确认 `type`、`slug`、`category`、`style`、目标受众和核心体验。
+- 确认 `type`、`slug`、`category`、`style`、目标受众和核心体验；提示词未指定分类时先按 `docs/workflow.md` 第 1 节判定，仍不明确就问提出者。
 - 把参考网站当成灵感：记录 URL，但不要复制它的文案、DESIGN.md、布局或素材。
 - 控制第一版范围：模板写 3～5 个核心 section；组件聚焦 1 个核心交互与状态；动效聚焦 1 个 60fps 视觉机制；风格写清色板/字体/间距/圆角/动效体系。
 
@@ -111,6 +112,7 @@ npm run preview
 | 本地正常，发布后资源 404 | 演示在 `/<type>/<slug>/` 下，检查是否用了 `/assets/...` 根绝对路径；改为相对路径 |
 | `type` 校验失败 | `meta.type` 必须等于所在目录 `collections/<type>/` 的 `<type>` |
 | `category` 校验失败 | 子分类词表按 type 分开，查看 `docs/template-spec.md` 对应表格 |
+| 提示词没写分类，或 `npm run add` 默认值不符合预期 | 按 `docs/workflow.md` 第 1 节分类判定规则确定；仍不明确先问提出者，不依赖 CLI 默认值（`type` 默认 `templates`、`category` 默认词表第一项、`style` 默认 `minimal`） |
 | 缺少 `DESIGN.md` / `tokens.json` | `styles` 类型必须提供原创 DESIGN.md（≥200 字符）与 JSON 对象 tokens.json |
 | README 或 dependabot 过期报错 | 运行 `npm run sync` 自动重写 |
 | 预览图缺失或尺寸不符 | 先 `npm run build -- --slug <type>/<slug>`，再 `npm run screenshot -- --slug <type>/<slug>`，不要手裁 |

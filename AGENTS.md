@@ -41,7 +41,8 @@ Items must never depend on root packages.
 - Use one branch and one PR per item: `<type>/<slug>` (e.g. `components/glass-command-bar`).
 - Keep item-specific changes inside `collections/<type>/<slug>/`. All item types live under the single top-level `collections/` directory to keep the repository root clean.
 - Do not edit `site/`, `scripts/`, `schema/`, or workflows unless the task requires a shared change.
-- Adding a new delivery `type` beyond `templates`/`components`/`motion`/`styles` is a shared change: extend `ITEM_TYPES` (`scripts/lib/constants.mjs`), `CATEGORIES_BY_TYPE` (`scripts/lib/repo.mjs`), schema enums/allOf, locales (`typeLabels` and `messages.types`), and the `type` dropdown in `.github/ISSUE_TEMPLATE/template-idea.yml`, and cover them with tests.
+- Adding a new delivery `type` beyond `templates`/`components`/`motion`/`styles` is a shared change: follow the full checklist in `docs/workflow.md` §6 (`ITEM_TYPES`, `CATEGORIES_BY_TYPE`/`CATEGORY_LABELS`, schema enums/allOf, per-type count labels in `scripts/lib/readme-index.mjs`, locale `typeLabels`/`messages.types`/`nav` and shell nav tokens, `build-site.mjs` filter/preview branches, `site/404.html`, the `type` dropdown in `.github/ISSUE_TEMPLATE/template-idea.yml`, docs, and test expectations).
+- When a brief or prompt does not specify `type`/`category`, apply the classification rules in `docs/workflow.md` §1 and ask the requester if still ambiguous; never treat `npm run add` defaults as a classification decision.
 
 ## Item checklist
 

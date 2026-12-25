@@ -108,7 +108,7 @@ collections/<type>/<slug>/
 
 ### 维度说明：`type` vs `category` vs `style`
 
-- **`type`（交付形态）**：决定源码在 `collections/` 下的子目录、列表页路由 `/<type>/` 和演示 URL 第一段，以及卡片左上角形态徽标。新增形态是共享改动，需同步修改 `scripts/lib/constants.mjs` 的 `ITEM_TYPES`、`repo.mjs` 的 `CATEGORIES_BY_TYPE`、schema `allOf`、语言文件 `typeLabels` / `messages.types` 与 Issue 表单 `id: type` 下拉。
+- **`type`（交付形态）**：决定源码在 `collections/` 下的子目录、列表页路由 `/<type>/` 和演示 URL 第一段，以及卡片左上角形态徽标。新增形态是共享改动，完整接入清单见 `docs/workflow.md` 第 6 节（`ITEM_TYPES`、`CATEGORIES_BY_TYPE`、schema `allOf`、语言文件与导航、`readme-index.mjs` 计数文案、`404.html`、Issue 表单与测试）。
 - **`category`（用途/结构子分类）**：按 `type` 分别校验（各词表上限 12 个，测试强制），列表页分类筛选栏只展示当前有内容的子分类。
 - **`style`（视觉风格，横切维度）**：自由的小写 kebab-case 风格标签，不设固定枚举，方便随时引入新美学流派；同一 `style` 的所有类型作品会在 `/styles/` 页自动聚合。
 

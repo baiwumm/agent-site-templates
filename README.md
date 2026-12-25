@@ -125,7 +125,9 @@ npm run preview
 
 ## Adding a new category later
 
-New delivery forms are shared changes: add the slug to `ITEM_TYPES` (`scripts/lib/constants.mjs`) and its category vocabulary (`scripts/lib/repo.mjs` `CATEGORIES_BY_TYPE`), update schema `allOf` and `type` enums, locale `typeLabels` and `messages.types` (plus shell nav tokens in `build-site.mjs` and `site/page.html` if adding a top-level nav item), and the `type` dropdown in `template-idea.yml`. Nothing else hardcodes four directories — scans, builds, Dependabot generation, and `changed-templates.mjs` all read `ITEM_TYPES`.
+New delivery forms are shared changes — follow the full checklist in [`docs/workflow.md`](docs/workflow.md) §6: `ITEM_TYPES` (`scripts/lib/constants.mjs`), `CATEGORIES_BY_TYPE` / `CATEGORY_LABELS` (`scripts/lib/repo.mjs`), schema enums and `allOf`, per-type count labels in `scripts/lib/readme-index.mjs`, locale `typeLabels` / `messages.types` / `nav` plus shell nav tokens, `build-site.mjs` filter/preview branches, `site/404.html`, the `type` dropdown in `template-idea.yml`, docs, and test expectations. Adding only a sub-category to an existing type is a smaller change to that type's category vocabulary, schema enum, locale labels, docs, and tests. Scans, builds, Dependabot generation, and `changed-templates.mjs` all read `ITEM_TYPES`.
+
+When a brief or prompt does not state a type or category, apply the classification rules in [`docs/workflow.md`](docs/workflow.md) §1: decide by delivery form, ask the requester if still ambiguous, and never treat `npm run add` defaults as the decision.
 
 ## FAQ
 
