@@ -1,33 +1,29 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Swiss chrome: neutral canvas, white panels, ink lines, two status colours.
-     The user's ramp is injected at runtime as --s50 … --s950. */
-  --color-paper: #fafafa;
-  --color-panel: #ffffff;
-  --color-ink: #0a0a0c;
-  --color-ink-soft: #3f3f46;
-  --color-muted: #62626a;
-  --color-faint: #a1a1aa;
-  --color-hairline: #e4e4e7;
-  --color-wash: #f4f4f5;
-  --color-pass: #059669;
-  --color-pass-soft: #ecfdf5;
-  --color-fail: #e11d48;
-  --color-fail-soft: #fff1f2;
+  /* Nightshift dark console chrome. The live ramp is injected at runtime as --s50 … --s950. */
+  --color-paper: #0f1217;
+  --color-panel: #171b23;
+  --color-ink: #f1f4f8;
+  --color-ink-soft: #d6dce6;
+  --color-muted: #9aa4b5;
+  --color-faint: #7b8698;
+  --color-hairline: #2a303c;
+  --color-wash: #202632;
+  --color-pass: #34d399;
+  --color-pass-soft: #12382b;
+  --color-fail: #fb7185;
+  --color-fail-soft: #3d1a24;
 
   --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --shadow-thumb: 0 1px 3px rgb(10 10 12 / 0.3);
+  --shadow-thumb: 0 1px 4px rgb(0 0 0 / 0.55);
 
   --animate-pop: pop 160ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   --animate-rise: rise 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   --animate-target-flash: target-flash 900ms ease-out both;
-
-  /* The 60px single-row toolbar needs ~1340px; switch to it from here. */
-  --breakpoint-wide: 1400px;
 
   @keyframes pop {
     from {
@@ -62,12 +58,15 @@
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-paper font-sans text-ink antialiased;
-    /* Faint 24px drafting grid on the gallery canvas */
     background-image:
-      linear-gradient(to right, rgb(10 10 12 / 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(10 10 12 / 0.025) 1px, transparent 1px);
+      linear-gradient(to right, rgb(255 255 255 / 0.022) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.022) 1px, transparent 1px);
     background-size: 24px 24px;
   }
 
@@ -77,8 +76,8 @@
   }
 
   ::selection {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--s400, #34d399);
+    color: #0f1217;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -120,14 +119,14 @@
     height: 8px;
     border-radius: 4px;
     background: var(--track, var(--color-wash));
-    box-shadow: inset 0 0 0 1px rgb(10 10 12 / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.4);
   }
 
   .range::-moz-range-track {
     height: 8px;
     border-radius: 4px;
     background: var(--track, var(--color-wash));
-    box-shadow: inset 0 0 0 1px rgb(10 10 12 / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.4);
   }
 
   .range::-webkit-slider-thumb {
@@ -136,19 +135,19 @@
     height: 18px;
     margin-top: -5px;
     border-radius: 50%;
-    background: #ffffff;
-    border: 2px solid var(--color-ink);
-    box-shadow: var(--shadow-thumb);
+    background: #f1f4f8;
+    border: 2px solid #0f1217;
+    box-shadow: var(--shadow-thumb), 0 0 0 1px var(--color-hairline);
     transition: transform 120ms ease-out;
   }
 
   .range::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    background: #ffffff;
-    border: 2px solid var(--color-ink);
-    box-shadow: var(--shadow-thumb);
+    background: #f1f4f8;
+    border: 2px solid #0f1217;
+    box-shadow: var(--shadow-thumb), 0 0 0 1px var(--color-hairline);
     transition: transform 120ms ease-out;
   }
 
@@ -162,7 +161,7 @@
     border-radius: 6px;
   }
 
-  /* Thin, quiet scrollbars for the strips that scroll inside a card */
+  /* Thin, quiet scrollbars for strips and tables scrolling inside a card */
   .scroll {
     scrollbar-width: thin;
     scrollbar-color: var(--color-faint) transparent;
@@ -171,12 +170,15 @@
   /* Dot grid behind the live UI specimen */
   .specimen-grid {
     background-color: var(--color-wash);
-    background-image: radial-gradient(rgb(10 10 12 / 0.09) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
     background-size: 16px 16px;
+  }
+
+  .export-flash {
+    animation: var(--animate-target-flash);
   }
 }
 
-/* "Export Tokens" lands here: one short green flash marks the target card */
 #export:target {
   animation: var(--animate-target-flash);
 }

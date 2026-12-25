@@ -1,13 +1,24 @@
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ContrastMatrix } from './components/ContrastMatrix';
+import { CurveGraph } from './components/CurveGraph';
 import { ExportPanel } from './components/ExportPanel';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PairInspector } from './components/PairInspector';
+import { PresetRail } from './components/PresetRail';
 import { RampControls } from './components/RampControls';
 import { RampSection } from './components/RampSection';
 import { Specimen } from './components/Specimen';
-import { customName, presets, type MatrixFilter, type Preset, type TokenTab } from './content';
+import { Segmented } from './components/ui';
+import {
+  benchViews,
+  customName,
+  presets,
+  type BenchView,
+  type MatrixFilter,
+  type Preset,
+  type TokenTab,
+} from './content';
 import { simulateHex, type Cvd } from './lib/color/cvd';
 import { buildRamp, LIMITS, type RampParams } from './lib/color/ramp';
 import { cn, cssVars } from './lib/format';
@@ -22,7 +33,7 @@ import {
 import { buildView, viewVars } from './lib/view';
 import { useSavedPalettes } from './hooks/useSavedPalettes';
 
-/** Steps shown as the three dots on every preset chip. */
+/** Steps shown as the three dots on every preset card. */
 const PRESET_DOT_STEPS = [300, 600, 900] as const;
 const presetRamps = presets.map((preset) => buildRamp(preset));
 
@@ -40,20 +51,19 @@ function sanitize(params: RampParams): RampParams {
 
 export default function App() {
   const [params, setParams] = useState<RampParams>(presets[0]);
-  // The editable scale name; null falls back to the preset / custom name.
   const [customLabel, setCustomLabel] = useState<string | null>(null);
   const [cvd, setCvd] = useState<Cvd>('normal');
+  const [view, setView] = useState<BenchView>('matrix');
   const [pinned, setPinned] = useState<Pair>({ fg: 700, bg: 50 });
   const [filter, setFilter] = useState<MatrixFilter>('all');
   const [tab, setTab] = useState<TokenTab>('css');
   const [saved, setSaved] = useSavedPalettes();
-  // The preset "Reset" returns to: the last starter the user picked.
   const lastPreset = useRef<Preset>(presets[0]);
 
   const ramp = useMemo(() => buildRamp(params), [params]);
   const palette = useMemo(() => buildPalette(ramp), [ramp]);
-  const view = useMemo(() => buildView(palette, cvd), [palette, cvd]);
-  const vars = useMemo<CSSProperties>(() => cssVars(viewVars(view)), [view]);
+  const viewModel = useMemo(() => buildView(palette, cvd), [palette, cvd]);
+  const vars = useMemo<CSSProperties>(() => cssVars(viewVars(viewModel)), [viewModel]);
 
   const activeIndex = presets.findIndex((preset) => sameParams(preset, params));
   const derivedName = activeIndex >= 0 ? presets[activeIndex].name : customName;
@@ -97,7 +107,7 @@ export default function App() {
     const isPreset = activeIndex >= 0;
     const fallback = isPreset
       ? derivedName
-      : uniqueName(`Custom ${Math.round(params.hue)}°`, saved.map((item) => item.name));
+      : uniqueName(`Mix ${Math.round(params.hue)}°`, saved.map((item) => item.name));
     const entry: SavedPalette = {
       id: createId(),
       name: customLabel?.trim() || fallback,
@@ -111,65 +121,121 @@ export default function App() {
     setParams(sanitize(entry.params));
   }
 
+  function openExport() {
+    setView('tokens');
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById('export');
+      if (!target) return;
+      target.scrollIntoView({ block: 'start' });
+      target.classList.remove('export-flash');
+      void target.offsetWidth;
+      target.classList.add('export-flash');
+    });
+  }
+
   return (
     <div style={vars} className="flex min-h-screen flex-col">
-      <Header
-        presets={presets}
-        presetDots={presetDots}
-        activeIndex={activeIndex}
-        cvd={cvd}
-        onCvd={setCvd}
-        onSelectPreset={selectPreset}
-        onSave={save}
-        saved={alreadySaved}
-      />
+      <Header cvd={cvd} onCvd={setCvd} onSave={save} saved={alreadySaved} onExport={openExport} />
 
-      <main className="mx-auto flex w-full max-w-352 flex-col gap-4 px-4 pt-4 pb-8 xl:px-6">
-        <RampSection ramp={ramp} view={view} />
-
-        <RampControls
-          params={params}
-          ramp={ramp}
-          view={view}
-          cvd={cvd}
-          name={name}
-          onRename={setCustomLabel}
-          onChange={patchParams}
-          onReset={reset}
-          canReset={!sameParams(lastPreset.current, params)}
-        />
-
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <ContrastMatrix
-            palette={palette}
-            view={view}
-            pinned={pinned}
-            onPin={setPinned}
-            filter={filter}
-            onFilter={setFilter}
+      <main className="mx-auto grid w-full max-w-360 flex-1 grid-cols-1 gap-4 px-4 py-4 xl:px-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <div className="order-2 flex min-w-0 flex-col gap-4 lg:order-1">
+          <PresetRail
+            presets={presets}
+            presetDots={presetDots}
+            activeIndex={activeIndex}
+            currentName={name}
+            onSelectPreset={selectPreset}
           />
-          <PairInspector
-            pair={pinned}
-            palette={palette}
-            view={view}
+          <RampControls
+            params={params}
+            ramp={ramp}
             cvd={cvd}
-            onSwap={() => setPinned((current) => ({ fg: current.bg, bg: current.fg }))}
+            name={name}
+            onRename={setCustomLabel}
+            onChange={patchParams}
+            onReset={reset}
+            canReset={!sameParams(lastPreset.current, params)}
           />
         </div>
 
-        <div className={cn('grid gap-4 lg:grid-cols-2')}>
-          <Specimen palette={palette} cvd={cvd} />
-          <ExportPanel
-            ramp={ramp}
-            name={name}
-            cvd={cvd}
-            tab={tab}
-            onTab={setTab}
-            saved={saved}
-            activeSavedIndex={activeSavedIndex}
-            onLoad={load}
-            onRemove={(id) => setSaved((current) => current.filter((entry) => entry.id !== id))}
-          />
+        <div className="order-1 flex min-w-0 flex-col gap-4 lg:order-2">
+          <RampSection ramp={ramp} view={viewModel} />
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Segmented
+              label="Analysis view"
+              options={benchViews}
+              value={view}
+              onChange={setView}
+              variant="tabs"
+              getPanelId={(id) => `bench-panel-${id}`}
+              idPrefix="bench"
+            />
+            <p className="m-0 hidden font-mono text-[11px] text-muted md:block">
+              {view === 'matrix' ? 'Click any matrix cell to pin its pair' : view === 'gamut' ? 'Live sRGB gamut slice at the current hue' : 'Live UI preview and exportable tokens'}
+            </p>
+          </div>
+
+          <div className="min-w-0">
+            <div
+              id="bench-panel-matrix"
+              role="tabpanel"
+              aria-labelledby="bench-tab-matrix"
+              hidden={view !== 'matrix'}
+              className={cn('min-w-0')}
+            >
+              <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+                <div className="min-w-0">
+                  <ContrastMatrix
+                    palette={palette}
+                    view={viewModel}
+                    pinned={pinned}
+                    onPin={setPinned}
+                    filter={filter}
+                    onFilter={setFilter}
+                  />
+                </div>
+                <PairInspector
+                  pair={pinned}
+                  palette={palette}
+                  view={viewModel}
+                  cvd={cvd}
+                  onSwap={() => setPinned((current) => ({ fg: current.bg, bg: current.fg }))}
+                />
+              </div>
+            </div>
+
+            <div
+              id="bench-panel-gamut"
+              role="tabpanel"
+              aria-labelledby="bench-tab-gamut"
+              hidden={view !== 'gamut'}
+            >
+              <CurveGraph ramp={ramp} view={viewModel} hue={params.hue} />
+            </div>
+
+            <div
+              id="bench-panel-tokens"
+              role="tabpanel"
+              aria-labelledby="bench-tab-tokens"
+              hidden={view !== 'tokens'}
+            >
+              <div className="grid items-start gap-4 xl:grid-cols-2">
+                <Specimen palette={palette} cvd={cvd} />
+                <ExportPanel
+                  ramp={ramp}
+                  name={name}
+                  cvd={cvd}
+                  tab={tab}
+                  onTab={setTab}
+                  saved={saved}
+                  activeSavedIndex={activeSavedIndex}
+                  onLoad={load}
+                  onRemove={(id) => setSaved((current) => current.filter((entry) => entry.id !== id))}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </main>
 

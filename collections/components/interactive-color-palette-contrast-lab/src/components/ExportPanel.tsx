@@ -52,7 +52,7 @@ export function ExportPanel({
   return (
     <section id="export" aria-labelledby="export-title" className={cn(card, 'min-w-0 scroll-mt-20')}>
       <header className="flex h-10 items-center justify-between gap-3 border-b border-hairline px-4">
-        <SectionTitle index="07" id="export-title">
+        <SectionTitle id="export-title">
           {exportCopy.title}
         </SectionTitle>
         <div className="flex items-center gap-1.5">

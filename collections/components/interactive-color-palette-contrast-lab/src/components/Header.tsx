@@ -1,85 +1,34 @@
 import { Bookmark, Check, Download, Eye } from 'lucide-react';
-import { brand, cvdModes, header, type Preset } from '../content';
+import { brand, cvdModes, header } from '../content';
 import type { Cvd } from '../lib/color/cvd';
 import { cn } from '../lib/format';
 import { Segmented, BrandMark } from './ui';
 
 interface HeaderProps {
-  presets: readonly Preset[];
-  /** Per preset, three displayed colours (light / mid / dark) for the chip dots. */
-  presetDots: readonly (readonly string[])[];
-  /** Index of the preset matching the current curve, or -1 when it is custom. */
-  activeIndex: number;
   cvd: Cvd;
   onCvd: (cvd: Cvd) => void;
-  onSelectPreset: (index: number) => void;
   onSave: () => void;
   /** The current ramp is already in the saved list. */
   saved: boolean;
+  onExport: () => void;
 }
 
-/** Compact 60px studio toolbar: brand, starter presets, CVD simulation, save and export. */
-export function Header({
-  presets,
-  presetDots,
-  activeIndex,
-  cvd,
-  onCvd,
-  onSelectPreset,
-  onSave,
-  saved,
-}: HeaderProps) {
+/** Compact dark-console toolbar: brand, CVD simulation, save and jump-to-export. */
+export function Header({ cvd, onCvd, onSave, saved, onExport }: HeaderProps) {
   return (
-    <header className="border-b border-hairline bg-paper/90 backdrop-blur-md wide:sticky wide:top-0 wide:z-40">
-      <div className="mx-auto flex max-w-352 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 wide:h-15 wide:flex-nowrap wide:px-6 wide:py-0">
-        <a
-          href="#ramp"
-          aria-label={brand.homeLabel}
-          className="order-1 flex shrink-0 items-center gap-2 rounded-sm"
-        >
-          <BrandMark className="size-5" />
-          <span className="font-display text-[15px] font-semibold tracking-[-0.01em]">
+    <header className="border-b border-hairline bg-paper/95 backdrop-blur-md lg:sticky lg:top-0 lg:z-40">
+      <div className="mx-auto flex max-w-360 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 xl:px-6 lg:min-h-14 lg:flex-nowrap lg:py-2">
+        <a href="#ramp" aria-label={brand.homeLabel} className="order-1 flex shrink-0 items-center gap-2.5 rounded-md">
+          <BrandMark className="size-5.5" />
+          <span className="font-display text-[16px] font-semibold tracking-[-0.01em] text-ink">
             {brand.name}
+          </span>
+          <span className="hidden rounded-md border border-hairline bg-panel px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted sm:inline">
+            {brand.tag}
           </span>
         </a>
 
-        {/* The preset strip scrolls inside its own box on narrow screens. */}
-        <div className="scroll order-4 -mx-1 w-full overflow-x-auto rounded-lg px-1 wide:order-2 wide:mx-0 wide:w-auto wide:flex-1 wide:overflow-visible">
-          <nav
-            aria-label={header.presetsLabel}
-            className="flex w-max min-w-full items-center justify-center gap-0.5 rounded-lg border border-hairline bg-panel p-0.5"
-          >
-            {presets.map((preset, index) => {
-              const active = index === activeIndex;
-              return (
-                <button
-                  key={preset.name}
-                  type="button"
-                  aria-pressed={active}
-                  title={`Load ${preset.name}`}
-                  onClick={() => onSelectPreset(index)}
-                  className={cn(
-                    'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150',
-                    active ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-wash hover:text-ink',
-                  )}
-                >
-                  <span className="flex items-center gap-0.5" aria-hidden="true">
-                    {presetDots[index]?.map((dot, dotIndex) => (
-                      <i
-                        key={dotIndex}
-                        className="size-1.5 rounded-full ring-1 ring-black/10"
-                        style={{ background: dot }}
-                      />
-                    ))}
-                  </span>
-                  {preset.name}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="scroll order-3 w-full overflow-x-auto wide:order-3 wide:w-auto wide:overflow-visible">
+        <div className="scroll order-3 w-full overflow-x-auto lg:order-2 lg:ml-auto lg:w-auto">
           <Segmented
             label={header.cvdLabel}
             options={cvdModes}
@@ -97,14 +46,14 @@ export function Header({
           />
         </div>
 
-        <div className="order-2 ml-auto flex items-center gap-1.5 wide:order-4 wide:ml-0">
+        <div className="order-2 ml-auto flex items-center gap-2 lg:order-3 lg:ml-0">
           <button
             type="button"
             onClick={onSave}
             disabled={saved}
             aria-pressed={saved}
             className={cn(
-              'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-hairline bg-panel px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-150',
+              'inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-lg border border-hairline bg-panel px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150',
               saved ? 'text-pass' : 'text-ink hover:bg-wash',
             )}
           >
@@ -115,13 +64,14 @@ export function Header({
             )}
             <span>{saved ? header.saved : header.save}</span>
           </button>
-          <a
-            href="#export"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-2.5 text-xs font-semibold text-paper no-underline whitespace-nowrap transition-colors duration-150 hover:bg-ink/85"
+          <button
+            type="button"
+            onClick={onExport}
+            className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-lg bg-ink px-3 text-xs font-semibold text-paper transition-opacity duration-150 hover:opacity-90"
           >
             <Download aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
             {header.export}
-          </a>
+          </button>
         </div>
       </div>
     </header>

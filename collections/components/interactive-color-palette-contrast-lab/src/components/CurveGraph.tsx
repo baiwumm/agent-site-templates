@@ -68,7 +68,7 @@ export function CurveGraph({ ramp, view, hue }: CurveGraphProps) {
       className={cn(card, 'flex min-w-0 flex-col')}
     >
       <header className="flex h-10 items-center justify-between gap-3 border-b border-hairline px-4">
-        <SectionTitle index="03" id="curve-title">
+        <SectionTitle id="curve-title">
           {curveCopy.title}
         </SectionTitle>
         <p className="font-mono text-xs text-muted">
@@ -186,7 +186,7 @@ export function CurveGraph({ ramp, view, hue }: CurveGraphProps) {
                 cy={cy}
                 r="5"
                 fill={view.steps[step.step].hex}
-                stroke="#ffffff"
+                stroke="var(--color-panel)"
                 strokeWidth="1.5"
               />
               {LABELLED_STEPS.has(step.step) && (

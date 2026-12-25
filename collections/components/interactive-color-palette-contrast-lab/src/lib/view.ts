@@ -16,10 +16,10 @@ export interface ViewModel {
 }
 
 const STATUS = {
-  pass: '#059669',
-  passSoft: '#ECFDF5',
-  fail: '#E11D48',
-  failSoft: '#FFF1F2',
+  pass: '#34D399',
+  passSoft: '#12382B',
+  fail: '#FB7185',
+  failSoft: '#3D1A24',
 } as const;
 
 const view = (swatch: Swatch, cvd: Cvd): ViewSwatch => {

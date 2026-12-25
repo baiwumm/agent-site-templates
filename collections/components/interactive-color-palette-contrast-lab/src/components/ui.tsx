@@ -1,29 +1,29 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../lib/format';
 
-/** Shared chrome: every white studio card. */
-export const card = 'rounded-lg border border-hairline bg-panel';
+/** Shared chrome card on the dark console. */
+export const card = 'rounded-xl border border-hairline bg-panel shadow-[0_12px_28px_-24px_rgba(0,0,0,0.8)]';
 
-/** The brand glyph: a 2×2 chip grid tinted with the live ramp. */
+/** The brand glyph: a rising moon above three ascending tone steps of the live ramp. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true" className={cn('size-5 shrink-0', className)}>
-      <rect x="1" y="1" width="8" height="8" rx="1.75" fill="var(--s300)" />
-      <rect x="11" y="1" width="8" height="8" rx="1.75" fill="var(--s500)" />
-      <rect x="1" y="11" width="8" height="8" rx="1.75" fill="var(--s700)" />
-      <rect x="11" y="11" width="8" height="8" rx="1.75" fill="var(--s900)" />
+      <circle cx="14.2" cy="5.4" r="2.7" fill="var(--s300)" />
+      <rect x="1.5" y="11.5" width="3.6" height="6.5" rx="1" fill="var(--s800)" />
+      <rect x="6.6" y="9" width="3.6" height="9" rx="1" fill="var(--s600)" />
+      <rect x="11.7" y="10.5" width="3.6" height="7.5" rx="1" fill="var(--s400)" />
     </svg>
   );
 }
 
-/** Numbered section heading in the Swiss technical style: `03  Contrast matrix`. */
+/** Compact uppercase section heading; optional short tag on the left. */
 export function SectionTitle({
   index,
   id,
   icon,
   children,
 }: {
-  index: string;
+  index?: string;
   id: string;
   icon?: ReactNode;
   children: ReactNode;
@@ -33,9 +33,11 @@ export function SectionTitle({
       id={id}
       className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.08em] text-ink-soft uppercase"
     >
-      <span className="text-faint" aria-hidden="true">
-        {index}
-      </span>
+      {index ? (
+        <span className="text-faint" aria-hidden="true">
+          {index}
+        </span>
+      ) : null}
       {icon}
       {children}
     </h2>
@@ -76,12 +78,16 @@ interface SegmentedProps<T extends string> {
   options: readonly Option<T>[];
   value: T;
   onChange: (id: T) => void;
-  /** `radio` renders an inline segmented control; `tabs` renders an underline tab list. */
+  /** `radio` renders an inline segmented control; `tabs` renders a tab list. */
   variant?: 'radio' | 'tabs';
   /** Tighter option padding for crowded toolbars. */
   dense?: boolean;
-  /** id of the panel the tabs control; adds `aria-controls` to every tab. */
+  /** id of the panel the tabs control; or provide getPanelId per tab. */
   panelId?: string;
+  /** Per-tab panel id resolver so every tab controls its own tabpanel. */
+  getPanelId?: (id: T) => string;
+  /** Prefix for generated tab button ids (needed for aria-labelledby on tabpanels). */
+  idPrefix?: string;
   icon?: ReactNode;
   className?: string;
 }
@@ -98,6 +104,8 @@ export function Segmented<T extends string>({
   variant = 'radio',
   dense = false,
   panelId,
+  getPanelId,
+  idPrefix,
   icon,
   className,
 }: SegmentedProps<T>) {
@@ -132,7 +140,9 @@ export function Segmented<T extends string>({
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        tabs ? 'flex gap-4' : 'inline-flex items-center rounded-lg border border-hairline bg-panel p-0.5',
+        tabs
+          ? 'flex flex-wrap gap-1 rounded-lg border border-hairline bg-paper p-1'
+          : 'inline-flex items-center rounded-lg border border-hairline bg-paper p-0.5',
         className,
       )}
     >
@@ -142,11 +152,12 @@ export function Segmented<T extends string>({
         return (
           <button
             key={option.id}
+            id={idPrefix ? `${idPrefix}-tab-${option.id}` : undefined}
             type="button"
             role={tabs ? 'tab' : 'radio'}
             aria-checked={tabs ? undefined : selected}
             aria-selected={tabs ? selected : undefined}
-            aria-controls={tabs ? panelId : undefined}
+            aria-controls={tabs ? (getPanelId ? getPanelId(option.id) : panelId) : undefined}
             tabIndex={selected ? 0 : -1}
             title={option.description}
             onClick={() => onChange(option.id)}
@@ -154,8 +165,8 @@ export function Segmented<T extends string>({
               'cursor-pointer whitespace-nowrap text-xs font-medium transition-colors duration-150',
               tabs
                 ? cn(
-                    '-outline-offset-2 border-b-2 px-0.5 py-2.5',
-                    selected ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink',
+                    'rounded-md px-3 py-1.5',
+                    selected ? 'bg-ink text-paper' : 'text-muted hover:bg-wash hover:text-ink',
                   )
                 : cn(
                     'rounded-md py-1',

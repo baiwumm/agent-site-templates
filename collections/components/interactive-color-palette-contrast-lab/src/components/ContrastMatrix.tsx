@@ -40,7 +40,7 @@ export function ContrastMatrix({ palette, view, pinned, onPin, filter, onFilter 
     <div className={cn(card, 'min-w-0')}>
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-hairline px-4 py-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-          <SectionTitle index="04" id="matrix-title">
+          <SectionTitle id="matrix-title">
             {matrixCopy.title}
           </SectionTitle>
           <p className="hidden font-mono text-[11px] text-muted min-[1550px]:inline">

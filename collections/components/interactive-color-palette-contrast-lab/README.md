@@ -1,103 +1,115 @@
-# ChromaGrid — Interactive Color Palette Contrast Lab
+# Nightshift — Dark-UI Palette & Contrast Bench
 
-A Swiss-precision colour and accessibility workbench for design engineers: generate an 11-step
-OKLCH ramp from four curve sliders, verify every step against every other in a WCAG 2.1 contrast
-matrix, preview how the ramp looks under colour-vision deficiency, see it applied to real UI
-components, and export it as tokens. Every number on the page is computed — nothing is faked.
+A dark-console colour workbench for designers and frontend engineers building interfaces for
+night shifts and low-light rooms (operations dashboards, transit concourses, late-reading tools).
+It generates an 11-step OKLCH tone scale from four mixer sliders, checks every foreground/background
+pair against WCAG 2.1, previews the ramp under colour-vision deficiency and on live UI specimens,
+and exports clean tokens — all locally in the browser, with no account and no network calls.
 
 ## What it is for
 
-- Design engineers and product designers building an accessible palette for a design system.
-- Frontend teams who need verified UI colour tokens with WCAG ratios they can trust.
-- Anyone who wants to check whether a ramp still separates steps for colour-blind users.
+- Building accessible accent ramps intended to sit on dark UI surfaces.
+- Checking WCAG contrast pairs quickly and pinning a pair to inspect text size thresholds.
+- Catching hue combinations that collapse under protanopia, deuteranopia, tritanopia or monochromacy.
 
-It is a single-page tool, not a design suite: there is one ramp at a time, no account, no cloud,
-and nothing leaves the browser.
+## Workspace layout
 
-## Page structure
+Unlike a long vertical spec sheet, Nightshift is arranged as a **persistent mixer rail + tabbed
+analysis deck**:
 
-| Section | Contents | Interactions |
+| Area | Contents | Interactions |
 | --- | --- | --- |
-| Header | Wordmark, five starter presets, colour-vision segmented control (Normal / Protanopia / Deuteranopia / Tritanopia / Mono), "Save palette", "Export Tokens" | Presets load their curve; the CVD control re-simulates every colour on the page; Save writes the current ramp to `localStorage` (button turns to "Saved" when the ramp is already stored); Export Tokens jumps to the export card |
-| 01 Ramp | Full-width 11-swatch strip (50 → 950) titled "OKLCH 11-step perceptual scale": each colour block carries the step, a copy affordance and white/black ratio badges; the hex and OKLCH `L C H` readout sit underneath, gamut-clamped steps marked with an asterisk | Click a swatch to copy its hex; a checkmark pops in for 1.4 s. The strip scrolls inside its card on narrow screens |
-| 02 Curve controls | Header with an editable **Scale name** input and Reset, then four tactile sliders — Base hue (0–360°), Peak chroma (0–0.30), Lightness contrast spread (0.40–0.80), Warm/cool hue shift (−30°–+30°) — each with a track painted from the real colour maths | Every drag rebuilds the ramp, graph, matrix, inspector and specimens at once; the name flows into exports and saved palettes, Reset and preset clicks restore the preset name |
-| 03 Lightness × chroma | SVG graph: the sRGB gamut slice at the base hue as an outline, the 11 steps plotted inside it; gamut-clamped steps carry a dashed ring. Footer line with the lightness range and clamp count | Updates live with the sliders |
-| 04 Contrast matrix | 12 × 12 grid: White, 50, 100, 200, 400, 500, 600, 700, 800, 900, 950 and Black as foreground against background, with the true `(L1 + 0.05) / (L2 + 0.05)` ratio in every cell. Header shows the WCAG formula and live pass counters | Filter (Show All / Passing AA ≥ 4.5 / Passing AAA ≥ 7.0) dims non-qualifying cells; click a cell to pin it to the inspector; the table scrolls inside its card |
-| 05 Pair inspector | The pinned pair's Foreground/Background cards (chip, name, OKLCH, copyable hex), its ratio, Normal 16px / Bold 18px / UI border 3:1 pass-fail badges, a live text preview and — under a simulation — the ratio the simulated colours reach | Swap FG / BG flips the pair; the inspector follows the pinned cell |
-| 06 Live specimen | Buttons, a status alert, a mini stat card and an input field, all coloured from the active ramp | The input is editable; everything re-colours with the ramp and the CVD mode |
-| 07 Export tokens | Code tabs (CSS Variables / Tailwind Config / Design Tokens JSON) with Copy and Download, plus the list of palettes saved in `localStorage` | CSS and Tailwind lines carry `/* oklch(…) */` annotations; Copy and Download act on the **true** palette (never the simulated preview); saved palettes can be reloaded or deleted, up to 12 |
+| Top toolbar (`Header.tsx`) | `Nightshift` wordmark with moon-and-steps brand mark, `Dark-UI palette bench` tag, compact CVD simulator (`Normal`, `Protan`, `Deutan`, `Tritan`, `Mono`), `Save mix`, `Export tokens` | Sticky on `lg:` and wider; CVD control is a roving-focus `radiogroup`; `Export tokens` switches the deck to the `Specimen & tokens` view, scrolls to the export card and flashes its outline |
+| Live tone scale (`RampSection.tsx`) | 11-swatch strip (50 → 950) titled `11-step OKLCH tone scale`; each swatch shows step number, white/black contrast pills, hex and OKLCH `L C H` (gamut-clamped steps marked `*`) | Click a swatch to copy its true hex (1.4s checkmark confirmation); horizontal scroll stays inside its card on narrow screens |
+| Left rail: signal presets (`PresetRail.tsx`) | Current bench mix summary card plus five starter presets (`Beacon Cyan`, `Lantern Amber`, `Signal Coral`, `Aurora Mint`, `Deep Iris`), each with `hue° · C` metadata and three ramp dots | Preset buttons use `aria-pressed`; selecting a preset resets custom naming and restores its curve for `Reset mix` |
+| Left rail: ramp mixer (`RampControls.tsx`) | Editable `Scale name` input, `Reset mix` button and four sliders: `Base hue` (0–360°), `Peak chroma` (0–0.30), `Lightness spread` (0.40–0.80), `Hue drift` (−30°–+30°) with tracks painted from the actual OKLCH maths | Sliders stay visible beside every tab, so adjusting a slider updates the ramp and the current tab simultaneously |
+| Tab 1: `Matrix & pairs` (default) | `ContrastMatrix` (White, 11 ramp steps, Black) beside `PairInspector` (pinned FG/BG cards, ratio, Normal 16px / Bold 18px / UI border checks, live preview and simulated ratio) | Filter (`All pairs` / `AA ≥ 4.5` / `AAA ≥ 7.0`); click a matrix cell to pin that pair in the inspector; `Flip FG / BG` swaps them |
+| Tab 2: `Gamut curve` | Large `Lightness × chroma slice` SVG chart showing the sRGB gamut outline at the base hue and the 11 ramp points (dashed rings for gamut-clamped steps) | Live with sliders and hue; scroll/zoom never clips the card |
+| Tab 3: `Specimen & tokens` | `Specimen` (`Beacon Ops UI` buttons, sync alert, open-watch-items stat card with bar shares, editable sector callsign input) beside `ExportPanel` (CSS variables / Tailwind `@theme` / DTCG JSON with Copy & Download, plus saved mixes stored in `localStorage`) | Specimen controls are interactive; exports always write the **true** ramp even while a CVD simulation is displayed |
+| Tabs ARIA | Real `tablist` / `tab` / `tabpanel` relationships via `Segmented` `idPrefix` + `getPanelId`, each tab controlling its own panel id and every panel labelled by its tab | ArrowLeft/ArrowRight/Home/End move focus and select tabs automatically; inactive panels are `hidden` so state inside specimens is preserved across switches |
+| Footer (`Footer.tsx`) | `Nightshift` mark and a note that ratios and CVD previews are computed locally | Static; contains no external links |
+
+On viewports below `lg` (1024px) the main column (tone scale + view tabs) is ordered above the preset
+and mixer cards so mobile and tablet visitors see colours immediately.
 
 ## Stack
 
-- React 19 + TypeScript (strict), Vite 8, `base: './'` for sub-path hosting; `npm run build` runs `tsc --noEmit && vite build`.
-- Tailwind CSS 4 (CSS-first): the chrome palette, fonts, shadow and keyframes are `@theme` tokens in `src/index.css`. The ramp is injected at runtime as `--s50` … `--s950`.
-- `lucide-react` for ten interface icons, `currentColor` at 14–20px. The brand glyph, graph, matrix and slider tracks are drawn in code.
-- Fonts self-hosted through Fontsource: Space Grotesk Variable, Inter Variable, JetBrains Mono Variable.
-- React state covers exactly: ramp params, CVD mode, pinned pair, matrix filter, export tab and the saved list. No router, no global store.
+- Vite 8 (`base: './'`, sourcemaps off), React 19, TypeScript strict (`tsc --noEmit && vite build`).
+- Tailwind CSS 4 via `@tailwindcss/vite`; dark console tokens in `@theme` in `src/index.css`
+  (`color-scheme: dark` so native scrollbars and form controls match).
+- Self-hosted variable fonts via `@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`,
+  `@fontsource-variable/jetbrains-mono`.
+- `lucide-react` (ISC).
+
+## Colour maths and contrast (`src/lib/`)
+
+- **OKLCH → sRGB**: Björn Ottosson's Oklab matrices and sRGB transfer function with gamut fitting
+  (`oklch.ts`); 11 steps generated with eased lightness, sine-hump chroma and linear hue drift
+  (`ramp.ts`).
+- **WCAG 2.1**: relative luminance and `(L1 + 0.05) / (L2 + 0.05)` contrast (`contrast.ts`); readable
+  ink per swatch via `inkFor` (`palette.ts`).
+- **Colour-vision simulation**: Viénot/Brettel/Mollon (1999) for protanopia/deuteranopia and Machado
+  et al. (2009) for tritanopia (`cvd.ts`), applied to every displayed swatch, slider track and status
+  pill — including dark-theme `--sim-pass` / `--sim-fail` pairs (`#34D399` on `#12382B` and `#FB7185` on
+  `#3D1A24`), which remain legible on dark surfaces. Exports always use un-simulated hex values.
+- **Persistence**: saved mixes (up to 12) stored in `localStorage` key `nightshift:palettes`.
 
 ## Run it
 
-Requires Node.js 20.19+ (Vite 8 needs `^20.19.0 || >=22.12.0`) and npm.
+Requires Node.js 20.19+ or 22.12+ and npm.
 
 ```bash
-cd templates/interactive-color-palette-contrast-lab
+cd collections/components/interactive-color-palette-contrast-lab
 npm install
-npm run dev      # local preview
-npm run build    # typecheck + production build to dist/
+npm run build    # tsc --noEmit + vite build to dist/
 ```
 
 From the repository root:
 
 ```bash
-npm run validate  # schema + structural checks
-npm run build     # gallery + every template
-npm run preview   # serve _site/
+npm run validate
+npm run build -- --slug components/interactive-color-palette-contrast-lab
+npm run screenshot -- --slug components/interactive-color-palette-contrast-lab
+npm run screenshot -- --slug components/interactive-color-palette-contrast-lab --check --verify-preview
+npm run check:gallery
 ```
-
-## How the colour maths works
-
-All of it lives in `src/lib/color/` and is plain TypeScript.
-
-- **OKLCH → sRGB** (`oklch.ts`): OKLCH is converted to Oklab, then to linear sRGB with the published matrices, then through the sRGB transfer curve. Out-of-gamut colours keep their lightness and hue while chroma is binary-searched down to the gamut edge (`fitGamut`, 18 iterations).
-- **WCAG 2.1 contrast** (`contrast.ts`): relative luminance `0.2126 R + 0.7152 G + 0.0722 B` from linear channels, ratio `(L1 + 0.05) / (L2 + 0.05)`. Ratios are always computed from the true 8-bit colour.
-- **Ramp** (`ramp.ts`): lightness runs from 0.975 at step 50 down by `spread` along a slightly eased curve (exponent 0.9); chroma follows a sine hump peaking at step 500 scaled by `Peak chroma`; hue drifts linearly from `hue − shift` to `hue + shift` across the ramp.
-- **Colour-vision simulation** (`cvd.ts`):
-  - Protanopia and deuteranopia follow Viénot, Brettel & Mollon (1999): the colour is expressed in Smith–Pokorny cone fundamentals, the missing cone's response is replaced by its projection onto the reduced plane, and the result is mapped back to RGB. White and neutral greys stay fixed.
-  - Tritanopia is not defined by Viénot et al. and the commonly copied single-matrix shortcut is visibly wrong for it (it shifts the white point), so this template uses the severity-1.0 matrix of Machado, Oliveira & Fernandes (2009) in linear RGB, which keeps the neutral axis fixed.
-  - Mono keeps only WCAG relative luminance.
-  - The simulation changes what is **displayed**. Every ratio, badge grade and export stays computed from the true palette; the inspector additionally shows the ratio the *simulated* pair reaches.
-
-## Content and placeholders
-
-- Every visible string, the five presets and the footer link live in `src/content.ts`, keyed by section. Swap the brand or copy there without touching a component.
-- The specimen product (`Fieldnote UI`), its copy and the stat values are fictional.
 
 ## Build history
 
-The first draft of this template was generated with a coding agent from a prompt copied from a
-commercial template gallery (VibeFather). That prompt is not in this repository: its licence does
-not allow redistribution, and the repository's [licensing policy](../../../docs/licensing.md) forbids
-committing it. The implementation under `src/` was written for this template; the brand, all copy,
-the five presets and the specimen content were authored fresh for this repository instead of
-reusing the gallery's demo content, and no source, copy, screenshot or artwork from the gallery is
-bundled. `prompt.md` was written afterwards from the finished implementation so the template can be
-reproduced without the third-party prompt. For these reasons `meta.json` declares the template as
-`inspired-by` the gallery page rather than `original`.
+- **2026-12-22 — initial build (historical record).** Topic and high-level direction came from a
+  prompt on the commercial template gallery VibeFather; that prompt was never stored, translated or
+  paraphrased in this repository, and the item was recorded as `inspired-by` with its source URL.
+  That initial version used a bright white Swiss-precision theme (`ChromaGrid`, preset `Studio
+  Indigo`) with five numbered sections (`01`–`07`) stacked vertically on a single long page, a preset
+  strip in the top header, and a footer `Template by VibeFather` link. Saved palettes were stored
+  under `chromagrid:palettes`.
+- **2026-12-25 — full original redesign (current `source.type: "original"`).** Rebuilt from a fresh
+  self-authored brief for night-shift / low-glare UI design (`Nightshift`, default `Beacon Cyan`
+  palette). Changed to a dark graphite/slate console theme with dark-tuned WCAG status colours (still
+  CVD-simulated); replaced the vertical 5-section page with a persistent left mixer/preset rail and
+  three tabbed analysis views (`Matrix & pairs` default, `Gamut curve`, `Specimen & tokens`) using
+  proper ARIA `tablist`/`tab`/`tabpanel` wiring; moved preset selection out of the header into rail
+  preset cards and redesigned the sliders into a vertical mixer card; rewrote all presets, specimen
+  copy (`Beacon Ops UI` replacing `Fieldnote UI`) and labels; removed all VibeFather links and credit
+  strings from UI, docs and metadata; renamed localStorage key to `nightshift:palettes` and export
+  comment brand to `Nightshift`; drew a new moon-and-tone-steps brand mark and favicon; updated
+  `source` to `{ "type": "original" }` (no `url`), removed the footer VibeFather link and stale
+  inspiration credit from `README.md`/`ASSETS.md`; rewrote `prompt.md` for this final build and
+  regenerated `preview.webp`. The colour-science libraries (`src/lib/color/*`, contrast, tokens,
+  storage plumbing) were retained unchanged in logic because they implement published open standards.
 
-## Assets and credit
+## Assets and licensing
 
-- Fonts: Space Grotesk, Inter and JetBrains Mono (variable) via Fontsource (SIL Open Font License 1.1). See `ASSETS.md`.
-- Icons: Lucide (`lucide-react`, ISC).
-- Brand glyph, favicon, lightness × chroma graph, contrast matrix, slider tracks and specimen: drawn in code (SVG/CSS, MIT, this repository).
-- Colour-science references (cited, not bundled): Ottosson's Oklab, the W3C WCAG 2.1 contrast definition, Viénot/Brettel/Mollon 1999 and Machado et al. 2009 — see `ASSETS.md`.
-- Inspiration credit: the [VibeFather template page](https://vibefather.ai/t/interactive-color-palette-contrast-lab) is linked in the footer; nothing from it is bundled.
-- `preview.webp` is a 1440×900 screenshot of the built page.
+- Fonts: Space Grotesk, Inter, JetBrains Mono (variable) via Fontsource (SIL Open Font License 1.1).
+- Icons: `lucide-react` (ISC).
+- Brand glyph, favicon, gamut SVG, matrix and UI specimens: code-drawn for this repository (MIT).
+- Colour-science references (cited, not bundled): Oklab (Ottosson 2020), WCAG 2.1 SC 1.4.3 (W3C),
+  Viénot/Brettel/Mollon 1999 and Machado et al. 2009 — listed in [ASSETS.md](ASSETS.md).
+- `preview.webp` is a 1440×900 screenshot of this build.
 
 ## Known limits
 
-- One ramp at a time; there is no multi-ramp comparison, no import of an existing palette and no editing of individual steps.
-- The simulation is a model of dichromatic vision, not a calibrated reproduction. Display calibration, viewing conditions and individual variation are all outside its scope; use it to catch confusions, not to certify accessibility.
-- Saved palettes live only in this browser's `localStorage`; clearing site data removes them, and there is no export or sync of the saved list.
-- The matrix covers ten ramp steps (all except 300) plus the two neutrals rather than all 11 steps, so the 12×12 grid stays readable; step 300 is still in the ramp strip, the graph and the exports.
-- On phones the ramp strip and the matrix scroll inside their cards; the 12×12 matrix is best used on a tablet or desktop.
-- The copy-to-clipboard checkmark is a visual confirmation only; if the Clipboard API is blocked the fallback may fail silently.
+- One active ramp at a time; no multi-ramp diff or external `.ase`/palette import.
+- Colour-vision simulation models dichromacy and is a screening aid, not a calibrated accessibility
+  certification.
+- Saved mixes live in browser `localStorage` only (max 12) and are not synced to the cloud.
