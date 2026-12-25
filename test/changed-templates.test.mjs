@@ -25,7 +25,7 @@ test('changes outside item folders or to folder READMEs select nothing', () => {
     [
       'docs/template-spec.md',
       'README.md',
-      'README.zh-CN.md',
+      'README.en.md',
       '.github/CODEOWNERS',
       'collections/README.md',
       'collections/templates/README.md',

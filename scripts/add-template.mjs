@@ -460,7 +460,7 @@ async function openPullRequest(ask, options, answers) {
       '--',
       `collections/${options.type}/${options.slug}`,
       'README.md',
-      'README.zh-CN.md',
+      'README.en.md',
       '.github/dependabot.yml',
     ],
     'could not stage the item and synced files',
@@ -645,7 +645,7 @@ function summarize(options, report) {
   console.log('\n▸ Summary');
   console.log(`  item:      collections/${options.type}/${options.slug}/`);
   console.log(`  preview:   collections/${options.type}/${options.slug}/preview.webp (1440×900)`);
-  console.log(`  showcase:  README.md + README.zh-CN.md + .github/dependabot.yml synced`);
+  console.log(`  showcase:  README.md + README.en.md + .github/dependabot.yml synced`);
   console.log(`  validate:  ✓ ${report.count} item(s), 0 errors`);
 }
 

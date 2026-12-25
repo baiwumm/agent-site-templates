@@ -186,13 +186,13 @@ test('README showcase check never requires or scans per-item table rows', () => 
   );
   const readme = (locale) =>
     `${SHOWCASE_START}\n${renderShowcase(records, locale)}\n${SHOWCASE_END}\n\nSee [notes](collections/ghost/x/).\n`;
-  writeFileSync(path.join(root, 'README.md'), readme('en'));
-  writeFileSync(path.join(root, 'README.zh-CN.md'), readme('zh'));
+  writeFileSync(path.join(root, 'README.md'), readme('zh'));
+  writeFileSync(path.join(root, 'README.en.md'), readme('en'));
   assert.deepEqual(validateRepository({ baseDir: root, readmeDir: root, checkReadmeIndex: true }).errors, []);
 
   writeTemplate(root, 'second-template');
   const stale = validateRepository({ baseDir: root, readmeDir: root, checkReadmeIndex: true });
-  assert.match(stale.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
+  assert.match(stale.errors.join('\n'), /README\.en\.md template index \(showcase\) is out of date/);
 });
 
 test('models is optional and accepts initial-build host:model entries', () => {

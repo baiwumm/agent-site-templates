@@ -109,7 +109,7 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 
 - 分支：`<type>/<slug>`；commit scope 用 `templates` / `components` / `motion` / `styles`，例如 `feat(motion): add liquid-ripple-hover`。
 - AI 参与提交必须按 `ai-commit-trailer` 写 `Co-authored-by` 与 `Assisted-by`，先过 `normalize.mjs check --require-assisted-by`（exit 0）。
-- `npm run sync` 后提交 `README.md`、`README.zh-CN.md` 和（如项目型目录有变化）`.github/dependabot.yml`。
+- `npm run sync` 后提交 `README.md`（中文默认）、`README.en.md`（英文）和（如项目型目录有变化）`.github/dependabot.yml`。
 - CI 用 `scripts/changed-templates.mjs` 识别 `collections/<type>/<slug>/` 下的改动并输出 `<type>/<slug>` 列表，只构建/截图/渲染检查受影响的条目；共享脚本、`site/`、`schema/`、workflow 改动及 `main` 推送会全量构建并检查所有演示。通过后 deploy 任务发布 `_site/` 到 GitHub Pages。
 
 ## 6. 站点产物与扩展新分类
