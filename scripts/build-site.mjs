@@ -268,7 +268,7 @@ function main() {
     writeFileSync(path.join(OUTPUT_DIR, '404.html'), notFoundHtml);
   }
 
-  for (const asset of ['styles.css', 'app.js']) {
+  for (const asset of ['styles.css', 'app.js', 'prompt-markdown.js']) {
     copyFileSync(path.join(SITE_DIR, asset), path.join(OUTPUT_DIR, asset));
   }
 
@@ -398,6 +398,7 @@ function renderAndWrite(pageTemplate, options) {
     ACTIVE_MOTION: activeType === 'motion' ? ' aria-current="page"' : '',
     ACTIVE_STYLES: activeType === 'styles' ? ' aria-current="page"' : '',
     PAGE_MAIN: pageMain,
+    PROMPT_DIALOG_HTML: renderPromptDialog(locale),
   };
 
   const html = applyTokens(pageTemplate, tokens);
@@ -1004,13 +1005,22 @@ export function renderCard(item, { locale, styleBase, relatedCountByStyle, relat
                 </div>`
       : '';
 
-  return `
-            <article class="template-card"${item.featured ? ' data-featured="true"' : ''} data-type="${escapeHtml(item.type)}" data-category="${escapeHtml(item.category ?? '')}" data-style="${escapeHtml(item.styleTag ?? '')}" data-search="${escapeHtml(searchText)}"${canHover ? ` data-live-preview="${escapeHtml(demoHref)}"` : ''}>
-              <a class="template-card__media" href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(openDemo)}">
+  const mediaInner = `
                 <span class="type-badge type-badge--${escapeHtml(item.type)}">${escapeHtml(locale.typeLabels[item.type])}</span>
                 ${item.featured ? `<span class="template-card__flag template-card__flag--right">${escapeHtml(labels.featured)}</span>` : ''}
-                <img src="${escapeHtml(previewHref)}" alt="${escapeHtml(previewAlt)}" loading="lazy" decoding="async" width="1440" height="900" />
-              </a>
+                <img src="${escapeHtml(previewHref)}" alt="${escapeHtml(previewAlt)}" loading="lazy" decoding="async" width="1440" height="900" />`;
+  const mediaLink = `<a class="template-card__media" href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(openDemo)}">${mediaInner}
+              </a>`;
+  const mediaHtml = canHover
+    ? `<div class="template-card__stage">
+                ${mediaLink}
+                <button class="template-card__live-toggle" type="button" data-live-toggle aria-pressed="false" title="${escapeHtml(labels.live_toggle_off_title)}" data-title-off="${escapeHtml(labels.live_toggle_off_title)}" data-title-on="${escapeHtml(labels.live_toggle_on_title)}" data-frame-title="${escapeHtml(item.title)}">${escapeHtml(labels.live_toggle)}</button>
+              </div>`
+    : mediaLink;
+
+  return `
+            <article class="template-card"${item.featured ? ' data-featured="true"' : ''} data-type="${escapeHtml(item.type)}" data-category="${escapeHtml(item.category ?? '')}" data-style="${escapeHtml(item.styleTag ?? '')}" data-search="${escapeHtml(searchText)}"${canHover ? ` data-live-preview="${escapeHtml(demoHref)}"` : ''}>
+              ${mediaHtml}
               <div class="template-card__body">
                 <div class="template-card__meta">
                   <span class="template-card__meta-left">
@@ -1027,11 +1037,38 @@ export function renderCard(item, { locale, styleBase, relatedCountByStyle, relat
                 <div class="template-card__links">
                   <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(labels.live)}</a>
                   <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.source)}<span class="sr-only"> (${escapeHtml(labels.new_window)})</span></a>
-                  <a href="${escapeHtml(item.promptUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.prompt)}<span class="sr-only"> (${escapeHtml(labels.new_window)})</span></a>
+                  <button class="card-prompt-open" type="button" data-prompt-open data-prompt-url="${escapeHtml(promptFetchUrl)}" data-prompt-github="${escapeHtml(item.promptUrl)}" data-prompt-title="${escapeHtml(item.title)}" aria-haspopup="dialog">${escapeHtml(labels.prompt)}<span class="sr-only"> — ${escapeHtml(item.title)}</span></button>
                   <button class="card-copy" type="button" data-copy-url="${escapeHtml(promptFetchUrl)}" data-label="${escapeHtml(labels.copy_prompt)}" data-copied-label="${escapeHtml(labels.copied)}" data-error-label="${escapeHtml(labels.copy_failed)}">${escapeHtml(labels.copy_prompt)}</button>${modelsHtml}
                 </div>${styleActions}
               </div>
             </article>`;
+}
+
+function renderPromptDialog(locale) {
+  const labels = locale.messages.gallery;
+  return `<dialog class="prompt-drawer" id="prompt-drawer" aria-labelledby="prompt-drawer-title" data-loading-label="${escapeHtml(labels.prompt_loading)}" data-error-label="${escapeHtml(labels.prompt_load_failed)}" data-retry-label="${escapeHtml(labels.prompt_retry)}" data-stats-template="${escapeHtml(labels.prompt_stats)}">
+      <div class="prompt-drawer__bar">
+        <div class="prompt-drawer__heading">
+          <p class="eyebrow">${escapeHtml(labels.prompt)}</p>
+          <h2 class="prompt-drawer__title" id="prompt-drawer-title"></h2>
+          <p class="prompt-drawer__meta" id="prompt-drawer-meta"></p>
+        </div>
+        <button class="prompt-drawer__close" type="button" data-prompt-close aria-label="${escapeHtml(labels.prompt_close)}" title="${escapeHtml(labels.prompt_close)}">×</button>
+      </div>
+      <div class="prompt-drawer__toolbar">
+        <div class="prompt-drawer__modes" role="group" aria-label="${escapeHtml(labels.prompt_view_label)}">
+          <button class="prompt-mode is-active" type="button" data-prompt-mode="preview" aria-pressed="true">${escapeHtml(labels.prompt_mode_preview)}</button>
+          <button class="prompt-mode" type="button" data-prompt-mode="raw" aria-pressed="false">${escapeHtml(labels.prompt_mode_raw)}</button>
+        </div>
+        <a class="prompt-drawer__github" href="" target="_blank" rel="noreferrer" data-prompt-github>${escapeHtml(labels.prompt_github)}<span class="sr-only"> (${escapeHtml(labels.new_window)})</span></a>
+      </div>
+      <div class="prompt-drawer__body" id="prompt-drawer-body" data-prompt-body tabindex="0"></div>
+      <div class="prompt-drawer__footer">
+        <button class="button button--small prompt-drawer__copy" type="button" data-prompt-copy data-label="${escapeHtml(labels.copy_prompt)}" data-copied-label="${escapeHtml(labels.copied)}" data-error-label="${escapeHtml(labels.copy_failed)}">${escapeHtml(labels.copy_prompt)}</button>
+        <a class="prompt-drawer__download" href="" download="prompt.md" data-prompt-download>${escapeHtml(labels.prompt_download)}</a>
+        <button class="card-copy prompt-drawer__retry" type="button" data-prompt-retry hidden>${escapeHtml(labels.prompt_retry)}</button>
+      </div>
+    </dialog>`;
 }
 
 function renderEmptyState(locale) {

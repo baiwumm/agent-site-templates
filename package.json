@@ -28,7 +28,7 @@
   },
   "scripts": {
     "validate": "node scripts/validate.mjs",
-    "test": "node --test test/validate.test.mjs test/schema-consistency.test.mjs test/validation-rules.test.mjs test/changed-templates.test.mjs test/readme-index.test.mjs test/tailwind-classes.test.mjs test/model-brands.test.mjs test/dependabot.test.mjs test/build-site.test.mjs test/repo-hygiene.test.mjs",
+    "test": "node --test test/validate.test.mjs test/schema-consistency.test.mjs test/validation-rules.test.mjs test/changed-templates.test.mjs test/readme-index.test.mjs test/tailwind-classes.test.mjs test/model-brands.test.mjs test/dependabot.test.mjs test/build-site.test.mjs test/prompt-markdown.test.mjs test/repo-hygiene.test.mjs",
     "build": "node scripts/build-site.mjs",
     "screenshot": "node scripts/screenshot.mjs",
     "check:gallery": "node scripts/check-gallery.mjs",

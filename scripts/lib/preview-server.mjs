@@ -53,7 +53,10 @@ export function createPreviewServer(rootDir, { host = '127.0.0.1' } = {}) {
       // GitHub Pages redirects /<dir> to /<dir>/; mirror it so relative asset paths
       // resolve the same way locally as they do in production.
       if (targetStat?.isDirectory() && !requestUrl.pathname.endsWith('/')) {
-        response.writeHead(301, { Location: `${requestUrl.pathname}/${requestUrl.search}` });
+        response.writeHead(301, {
+          Location: `${requestUrl.pathname}/${requestUrl.search}`,
+          'Access-Control-Allow-Origin': '*',
+        });
         response.end();
         return;
       }
@@ -71,6 +74,7 @@ export function createPreviewServer(rootDir, { host = '127.0.0.1' } = {}) {
           response.writeHead(404, {
             'Content-Type': 'text/html; charset=utf-8',
             'Cache-Control': 'no-store',
+            'Access-Control-Allow-Origin': '*',
           });
           createReadStream(notFound).pipe(response);
           return;
@@ -84,6 +88,9 @@ export function createPreviewServer(rootDir, { host = '127.0.0.1' } = {}) {
       response.writeHead(200, {
         'Content-Type': MIME_TYPES[extension] ?? 'application/octet-stream',
         'Cache-Control': 'no-store',
+        // GitHub Pages sends ACAO:* on every response; sandboxed iframes (opaque origin)
+        // rely on it to load Vite ES modules and crossorigin stylesheets via CORS.
+        'Access-Control-Allow-Origin': '*',
       });
       createReadStream(target).pipe(response);
     } catch (error) {
