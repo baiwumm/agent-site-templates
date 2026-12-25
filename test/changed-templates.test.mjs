@@ -3,33 +3,56 @@ import { test } from 'node:test';
 
 import { classifyChanges } from '../scripts/changed-templates.mjs';
 
-const existingSlugs = new Set(['aurora-landing', 'orbit-studio']);
+const existingIds = new Set(['templates/aurora-landing', 'components/orbit-slider']);
 
-test('changes inside template folders select only those templates', () => {
+test('changes inside collections/<type>/<slug> select only those items as type/slug ids', () => {
   const result = classifyChanges(
-    ['templates/orbit-studio/src/main.tsx', 'templates/aurora-landing/meta.json', 'docs/workflow.md'],
-    { existingSlugs },
+    [
+      'collections/components/orbit-slider/src/main.tsx',
+      'collections/templates/aurora-landing/meta.json',
+      'docs/workflow.md',
+    ],
+    { existingIds },
   );
-  assert.deepEqual(result, { mode: 'changed', slugs: ['aurora-landing', 'orbit-studio'] });
+  assert.deepEqual(result, {
+    mode: 'changed',
+    slugs: ['components/orbit-slider', 'templates/aurora-landing'],
+  });
 });
 
-test('changes outside template folders that do not affect builds select nothing', () => {
+test('changes outside item folders or to folder READMEs select nothing', () => {
   const result = classifyChanges(
-    ['docs/template-spec.md', 'README.md', 'README.zh-CN.md', '.github/CODEOWNERS', 'templates/README.md'],
-    { existingSlugs },
+    [
+      'docs/template-spec.md',
+      'README.md',
+      'README.zh-CN.md',
+      '.github/CODEOWNERS',
+      'collections/README.md',
+      'collections/templates/README.md',
+      'templates/old-layout/index.html',
+    ],
+    { existingIds },
   );
   assert.deepEqual(result, { mode: 'changed', slugs: [] });
 });
 
-test('a deleted template folder has nothing to build', () => {
-  const result = classifyChanges(['templates/removed-template/index.html', 'templates/removed-template/meta.json'], {
-    existingSlugs,
+test('an unknown type directory does not match item targets', () => {
+  const result = classifyChanges(['collections/blocks/hero/index.html'], {
+    existingIds: new Set(['blocks/hero']),
   });
   assert.deepEqual(result, { mode: 'changed', slugs: [] });
 });
 
+test('a deleted item folder has nothing to build', () => {
+  const result = classifyChanges(
+    ['collections/motion/removed-motion/index.html', 'collections/motion/removed-motion/meta.json'],
+    { existingIds },
+  );
+  assert.deepEqual(result, { mode: 'changed', slugs: [] });
+});
+
 test('shared build inputs trigger a full build', () => {
-  for (const path of [
+  for (const filePath of [
     'scripts/build-site.mjs',
     'site/locales/zh.mjs',
     'site/app.js',
@@ -39,9 +62,9 @@ test('shared build inputs trigger a full build', () => {
     'package-lock.json',
   ]) {
     assert.deepEqual(
-      classifyChanges([path, 'templates/aurora-landing/index.html'], { existingSlugs }),
+      classifyChanges([filePath, 'collections/templates/aurora-landing/index.html'], { existingIds }),
       { mode: 'all', slugs: [] },
-      `${path} should trigger a full build`,
+      `${filePath} should trigger a full build`,
     );
   }
 });

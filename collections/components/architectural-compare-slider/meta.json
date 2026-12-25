@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schema/template.schema.json",
+  "type": "components",
+  "slug": "architectural-compare-slider",
+  "title": "Casa Meridiana — Before & After Compare Slider",
+  "description": "A gallery-stage before/after comparison frame on warm alabaster, with three code-drawn architectural artwork pairs, spring-smoothed scrubbing, keyboard control and soft Web Audio detents.",
+  "category": "widgets",
+  "style": "editorial",
+  "tags": [
+    "before-after",
+    "compare-slider",
+    "architecture",
+    "inline-svg",
+    "web-audio",
+    "editorial",
+    "tailwindcss",
+    "react"
+  ],
+  "createdAt": "2026-12-24",
+  "stack": [
+    "vite",
+    "react",
+    "typescript",
+    "tailwindcss",
+    "web-audio",
+    "inline-svg"
+  ],
+  "models": [
+    "WorkBuddy:Kimi K3.2 Flash"
+  ],
+  "source": {
+    "type": "inspired-by",
+    "url": "https://vibefather.ai/t/editorial-before-after-compare-slider"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "buildOutput": "dist"
+}

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { validateRepository, validateTemplate } from '../scripts/lib/repo.mjs';
+import { validateItem, validateRepository } from '../scripts/lib/repo.mjs';
 import {
   SHOWCASE_END,
   SHOWCASE_START,
@@ -16,16 +16,14 @@ import { makeTemplatesDir, writeTemplate } from './helpers.mjs';
 
 function fixtureRepo() {
   const root = makeTemplatesDir();
-  const baseDir = path.join(root, 'templates');
-  mkdirSync(baseDir, { recursive: true });
-  writeTemplate(baseDir, 'fixture-a');
-  writeTemplate(baseDir, 'fixture-b', { meta: { featured: true, createdAt: '2026-01-02' } });
+  writeTemplate(root, 'fixture-a');
+  writeTemplate(root, 'fixture-b', { meta: { featured: true, createdAt: '2026-01-02' } });
 
-  const records = validateRepository({ baseDir, checkReadmeIndex: false }).results.map(
+  const records = validateRepository({ baseDir: root, checkReadmeIndex: false }).results.map(
     (result) => result.meta,
   );
 
-  return { root, baseDir, records };
+  return { root, baseDir: root, records };
 }
 
 function readmeContent(records, locale) {
@@ -45,17 +43,15 @@ test('a fresh generated showcase passes the repository check', () => {
   assert.deepEqual(report.errors, []);
 });
 
-test('the showcase pins the gallery homepage, not the newest template', () => {
+test('the showcase pins the gallery homepage and per-type counts, not the newest item', () => {
   const { records } = fixtureRepo();
   const showcase = renderShowcase(records, 'en');
 
-  // The hero image is a committed site screenshot and the caption tracks the count;
-  // neither may drift when a new template is merged.
   assert.match(showcase, /src="docs\/assets\/site-hero\.png"/);
-  assert.match(showcase, /href="https:\/\/templates\.baiwumm\.com\/"/);
-  assert.match(showcase, /2 templates, live on GitHub Pages/);
-  assert.doesNotMatch(showcase, /templates\/fixture-[ab]/);
-  assert.match(renderShowcase(records, 'zh'), /2 个模板/);
+  assert.match(showcase, /href="https:\/\/vibe\.baiwumm\.com\/"/);
+  assert.match(showcase, /2 templates · 0 components · 0 motion · 0 styles, live on GitHub Pages/);
+  assert.doesNotMatch(showcase, /collections\/.*fixture-[ab]/);
+  assert.match(renderShowcase(records, 'zh'), /2 个模板 · 0 个组件/);
 });
 
 test('a stale generated showcase fails with a sync hint', () => {
@@ -70,7 +66,7 @@ test('a stale generated showcase fails with a sync hint', () => {
   assert.match(report.errors.join('\n'), /README\.md template index .* is out of date; run "npm run sync"/);
   assert.doesNotMatch(report.errors.join('\n'), /README\.zh-CN\.md template index/);
 
-  writeTemplate(baseDir, 'fixture-c');
+  writeTemplate(root, 'fixture-c', { type: 'components' });
   const drifted = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
   assert.match(drifted.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
 });
@@ -90,14 +86,11 @@ test('syncReadmeIndex repairs a stale showcase and is idempotent', () => {
   assert.equal(readFileSync(path.join(root, 'README.md'), 'utf8'), readmeContent(records, 'en'));
 });
 
-test('READMEs with a fresh showcase need no per-template rows and are not scanned for stale rows', () => {
+test('READMEs with a fresh showcase need no per-item rows and are not scanned for stale rows', () => {
   const { root, baseDir, records } = fixtureRepo();
   writeReadmes(root, records);
-  const extraLine = '\nSee [templates/listed-somewhere](templates/ghost-template/) for notes.\n';
-  writeFileSync(
-    path.join(root, 'README.zh-CN.md'),
-    readmeContent(records, 'zh') + extraLine,
-  );
+  const extraLine = '\nSee [notes](collections/ghost/listed-somewhere/) for notes.\n';
+  writeFileSync(path.join(root, 'README.zh-CN.md'), readmeContent(records, 'zh') + extraLine);
 
   const report = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
   assert.deepEqual(report.errors, []);
@@ -124,10 +117,10 @@ test('previewOptional downgrades a missing preview to a warning', () => {
   writeTemplate(baseDir, 'bootstrap-strict', { omit: ['preview.png'] });
   writeTemplate(baseDir, 'bootstrap-optional', { omit: ['preview.png'] });
 
-  const strict = validateTemplate('bootstrap-strict', baseDir);
+  const strict = validateItem({ slug: 'bootstrap-strict', baseDir });
   assert.match(strict.errors.join('\n'), /preview image not found/);
 
-  const optional = validateTemplate('bootstrap-optional', baseDir, { previewOptional: true });
+  const optional = validateItem({ slug: 'bootstrap-optional', baseDir, previewOptional: true });
   assert.deepEqual(optional.errors, []);
   assert.match(optional.warnings.join('\n'), /preview image not found: .*npm run screenshot/);
 

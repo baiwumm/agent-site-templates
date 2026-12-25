@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../schema/template.schema.json",
+  "type": "templates",
+  "slug": "aurora-coming-soon",
+  "title": "Aurora Coming Soon — Ferrywheel Launch Page",
+  "description": "A single-screen dark coming-soon page for a fictional product: drifting CSS aurora, live countdown, local-only email capture, three feature chips and a quiet micro-footer.",
+  "category": "landing-page",
+  "style": "aurora",
+  "tags": [
+    "coming-soon",
+    "countdown",
+    "email-capture",
+    "aurora",
+    "dark"
+  ],
+  "createdAt": "2026-12-21",
+  "stack": [
+    "vite",
+    "react",
+    "typescript",
+    "tailwindcss",
+    "motion"
+  ],
+  "models": [
+    "WorkBuddy:DeepSeek-V4.1-Flash"
+  ],
+  "source": {
+    "type": "inspired-by",
+    "url": "https://vibefather.ai/t/coming-soon-page"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "buildOutput": "dist"
+}

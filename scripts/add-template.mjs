@@ -14,16 +14,18 @@ import readline from 'node:readline/promises';
 import { tmpdir } from 'node:os';
 
 import {
-  CATEGORIES,
+  CATEGORIES_BY_TYPE,
   CATEGORY_LABELS,
+  ITEM_TYPES,
   LICENSES,
   REPO_ROOT,
   RESERVED_SLUGS,
   SLUG_RE,
-  TEMPLATES_DIR,
+  SUGGESTED_STYLES,
   validateRepository,
 } from './lib/repo.mjs';
 import { syncReadmeIndex } from './lib/readme-index.mjs';
+import { syncDependabot } from './lib/dependabot.mjs';
 
 const SKILL_NORMALIZE = path.join(REPO_ROOT, '.agents', 'skills', 'ai-commit-trailer', 'scripts', 'normalize.mjs');
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -42,10 +44,11 @@ async function main() {
     preflight(options);
     await initTemplate(ask, options);
     syncIndex(options);
-    runNpm(['run', 'build', '--', '--slug', options.slug], 'build');
-    runNpm(['run', 'screenshot', '--', '--slug', options.slug], 'screenshot');
+    const target = `${options.type}/${options.slug}`;
+    runNpm(['run', 'build', '--', '--slug', target], 'build');
+    runNpm(['run', 'screenshot', '--', '--slug', target], 'screenshot');
     // Rebuild so the fresh preview lands in _site/previews and the local gallery is complete.
-    runNpm(['run', 'build', '--', '--slug', options.slug], 'rebuild');
+    runNpm(['run', 'build', '--', '--slug', target], 'rebuild');
     const report = check(options);
     const answers = await review(ask, options);
     summarize(options, report);
@@ -86,14 +89,27 @@ function makeAsker(rl) {
   };
 }
 
+function itemSourceDir(options) {
+  return path.join(REPO_ROOT, 'collections', options.type, options.slug);
+}
+
+function branchNameFor(options) {
+  return `${options.type}/${options.slug}`;
+}
+
 function parseArgs(argv) {
-  const options = { slug: null, noPr: false, assistedBy: null, models: null };
+  const options = { type: null, slug: null, noPr: false, assistedBy: null, models: null };
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
 
     if (argument === '--no-pr') {
       options.noPr = true;
+    } else if (argument === '--type' && argv[index + 1]) {
+      options.type = argv[index + 1];
+      index += 1;
+    } else if (argument.startsWith('--type=')) {
+      options.type = argument.slice('--type='.length);
     } else if (argument === '--assisted-by' && argv[index + 1]) {
       options.assistedBy = argv[index + 1];
       index += 1;
@@ -106,18 +122,30 @@ function parseArgs(argv) {
       options.models = parseModelsList(argument.slice('--models='.length));
     } else if (argument === '--help' || argument === '-h') {
       console.log(
-        'Usage: npm run add -- <template-slug> [--no-pr] [--assisted-by <host:model>] [--models <host:model,...>]',
+        'Usage: npm run add -- <type>/<slug> [--no-pr] [--assisted-by <host:model>] [--models <host:model,...>]',
       );
       process.exit(0);
     } else if (!options.slug) {
-      options.slug = argument;
+      if (argument.includes('/')) {
+        const [type, slug] = argument.split('/');
+        options.type = type;
+        options.slug = slug ?? '';
+      } else {
+        options.slug = argument;
+      }
     } else {
       throw new Error(`unexpected argument "${argument}"`);
     }
   }
 
   if (!options.slug) {
-    throw new Error('pass the template slug: npm run add -- <template-slug>');
+    throw new Error('pass the item target: npm run add -- <type>/<slug>');
+  }
+
+  options.type ??= 'templates';
+
+  if (!ITEM_TYPES.includes(options.type)) {
+    throw new Error(`type "${options.type}" must be one of: ${ITEM_TYPES.join(', ')}`);
   }
 
   if (!SLUG_RE.test(options.slug)) {
@@ -136,34 +164,35 @@ function parseArgs(argv) {
 }
 
 function preflight(options) {
-  const templateDir = path.join(TEMPLATES_DIR, options.slug);
+  const templateDir = itemSourceDir(options);
+  const expectedBranch = branchNameFor(options);
 
   if (existsSync(templateDir) && !statSync(templateDir).isDirectory()) {
-    throw new Error(`templates/${options.slug} exists but is not a directory`);
+    throw new Error(`collections/${options.type}/${options.slug} exists but is not a directory`);
   }
 
   git(['rev-parse', '--git-dir'], 'must run inside the git repository');
 
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD'], 'could not read the current branch').trim();
 
-  if (branch !== 'main' && branch !== `template/${options.slug}`) {
+  if (branch !== 'main' && branch !== expectedBranch) {
     throw new Error(
-      `current branch is "${branch}"; run from "main" (or resume "template/${options.slug}")`,
+      `current branch is "${branch}"; run from "main" (or resume "${expectedBranch}")`,
     );
   }
 
-  console.log(`▸ templates/${options.slug} (branch: ${branch})`);
+  console.log(`▸ collections/${options.type}/${options.slug} (branch: ${branch})`);
 }
 
 // ---------------------------------------------------------------- 1. init
 
 async function initTemplate(ask, options) {
-  const templateDir = path.join(TEMPLATES_DIR, options.slug);
+  const templateDir = itemSourceDir(options);
   const metaPath = path.join(templateDir, 'meta.json');
 
   if (!existsSync(templateDir)) {
     mkdirSync(templateDir, { recursive: true });
-    console.log('  created templates/' + options.slug + '/');
+    console.log('  created collections/' + options.type + '/' + options.slug + '/');
   }
 
   let meta = {};
@@ -172,7 +201,7 @@ async function initTemplate(ask, options) {
     try {
       meta = JSON.parse(readFileSync(metaPath, 'utf8'));
     } catch (error) {
-      throw new Error(`templates/${options.slug}/meta.json is not valid JSON: ${error.message}`);
+      throw new Error(`collections/${options.type}/${options.slug}/meta.json is not valid JSON: ${error.message}`);
     }
     console.log('  meta.json exists; filling missing fields only');
   } else {
@@ -181,11 +210,15 @@ async function initTemplate(ask, options) {
 
   const isProject = isProjectTemplate(templateDir);
 
+  meta.type = options.type;
   meta.slug = options.slug;
   meta.title ??= await askDefault(ask, 'Title', titleCase(options.slug));
   meta.description ??= await askDescription(ask);
-  meta.category ??= await askCategory(ask);
-  meta.tags ??= [meta.category ?? 'other'];
+  if (options.type !== 'styles') {
+    meta.category ??= await askCategory(ask, options.type);
+  }
+  meta.style ??= await askStyle(ask, options.type === 'styles' ? options.slug : null);
+  meta.tags ??= [meta.category ?? meta.type];
   meta.stack ??= inferStack(templateDir, isProject);
   if (!meta.models) {
     const fromAssisted = options.assistedBy?.trim();
@@ -203,11 +236,13 @@ async function initTemplate(ask, options) {
 
   // Field order mirrors docs/template-spec.md examples.
   const ordered = {
-    $schema: '../../schema/template.schema.json',
+    $schema: '../../../schema/template.schema.json',
+    type: meta.type,
     slug: meta.slug,
     title: meta.title,
     description: meta.description,
-    category: meta.category,
+    ...(meta.category ? { category: meta.category } : {}),
+    style: meta.style,
     tags: meta.tags,
     createdAt: meta.createdAt,
     ...(meta.updatedAt ? { updatedAt: meta.updatedAt } : {}),
@@ -232,6 +267,28 @@ async function initTemplate(ask, options) {
   if (!existsSync(path.join(templateDir, 'prompt.md'))) {
     writeFileSync(path.join(templateDir, 'prompt.md'), templatePromptSkeleton(meta));
     console.log('  wrote prompt.md skeleton (final brief comes after acceptance)');
+  }
+
+  if (meta.type === 'styles') {
+    if (!existsSync(path.join(templateDir, 'DESIGN.md'))) {
+      writeFileSync(
+        path.join(templateDir, 'DESIGN.md'),
+        `# Design system — ${meta.title}\n\n` +
+          `> Replace this scaffold with your original design language specification before opening a PR.\n\n` +
+          `## Overview\n\nDescribe the aesthetic principles, visual tone, and intended UI surfaces for ${meta.title}. ` +
+          `Write this specification in your own words; never copy a third-party DESIGN.md.\n\n` +
+          `## Colors\n\nDocument every background, surface, text, border, and accent token with hex values and usage rules.\n\n` +
+          `## Typography\n\nDocument display, body, and mono font stacks, weights, sizes, and line heights.\n\n` +
+          `## Spacing & layout\n\nDocument the base spacing unit, container widths, grid columns, and breakpoints.\n\n` +
+          `## Shape, elevation & motion\n\nDocument radii, borders, shadows, easing curves, durations, and reduced-motion behavior.\n`,
+      );
+    }
+    if (!existsSync(path.join(templateDir, 'tokens.json'))) {
+      writeFileSync(
+        path.join(templateDir, 'tokens.json'),
+        `${JSON.stringify({ color: { paper: '#FFFFFF', ink: '#15120F', accent: '#C7371D' }, font: { sans: 'system-ui, sans-serif' }, radius: { base: '0px' }, spacing: { unit: '8px' } }, null, 2)}\n`,
+      );
+    }
   }
 }
 
@@ -305,20 +362,29 @@ function listFiles(dir) {
 // ---------------------------------------------------------------- 2. sync + build + check
 
 function syncIndex(options) {
-  console.log('\n▸ Syncing the README showcase index');
-  const report = validateRepository({ checkReadmeIndex: false, previewOptionalSlugs: [options.slug] });
+  console.log('\n▸ Syncing README showcase and dependabot.yml');
+  const report = validateRepository({
+    checkReadmeIndex: false,
+    checkDependabot: false,
+    previewOptionalSlugs: [options.slug],
+  });
 
   if (report.errors.length > 0) {
     console.error('Fix these before the pipeline can continue:');
     for (const error of report.errors) {
       console.error(`  - ${error}`);
     }
-    throw new Error('template validation failed during sync (rerun this command after fixing)');
+    throw new Error('item validation failed during sync (rerun this command after fixing)');
   }
 
   const records = report.results.filter((result) => result.meta).map((result) => result.meta);
   const updated = syncReadmeIndex({ readmeDir: REPO_ROOT, records });
-  console.log(updated.length === 0 ? '  index already up to date' : `  updated ${updated.join(' and ')}`);
+  const dependabotUpdated = syncDependabot({ repoRoot: REPO_ROOT, items: report.results });
+  console.log(
+    updated.length === 0 && !dependabotUpdated
+      ? '  sync targets already up to date'
+      : `  updated ${[...updated, ...(dependabotUpdated ? ['.github/dependabot.yml'] : [])].join(' and ')}`,
+  );
 }
 
 function check(options) {
@@ -336,11 +402,12 @@ function check(options) {
     throw new Error(`${report.errors.length} validation error(s) — fix them and rerun`);
   }
 
-  console.log(`  ✓ ${report.count} template(s) valid`);
+  console.log(`  ✓ ${report.count} item(s) valid`);
 
-  // The part of the acceptance checklist a machine can verify: three widths, no
-  // horizontal overflow, no page or console errors, no failed resources.
-  runNpm(['run', 'screenshot', '--', '--slug', options.slug, '--check'], 'render check');
+  runNpm(
+    ['run', 'screenshot', '--', '--slug', `${options.type}/${options.slug}`, '--check'],
+    'render check',
+  );
 
   return report;
 }
@@ -349,7 +416,7 @@ function check(options) {
 
 async function review(ask, options) {
   console.log('\n▸ Review — three things only a person can confirm');
-  console.log(`  1. Open http://127.0.0.1:4173/${options.slug} (run "npm run preview" in another terminal).`);
+  console.log(`  1. Open http://127.0.0.1:4173/${options.type}/${options.slug}/ (run "npm run preview" in another terminal).`);
 
   const viewed = await askYesNo(ask, '  Have you reviewed the demo in a browser?', false);
   if (!viewed) {
@@ -379,7 +446,7 @@ async function openPullRequest(ask, options, answers) {
   }
 
   console.log('\n▸ Opening the pull request');
-  const branch = `template/${options.slug}`;
+  const branch = branchNameFor(options);
   const current = git(['rev-parse', '--abbrev-ref', 'HEAD'], 'could not read the current branch').trim();
 
   if (current !== branch) {
@@ -388,17 +455,24 @@ async function openPullRequest(ask, options, answers) {
   }
 
   git(
-    ['add', '--', `templates/${options.slug}`, 'README.md', 'README.zh-CN.md'],
-    'could not stage the template and README showcase',
+    [
+      'add',
+      '--',
+      `collections/${options.type}/${options.slug}`,
+      'README.md',
+      'README.zh-CN.md',
+      '.github/dependabot.yml',
+    ],
+    'could not stage the item and synced files',
   );
 
-  const meta = JSON.parse(readFileSync(path.join(TEMPLATES_DIR, options.slug, 'meta.json'), 'utf8'));
+  const meta = JSON.parse(readFileSync(path.join(itemSourceDir(options), 'meta.json'), 'utf8'));
   const trailers = await resolveTrailers(ask, options);
   const message = [
-    `feat(template): add ${options.slug}`,
+    `feat(${options.type}): add ${options.slug}`,
     '',
     `${meta.title} — ${meta.description}`,
-    `Demo after merge: https://templates.baiwumm.com/${options.slug}`,
+    `Demo after merge: https://vibe.baiwumm.com/${options.type}/${options.slug}/`,
     '',
     ...commitBody(options, answers, meta),
     trailers,
@@ -418,9 +492,9 @@ async function openPullRequest(ask, options, answers) {
   git(['commit', '-F', messagePath], 'the commit failed (the commit-msg hook may have rejected the message)');
   git(['push', '-u', 'origin', branch], `could not push ${branch}`);
 
-  const bodyPath = path.join(tmpdir(), `ast-pr-body-${options.slug}.md`);
+  const bodyPath = path.join(tmpdir(), `vk-pr-body-${options.type}-${options.slug}.md`);
   writeFileSync(bodyPath, prBody(options, meta, answers), 'utf8');
-  const prTitle = `feat(template): add ${options.slug}`;
+  const prTitle = `feat(${options.type}): add ${options.slug}`;
   const created = spawnSync(
     'gh',
     ['pr', 'create', '--base', 'main', '--head', branch, '--title', prTitle, '--body-file', bodyPath],
@@ -464,38 +538,40 @@ function prBody(options, meta, answers) {
 
   return `## What this PR does
 
-Adds the \`${options.slug}\` template: ${meta.description}
+Adds the \`${options.type}/${options.slug}\` entry: ${meta.description}
 
 ## Type of change
 
-- [x] New template
+- [x] New item (${options.type})
 
-## Template details
+## Item details
 
+- **Type:** ${options.type}
 - **Slug:** ${options.slug}
-- **Category:** ${meta.category}
-- **Demo after merge:** https://templates.baiwumm.com/${options.slug}
+- **Category:** ${meta.category ?? '(n/a for styles)'}
+- **Style:** ${meta.style}
+- **Demo after merge:** https://vibe.baiwumm.com/${options.type}/${options.slug}/
 - **Source type:** ${sourceLine}
 - **Prompt source:** ${answers.promptFinal ? 'final brief, regenerated from the accepted build' : 'TODO — confirm before merge'}
 - **Initial build models (\`meta.models\`):** ${meta.models?.join(', ') || 'not specified'}
 
-- [x] \`meta.json\`, \`README.md\`, \`prompt.md\`, source, and \`preview.<ext>\` are all present
-- [x] Preview generated with \`npm run screenshot -- --slug ${options.slug}\` (1440×900)
-- [x] README showcase in \`README.md\` and \`README.zh-CN.md\` synced via \`npm run sync\`
+- [x] \`meta.json\`, \`README.md\`, \`prompt.md\`, source, and \`preview.<ext>\` are all present${options.type === 'styles' ? ' (plus DESIGN.md and tokens.json)' : ''}
+- [x] Preview generated with \`npm run screenshot -- --slug ${options.type}/${options.slug}\` (1440×900)
+- [x] README showcase and \`dependabot.yml\` synced via \`npm run sync\`
 - [x] Demo reviewed in a browser at 1440 px before opening this PR
-- [ ] Asset paths are relative and work under \`/${options.slug}\`
+- [ ] Asset paths are relative and work under \`/${options.type}/${options.slug}/\`
 - [ ] Sections, interactions, and responsiveness match \`prompt.md\`
 
 ## Verification
 
 \`\`\`text
 $ npm run validate
-✓ templates/${options.slug}
+✓ collections/${options.type}/${options.slug}
 
-$ npm run build -- --slug ${options.slug}
+$ npm run build -- --slug ${options.type}/${options.slug}
 exit 0
 
-$ npm run screenshot -- --slug ${options.slug}
+$ npm run screenshot -- --slug ${options.type}/${options.slug}
 exit 0 (wrote ${meta.preview}, 1440×900)
 \`\`\`
 
@@ -506,7 +582,7 @@ exit 0 (wrote ${meta.preview}, 1440×900)
 
 ## Checklist
 
-- [x] One logical change: one template and its synced README showcase, nothing else
+- [x] One logical change: one item and its synced files, nothing else
 - [ ] Source and assets are original or permissively licensed, with traceable provenance
 - [x] No paid template prompts, source, build kits, screenshots, or brand assets were copied
 `;
@@ -567,10 +643,10 @@ async function resolveTrailers(ask, options) {
 
 function summarize(options, report) {
   console.log('\n▸ Summary');
-  console.log(`  template:  templates/${options.slug}/`);
-  console.log(`  preview:   templates/${options.slug}/preview.webp (1440×900)`);
-  console.log(`  showcase:  README.md + README.zh-CN.md synced`);
-  console.log(`  validate:  ✓ ${report.count} template(s), 0 errors`);
+  console.log(`  item:      collections/${options.type}/${options.slug}/`);
+  console.log(`  preview:   collections/${options.type}/${options.slug}/preview.webp (1440×900)`);
+  console.log(`  showcase:  README.md + README.zh-CN.md + .github/dependabot.yml synced`);
+  console.log(`  validate:  ✓ ${report.count} item(s), 0 errors`);
 }
 
 function done(options) {
@@ -685,23 +761,34 @@ async function askDescription(ask) {
   }
 }
 
-async function askCategory(ask) {
-  console.log('  Categories:');
-  CATEGORIES.forEach((category, index) => {
-    console.log(`    ${index + 1}. ${category} (${CATEGORY_LABELS[category]})`);
+async function askCategory(ask, type) {
+  const categories = CATEGORIES_BY_TYPE[type] ?? [];
+  console.log(`  Categories for ${type}:`);
+  categories.forEach((category, index) => {
+    console.log(`    ${index + 1}. ${category} (${CATEGORY_LABELS[category] ?? category})`);
   });
 
   for (;;) {
     const answer = (await ask('  Category [1]: ')).trim();
 
-    if (answer === '') return CATEGORIES[0];
+    if (answer === '') return categories[0];
 
     const byNumber = Number.parseInt(answer, 10);
-    const category = Number.isInteger(byNumber) ? CATEGORIES[byNumber - 1] : answer;
+    const category = Number.isInteger(byNumber) ? categories[byNumber - 1] : answer;
 
-    if (category && CATEGORIES.includes(category)) return category;
+    if (category && categories.includes(category)) return category;
 
     console.log('    pick a number or a category name');
+  }
+}
+
+async function askStyle(ask, defaultStyle) {
+  console.log(`  Suggested styles: ${SUGGESTED_STYLES.join(', ')}`);
+  for (;;) {
+    const answer = (await ask(`  Main style slug (lowercase kebab-case)${defaultStyle ? ` [${defaultStyle}]` : ''}: `)).trim();
+    const value = answer || defaultStyle || 'minimal';
+    if (SLUG_RE.test(value)) return value;
+    console.log('    must be lowercase kebab-case (a-z, 0-9, single hyphens)');
   }
 }
 

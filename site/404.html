@@ -3,37 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Page not found — Agent Site Templates / 页面不存在</title>
+    <title>Page not found — Vibe Kit / 页面不存在</title>
     <meta
       name="description"
-      content="That URL does not exist. Browse the template library instead. 这个地址不存在，请浏览模板库。"
+      content="That URL does not exist. Browse Vibe Kit templates, components, motion, and styles instead. 这个地址不存在，请浏览 Vibe Kit。"
     />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#f1eee6" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" href="{{SITE_URL}}favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="{{SITE_URL}}styles.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content / 跳到主要内容</a>
 
     <header class="site-header">
       <div class="wrap site-header__inner">
-        <a class="brand" href="{{SITE_URL}}" aria-label="A. Agent Site Templates — home">
+        <a class="brand" href="/" aria-label="Vibe Kit — home">
           <span class="brand__mark" aria-hidden="true">
-            <img src="{{SITE_URL}}favicon.svg" alt="" width="34" height="34" />
+            <img src="/favicon.svg" alt="" width="34" height="34" />
           </span>
-          <span class="brand__name">Agent Site Templates</span>
+          <span class="brand__name">Vibe Kit</span>
         </a>
         <nav class="site-nav" aria-label="Primary">
-          <a href="{{SITE_URL}}#templates">Templates</a>
-          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Workflow</a>
-          <a
-            class="lang-switch"
-            href="{{SITE_URL_ZH}}"
-            hreflang="zh-Hans"
-            lang="zh-Hans"
-          >中文</a>
+          <a href="/templates/">Templates</a>
+          <a href="/components/">Components</a>
+          <a href="/motion/">Motion</a>
+          <a href="/styles/">Styles</a>
+          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Docs</a>
+          <a class="lang-switch" href="/zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
           <a class="button button--small" href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </nav>
       </div>
@@ -48,15 +46,15 @@
             <span class="error-page__zh" lang="zh-Hans">这个页面不见了。</span>
           </h1>
           <p class="error-page__lede">
-            The URL is wrong, or the template moved. The library is still where you left it.
-            <span class="error-page__zh" lang="zh-Hans">链接有误，或模板已移动。模板库还在原处。</span>
+            Demos now live under /templates/, /components/, /motion/, and /styles/. Head back to Vibe Kit to find what you need.
+            <span class="error-page__zh" lang="zh-Hans">演示地址已迁移到 /templates/、/components/、/motion/、/styles/ 分组下，点击下方分类重新进入。</span>
           </p>
           <div class="error-page__actions">
-            <a class="button" href="{{SITE_URL}}">Back to the gallery</a>
-            <a class="button" href="{{SITE_URL_ZH}}">中文模板库</a>
-            <a class="arrow-link" href="{{SITE_URL}}#templates">
-              Browse templates <span aria-hidden="true">→</span>
-            </a>
+            <a class="button" href="/">Back to Vibe Kit</a>
+            <a class="arrow-link" href="/templates/">Templates <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/components/">Components <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/motion/">Motion <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/styles/">Styles <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </section>
@@ -65,7 +63,7 @@
     <footer class="site-footer">
       <div class="wrap site-footer__inner">
         <div>
-          <p class="footer__eyebrow">Agent Site Templates</p>
+          <p class="footer__eyebrow">Vibe Kit</p>
           <p class="footer__line">Built with agents.<br /><em>Curated by humans.</em></p>
         </div>
         <div class="footer__links">
@@ -74,7 +72,7 @@
           <a href="{{LICENSE_URL}}" target="_blank" rel="noopener noreferrer">MIT License</a>
           <a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">Issues</a>
         </div>
-        <p class="footer__meta">© {{YEAR}} Agent Site Templates · Template licenses are declared per template.</p>
+        <p class="footer__meta">© {{YEAR}} Vibe Kit · Entry licenses are declared per item.</p>
       </div>
     </footer>
   </body>

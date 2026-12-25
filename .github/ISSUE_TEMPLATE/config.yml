@@ -1,18 +1,18 @@
 blank_issues_enabled: false
 
 contact_links:
-  - name: 📐 Template spec and workflow
-    url: https://github.com/baiwumm/agent-site-templates/blob/main/docs/template-spec.md
-    about: Required files, every meta.json field, categories, licenses, and preview rules.
+  - name: 📐 Item spec and workflow
+    url: https://github.com/baiwumm/vibe-kit/blob/main/docs/template-spec.md
+    about: Required files, every meta.json field, types, categories, styles, licenses, and preview rules.
   - name: 🧭 End-to-end workflow
-    url: https://github.com/baiwumm/agent-site-templates/blob/main/docs/workflow.md
-    about: How a template goes from idea to branch, build, review, and deployment.
+    url: https://github.com/baiwumm/vibe-kit/blob/main/docs/workflow.md
+    about: How an entry goes from idea to branch, build, review, and deployment.
   - name: ⚖️ Source and licensing policy
-    url: https://github.com/baiwumm/agent-site-templates/blob/main/docs/licensing.md
+    url: https://github.com/baiwumm/vibe-kit/blob/main/docs/licensing.md
     about: What may be built on, what must never enter the repo, and how to credit adapted work.
-  - name: 🌐 Browse the live gallery
-    url: https://templates.baiwumm.com/
-    about: See what already exists before proposing a template — searchable and filterable.
+  - name: 🌐 Browse Vibe Kit
+    url: https://vibe.baiwumm.com/
+    about: See what already exists before proposing an idea — searchable and filterable.
   - name: 🔒 Report a security issue
-    url: https://github.com/baiwumm/agent-site-templates/security/advisories/new
+    url: https://github.com/baiwumm/vibe-kit/security/advisories/new
     about: Never disclose vulnerability details in a public issue. Private reporting only.

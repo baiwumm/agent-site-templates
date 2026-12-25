@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Warm Paper Editorial design system — archival cream, terracotta and olive palette, literary serif typography, DESIGN.md and tokens.json." />
+    <meta name="theme-color" content="#f6f3ec" />
+    <title>Warm Paper Editorial — Vibe Kit Design System</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="wrap masthead__inner">
+        <a class="masthead__brand" href="#top">Vellum &amp; Ink</a>
+        <nav class="masthead__nav" aria-label="Specimen sections">
+          <a href="#palette">Palette</a>
+          <a href="#type">Typography</a>
+          <a href="#surfaces">Surfaces</a>
+          <a href="#controls">Controls</a>
+        </nav>
+        <div class="masthead__downloads">
+          <a class="link-pill" href="./DESIGN.md" download>DESIGN.md ↓</a>
+          <a class="link-pill link-pill--accent" href="./tokens.json" download>Tokens ↓</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">Design language N° 02 · Archival editorial</p>
+        <h1 id="hero-title">Warm paper, quiet ink,<br /><em>and room to read.</em></h1>
+        <div class="hero__bottom">
+          <p class="hero__lede">
+            An editorial system built around uncoated cream stock, literary serifs, terracotta
+            margins, and olive annotations — designed for FAQs, journals, documentation, and
+            calm product interfaces.
+          </p>
+          <div class="hero__stamp" aria-hidden="true">
+            <span>Edition</span>
+            <strong>WP·26</strong>
+            <span>MIT License</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="palette" class="section" aria-labelledby="palette-title">
+        <div class="section-head">
+          <p class="eyebrow">01 — Pigments</p>
+          <h2 id="palette-title">Palette</h2>
+          <p class="note">Click any card to copy its hex</p>
+        </div>
+        <div class="palette-grid" id="palette-grid">
+          <button class="color-card" type="button" data-hex="#F6F3EC">
+            <span class="color-chip" style="background:#F6F3EC"></span>
+            <strong>Warm Paper</strong>
+            <code>#F6F3EC · canvas</code>
+          </button>
+          <button class="color-card" type="button" data-hex="#FBF9F3">
+            <span class="color-chip" style="background:#FBF9F3"></span>
+            <strong>Sheet</strong>
+            <code>#FBF9F3 · cards</code>
+          </button>
+          <button class="color-card" type="button" data-hex="#1E1B16">
+            <span class="color-chip" style="background:#1E1B16"></span>
+            <strong>Ink</strong>
+            <code>#1E1B16 · text</code>
+          </button>
+          <button class="color-card" type="button" data-hex="#C24D2E">
+            <span class="color-chip" style="background:#C24D2E"></span>
+            <strong>Terracotta</strong>
+            <code>#C24D2E · action</code>
+          </button>
+          <button class="color-card" type="button" data-hex="#5E6B48">
+            <span class="color-chip" style="background:#5E6B48"></span>
+            <strong>Olive</strong>
+            <code>#5E6B48 · status</code>
+          </button>
+        </div>
+      </section>
+
+      <section id="type" class="section" aria-labelledby="type-title">
+        <div class="section-head">
+          <p class="eyebrow">02 — Letterforms</p>
+          <h2 id="type-title">Typography &amp; measure</h2>
+          <div class="segmented" role="group" aria-label="Reading measure">
+            <button class="segment is-active" type="button" data-measure="narrow" aria-pressed="true">Narrow 52ch</button>
+            <button class="segment" type="button" data-measure="wide" aria-pressed="false">Wide 68ch</button>
+          </div>
+        </div>
+        <article id="type-article" class="prose">
+          <h3 class="prose__title">The discipline of slower pages</h3>
+          <p>
+            Warm editorial interfaces borrow their pacing from printed matter: a confident serif
+            for the argument, a quiet humanist sans for explanation, and monospace reserved for
+            labels, measurements, and small metadata notes.
+          </p>
+          <p>
+            Line height sits between 1.55 and 1.7 so descenders never collide, and paragraphs are
+            separated by space rather than rules. Hairline dividers mark only true section breaks.
+          </p>
+        </article>
+      </section>
+
+      <section id="surfaces" class="section" aria-labelledby="surfaces-title">
+        <div class="section-head">
+          <p class="eyebrow">03 — Material</p>
+          <h2 id="surfaces-title">Cards &amp; surfaces</h2>
+          <span class="note">Hover to feel the paper lift</span>
+        </div>
+        <div class="cards-grid">
+          <article class="paper-card">
+            <span class="paper-card__tag">Field note · 014</span>
+            <h3>Typography as the primary texture</h3>
+            <p>Use serif scale jumps instead of heavy rules to signal hierarchy. Borders should read like pressed creases, never chrome.</p>
+            <a class="text-link" href="#controls">See controls →</a>
+          </article>
+          <blockquote class="quote-card">
+            <p>“Clarity is warmth when the typography respects the reader’s time.”</p>
+            <footer>— Editorial principle 03</footer>
+          </blockquote>
+          <article class="paper-card paper-card--olive">
+            <span class="paper-card__tag">Status</span>
+            <h3>Calm confirmations</h3>
+            <p>Olive carries positive, completed, or quiet states; terracotta is reserved for primary action and focus.</p>
+            <button id="demo-confirm" class="btn btn--olive" type="button">Confirm reading</button>
+          </article>
+        </div>
+      </section>
+
+      <section id="controls" class="section" aria-labelledby="controls-title">
+        <div class="section-head">
+          <p class="eyebrow">04 — Interaction</p>
+          <h2 id="controls-title">Buttons &amp; inputs</h2>
+          <span class="note">Visible focus · reduced-motion safe</span>
+        </div>
+        <div class="controls-panel">
+          <div class="controls-group">
+            <button class="btn btn--primary" type="button">Primary action</button>
+            <button class="btn btn--secondary" type="button">Secondary</button>
+            <button class="btn btn--ghost" type="button">Text link →</button>
+          </div>
+          <form class="subscribe-form" id="demo-form">
+            <label for="email-input">Subscribe to the studio letter</label>
+            <div class="subscribe-form__row">
+              <input id="email-input" type="email" value="reader@example.com" required />
+              <button class="btn btn--primary" type="submit">Subscribe</button>
+            </div>
+            <p id="form-message" class="form-message" role="status"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <span>Warm Paper Editorial · Original Vibe Kit design language · MIT</span>
+        <span>Georgia / system sans / system mono</span>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

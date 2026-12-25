@@ -4,16 +4,56 @@ import { fileURLToPath } from 'node:url';
 
 import { locales } from '../../site/locales/index.mjs';
 import { scanTemplateContent } from './content-scan.mjs';
+import { ITEM_TYPES } from './constants.mjs';
+import { isDependabotStale } from './dependabot.mjs';
 import { staleIndexBlocks } from './readme-index.mjs';
 import { readImageSize } from './image-size.mjs';
 import { scanTemplateClasses } from './tailwind-classes.mjs';
 
+export { ITEM_TYPES };
+
 export const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
-export const TEMPLATES_DIR = path.join(REPO_ROOT, 'templates');
+export const COLLECTIONS_DIR = path.join(REPO_ROOT, 'collections');
 export const SITE_DIR = path.join(REPO_ROOT, 'site');
 export const OUTPUT_DIR = path.join(REPO_ROOT, '_site');
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// `type` (directory + URL first segment) is the delivery form. `category` is the
+// sub-category inside that form, with a separate vocabulary per type.
+export const CATEGORIES_BY_TYPE = Object.freeze({
+  templates: Object.freeze([
+    'landing-page',
+    'portfolio',
+    'saas',
+    'dashboard',
+    'ecommerce',
+    'presentation',
+    'blog',
+    'interactive',
+  ]),
+  components: Object.freeze([
+    'cards',
+    'forms',
+    'navigation',
+    'overlays',
+    'feedback',
+    'data-display',
+    'buttons',
+    'widgets',
+  ]),
+  motion: Object.freeze([
+    'text',
+    'transition',
+    'shader',
+    'scroll',
+    'data-viz',
+    'loader',
+    'hover',
+    'intro',
+  ]),
+  styles: Object.freeze([]),
+});
 
 export const CATEGORY_LABELS = Object.freeze({
   'landing-page': 'Landing page',
@@ -24,9 +64,55 @@ export const CATEGORY_LABELS = Object.freeze({
   presentation: 'Presentation',
   blog: 'Blog',
   interactive: 'Interactive / 3D',
+  cards: 'Cards',
+  forms: 'Forms',
+  navigation: 'Navigation',
+  overlays: 'Overlays',
+  feedback: 'Feedback',
+  'data-display': 'Data display',
+  buttons: 'Buttons',
+  widgets: 'Widgets',
+  text: 'Typography',
+  transition: 'Transitions',
+  shader: 'Shaders',
+  scroll: 'Scroll',
+  'data-viz': 'Data visualization',
+  loader: 'Loaders',
+  hover: 'Hover',
+  intro: 'Intros',
 });
 
-export const CATEGORIES = Object.freeze(Object.keys(CATEGORY_LABELS));
+export const CATEGORIES = Object.freeze([
+  ...CATEGORIES_BY_TYPE.templates,
+  ...CATEGORIES_BY_TYPE.components,
+  ...CATEGORIES_BY_TYPE.motion,
+]);
+
+// Non-binding suggestions for meta.style (a free-form lowercase kebab-case slug so new
+// aesthetics do not require a schema change). `styles` items without an explicit style
+// use their own slug as the style tag.
+export const SUGGESTED_STYLES = Object.freeze([
+  'minimal',
+  'editorial',
+  'dark',
+  'swiss',
+  'glass',
+  'luxury',
+  'bento',
+  'tactile',
+  'aurora',
+  'playful',
+  'retro',
+  'terminal',
+  'brutalist',
+  'warm',
+  'warm-paper',
+  'pixel',
+  'cyberpunk',
+  'clay',
+  'isometric',
+  'blueprint',
+]);
 
 export const LICENSES = Object.freeze([
   'MIT',
@@ -43,17 +129,16 @@ export const LICENSES = Object.freeze([
 export const SOURCE_TYPES = Object.freeze(['original', 'inspired-by', 'adapted']);
 export const PREVIEW_EXTENSIONS = Object.freeze(['.webp', '.png', '.jpg', '.jpeg', '.avif']);
 
-// Demos live at /<slug> on the site root, so these names would collide with generated paths.
 export const RESERVED_SLUGS = Object.freeze(
   new Set([
-    'templates',
     'previews',
+    'prompts',
     'assets',
+    'catalog',
     ...locales.map((locale) => locale.route.replace(/\/$/, '')).filter(Boolean),
   ]),
 );
 
-// Root READMEs that carry the generated gallery showcase block, kept in sync with templates/.
 export const README_SHOWCASE_FILES = Object.freeze([
   { file: 'README.md', locale: 'en' },
   { file: 'README.zh-CN.md', locale: 'zh' },
@@ -64,13 +149,16 @@ export const PREFERRED_PREVIEW_BYTES = 1024 * 1024;
 export const PREVIEW_WIDTH = 1440;
 export const PREVIEW_HEIGHT = 900;
 export const MIN_TEXT_CHARS = 40;
+export const MIN_DESIGN_CHARS = 200;
 
 export const META_KEYS = new Set([
   '$schema',
+  'type',
   'slug',
   'title',
   'description',
   'category',
+  'style',
   'tags',
   'createdAt',
   'updatedAt',
@@ -85,6 +173,43 @@ export const META_KEYS = new Set([
 ]);
 
 const SOURCE_KEYS = new Set(['type', 'url', 'license']);
+
+export function itemDirFor(type, slug, baseDir = REPO_ROOT) {
+  return path.join(baseDir, 'collections', type, slug);
+}
+
+export function itemId(type, slug) {
+  return `${type}/${slug}`;
+}
+
+export function effectiveStyleOf(meta) {
+  return meta.style ?? (meta.type === 'styles' ? meta.slug : null);
+}
+
+// Resolves a CLI target (`<type>/<slug>` or a globally unique bare `<slug>`) against
+// the item folders on disk.
+export function resolveItemTarget(target, baseDir = REPO_ROOT) {
+  const all = listItemDirs(baseDir);
+  const raw = String(target ?? '').trim();
+
+  if (raw.includes('/')) {
+    const parts = raw.split('/');
+    if (parts.length !== 2 || !ITEM_TYPES.includes(parts[0]) || !SLUG_RE.test(parts[1])) {
+      throw new Error(`invalid item target "${raw}"; expected <type>/<slug> or <slug>`);
+    }
+    const match = all.find((item) => item.type === parts[0] && item.slug === parts[1]);
+    if (!match) throw new Error(`item ${raw} does not exist`);
+    return match;
+  }
+
+  if (!SLUG_RE.test(raw)) {
+    throw new Error(`invalid slug "${raw}"; expected lowercase kebab-case or <type>/<slug>`);
+  }
+  const matches = all.filter((item) => item.slug === raw);
+  if (matches.length === 0) throw new Error(`no item with slug "${raw}" exists`);
+  if (matches.length > 1) throw new Error(`slug "${raw}" is ambiguous; pass <type>/<slug>`);
+  return matches[0];
+}
 
 export function isSafeRelativePath(value) {
   if (typeof value !== 'string' || value.length === 0) return false;
@@ -183,7 +308,7 @@ function validateStringArray(value, field, errors, options) {
   });
 }
 
-function validateMeta(meta, folderSlug, errors) {
+function validateMeta(meta, folderSlug, folderType, errors) {
   if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
     errors.push('meta.json must contain a JSON object');
     return;
@@ -198,6 +323,14 @@ function validateMeta(meta, folderSlug, errors) {
   if ('$schema' in meta && (typeof meta.$schema !== 'string' || meta.$schema.trim().length === 0)) {
     errors.push('"$schema" must be a non-empty string when present');
   }
+
+  if (!ITEM_TYPES.includes(meta.type)) {
+    errors.push(`"type" must be one of: ${ITEM_TYPES.join(', ')}`);
+  } else if (meta.type !== folderType) {
+    errors.push(`"type" ("${meta.type}") must match the containing directory ("${folderType}")`);
+  }
+
+  const effectiveType = ITEM_TYPES.includes(folderType) ? folderType : meta.type;
 
   if (typeof meta.slug !== 'string' || !SLUG_RE.test(meta.slug)) {
     errors.push('"slug" must be lowercase kebab-case (a-z, 0-9, single hyphens)');
@@ -221,8 +354,20 @@ function validateMeta(meta, folderSlug, errors) {
     errors.push('"description" must be 20–240 characters');
   }
 
-  if (typeof meta.category !== 'string' || !CATEGORIES.includes(meta.category)) {
-    errors.push(`"category" must be one of: ${CATEGORIES.join(', ')}`);
+  if (effectiveType === 'styles') {
+    if ('category' in meta && (typeof meta.category !== 'string' || !SLUG_RE.test(meta.category))) {
+      errors.push('"category" is optional for styles and must be lowercase kebab-case when present');
+    }
+  } else if (typeof meta.category !== 'string' || !CATEGORIES_BY_TYPE[effectiveType]?.includes(meta.category)) {
+    errors.push(
+      `"category" for ${effectiveType} must be one of: ${(CATEGORIES_BY_TYPE[effectiveType] ?? []).join(', ')}`,
+    );
+  }
+
+  if (effectiveType === 'styles' && !('style' in meta)) {
+    // Optional for styles; defaults to meta.slug at build time.
+  } else if (typeof meta.style !== 'string' || !SLUG_RE.test(meta.style)) {
+    errors.push('"style" must be a lowercase kebab-case style slug (e.g. "swiss", "warm-paper")');
   }
 
   validateStringArray(meta.tags, 'tags', errors, {
@@ -338,7 +483,7 @@ function validateMeta(meta, folderSlug, errors) {
   }
 }
 
-function validateRequiredTextFile(dir, fileName, errors) {
+function validateRequiredTextFile(dir, fileName, errors, minChars = MIN_TEXT_CHARS) {
   const filePath = path.join(dir, fileName);
 
   if (!isFile(filePath)) {
@@ -347,24 +492,29 @@ function validateRequiredTextFile(dir, fileName, errors) {
   }
 
   const content = readFileSync(filePath, 'utf8').trim();
-  if (content.length < MIN_TEXT_CHARS) {
-    errors.push(`${fileName} should be substantive (at least ${MIN_TEXT_CHARS} characters)`);
+  if (content.length < minChars) {
+    errors.push(`${fileName} should be substantive (at least ${minChars} characters)`);
   }
 }
 
-export function validateTemplate(slug, baseDir = TEMPLATES_DIR, { previewOptional = false } = {}) {
+export function validateItem({ type = 'templates', slug, baseDir = REPO_ROOT, previewOptional = false } = {}) {
   const errors = [];
   const warnings = [];
-  const dir = path.join(baseDir, slug);
+  const dir = path.join(baseDir, 'collections', type, slug);
+
+  if (!ITEM_TYPES.includes(type)) {
+    errors.push(`folder parent "${type}" is not one of: ${ITEM_TYPES.join(', ')}`);
+    return { type, slug, id: itemId(type, slug), dir, meta: null, hasPackageJson: false, errors, warnings };
+  }
 
   if (!SLUG_RE.test(slug)) {
     errors.push('folder name must be lowercase kebab-case (a-z, 0-9, single hyphens)');
-    return { slug, dir, meta: null, errors, warnings };
+    return { type, slug, id: itemId(type, slug), dir, meta: null, hasPackageJson: false, errors, warnings };
   }
 
   if (!statOrNull(dir)?.isDirectory()) {
-    errors.push('template folder does not exist');
-    return { slug, dir, meta: null, errors, warnings };
+    errors.push('item folder does not exist');
+    return { type, slug, id: itemId(type, slug), dir, meta: null, hasPackageJson: false, errors, warnings };
   }
 
   if (RESERVED_SLUGS.has(slug)) {
@@ -385,11 +535,28 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR, { previewOptiona
   }
 
   if (meta) {
-    validateMeta(meta, slug, errors);
+    validateMeta(meta, slug, type, errors);
   }
 
   validateRequiredTextFile(dir, 'README.md', errors);
   validateRequiredTextFile(dir, 'prompt.md', errors);
+
+  if (type === 'styles') {
+    validateRequiredTextFile(dir, 'DESIGN.md', errors, MIN_DESIGN_CHARS);
+    const tokensPath = path.join(dir, 'tokens.json');
+    if (!isFile(tokensPath)) {
+      errors.push('styles must include tokens.json');
+    } else {
+      try {
+        const tokens = JSON.parse(readFileSync(tokensPath, 'utf8'));
+        if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
+          errors.push('tokens.json must contain a JSON object');
+        }
+      } catch (error) {
+        errors.push(`tokens.json is not valid JSON: ${error.message}`);
+      }
+    }
+  }
 
   if (meta && typeof meta.preview === 'string' && isSafeRelativePath(meta.preview)) {
     const previewPath = path.join(dir, meta.preview);
@@ -398,7 +565,7 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR, { previewOptiona
     if (!previewStat?.isFile()) {
       if (previewOptional) {
         warnings.push(
-          `preview image not found: ${meta.preview} (it will be captured by "npm run screenshot -- --slug ${slug}")`,
+          `preview image not found: ${meta.preview} (it will be captured by "npm run screenshot -- --slug ${type}/${slug}")`,
         );
       } else {
         errors.push(`preview image not found: ${meta.preview}`);
@@ -444,11 +611,11 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR, { previewOptiona
     }
 
     if (pkg && (typeof pkg.scripts !== 'object' || pkg.scripts === null || typeof pkg.scripts.build !== 'string' || pkg.scripts.build.trim().length === 0)) {
-      errors.push('project templates must define "scripts.build" in package.json');
+      errors.push('project items must define "scripts.build" in package.json');
     }
 
     if (!isFile(path.join(dir, 'package-lock.json'))) {
-      errors.push('project templates must include package-lock.json');
+      errors.push('project items must include package-lock.json');
     }
   } else if (meta && typeof meta.entry === 'string' && isSafeRelativePath(meta.entry)) {
     const entryPath = path.join(dir, meta.entry);
@@ -459,11 +626,11 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR, { previewOptiona
   }
 
   if (!hasPackageJson && meta && 'buildOutput' in meta) {
-    warnings.push('"buildOutput" is only used for templates with a package.json build step');
+    warnings.push('"buildOutput" is only used for items with a package.json build step');
   }
 
   if (meta?.source?.type === 'adapted' && !isFile(path.join(dir, 'CREDITS.md'))) {
-    errors.push('adapted templates must include CREDITS.md');
+    errors.push('adapted items must include CREDITS.md');
   }
 
   if (
@@ -478,19 +645,19 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR, { previewOptiona
 
     if (!hasLicenseFile) {
       errors.push(
-        `templates licensed as ${meta.license} must include a LICENSE file with the full license text`,
+        `items licensed as ${meta.license} must include a LICENSE file with the full license text`,
       );
     }
   }
 
-  // node_modules (local installs) and the build output are not part of the template source.
+  // node_modules (local installs) and the build output are not part of the item source.
   const skipDirs = new Set(['node_modules', '.git']);
   if (meta && typeof meta.buildOutput === 'string' && isSafeRelativePath(meta.buildOutput)) {
     skipDirs.add(meta.buildOutput.split('/')[0]);
   }
 
   for (const link of findSymlinks(dir, skipDirs)) {
-    errors.push(`symlinks are not allowed in a template: ${link.split(path.sep).join('/')}`);
+    errors.push(`symlinks are not allowed in an item: ${link.split(path.sep).join('/')}`);
   }
 
   for (const finding of scanTemplateContent(dir, { skipRoots: skipDirs })) {
@@ -507,37 +674,75 @@ export function validateTemplate(slug, baseDir = TEMPLATES_DIR, { previewOptiona
     );
   }
 
-  return { slug, dir, meta, errors, warnings };
+  return {
+    type,
+    slug,
+    id: itemId(type, slug),
+    dir,
+    meta,
+    hasPackageJson,
+    errors,
+    warnings,
+  };
 }
 
-export function listTemplateDirs(baseDir = TEMPLATES_DIR) {
-  if (!statOrNull(baseDir)?.isDirectory()) {
-    return [];
+export function listItemDirs(baseDir = REPO_ROOT) {
+  const found = [];
+
+  for (const type of ITEM_TYPES) {
+    const typeDir = path.join(baseDir, 'collections', type);
+    if (!statOrNull(typeDir)?.isDirectory()) continue;
+
+    for (const entry of readdirSync(typeDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name.startsWith('_')) continue;
+      found.push({
+        type,
+        slug: entry.name,
+        id: itemId(type, entry.name),
+        dir: path.join(typeDir, entry.name),
+      });
+    }
   }
 
-  return readdirSync(baseDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.') && !entry.name.startsWith('_'))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b, 'en'));
+  return found.sort((a, b) => a.type.localeCompare(b.type, 'en') || a.slug.localeCompare(b.slug, 'en'));
 }
 
 export function validateRepository({
-  baseDir = TEMPLATES_DIR,
-  checkReadmeIndex = baseDir === TEMPLATES_DIR,
+  baseDir = REPO_ROOT,
+  checkReadmeIndex = baseDir === REPO_ROOT,
   readmeDir = REPO_ROOT,
+  checkDependabot = baseDir === REPO_ROOT,
   previewOptionalSlugs = [],
 } = {}) {
   const optionalPreviews = new Set(previewOptionalSlugs);
-  const results = listTemplateDirs(baseDir).map((slug) =>
-    validateTemplate(slug, baseDir, { previewOptional: optionalPreviews.has(slug) }),
+  const results = listItemDirs(baseDir).map(({ type, slug }) =>
+    validateItem({
+      type,
+      slug,
+      baseDir,
+      previewOptional: optionalPreviews.has(slug) || optionalPreviews.has(itemId(type, slug)),
+    }),
   );
   const repositoryErrors = [];
 
+  const bySlug = new Map();
+  for (const result of results) {
+    const list = bySlug.get(result.slug) ?? [];
+    list.push(result.id);
+    bySlug.set(result.slug, list);
+  }
+  for (const [slug, ids] of bySlug) {
+    if (ids.length > 1) {
+      repositoryErrors.push(
+        `slug "${slug}" is used by multiple items (${ids.join(', ')}); slugs must be globally unique`,
+      );
+    }
+  }
+
   if (checkReadmeIndex) {
-    // Root READMEs no longer list individual templates; only the showcase block (gallery
-    // link and template count) must stay in sync. Skip when any meta.json failed to parse
-    // so we do not report misleading count drift on top of the real metadata error.
-    const records = results.filter((result) => result.meta).map((result) => result.meta);
+    const records = results
+      .filter((result) => result.meta)
+      .map((result) => ({ ...result.meta, type: result.meta.type ?? result.type }));
 
     if (records.length === results.length) {
       for (const { file, locale } of README_SHOWCASE_FILES) {
@@ -559,8 +764,18 @@ export function validateRepository({
     }
   }
 
+  if (checkDependabot) {
+    const dependabotPath = path.join(readmeDir, '.github', 'dependabot.yml');
+    const content = isFile(dependabotPath) ? readFileSync(dependabotPath, 'utf8') : null;
+    if (isDependabotStale(content, results)) {
+      repositoryErrors.push(
+        '.github/dependabot.yml is out of date with project item directories; run "npm run sync" to regenerate it',
+      );
+    }
+  }
+
   const resultErrors = results.flatMap((result) =>
-    result.errors.map((message) => `${result.slug}: ${message}`),
+    result.errors.map((message) => `${result.id}: ${message}`),
   );
 
   return {
@@ -569,7 +784,7 @@ export function validateRepository({
     repositoryErrors,
     errors: [...repositoryErrors, ...resultErrors],
     warnings: results.flatMap((result) =>
-      result.warnings.map((message) => `${result.slug}: ${message}`),
+      result.warnings.map((message) => `${result.id}: ${message}`),
     ),
   };
 }

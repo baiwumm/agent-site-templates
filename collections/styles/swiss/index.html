@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Swiss International Style specimen — 12-column grid, grotesque type scale, signal red palette, DESIGN.md and tokens.json export." />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Swiss International Style — Vibe Kit Design System</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="grid-overlay" class="grid-overlay" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="topbar__brand" href="#top">Gridline / Swiss System</a>
+      <nav class="topbar__nav" aria-label="Specimen sections">
+        <a href="#color">Color</a>
+        <a href="#type">Type</a>
+        <a href="#components">UI</a>
+        <a href="#motion">Motion</a>
+      </nav>
+      <div class="topbar__actions">
+        <button id="grid-toggle" class="btn btn--outline btn--small" type="button" aria-pressed="true">Grid [G]</button>
+        <a class="btn btn--dark btn--small" href="./DESIGN.md" download>DESIGN.md ↓</a>
+        <a class="btn btn--red btn--small" href="./tokens.json" download>Tokens ↓</a>
+      </div>
+    </header>
+
+    <main id="top" class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__meta">
+          <span>Design System № 01</span>
+          <span>Zürich · 1957 / 2026</span>
+        </div>
+        <h1 id="hero-title">Grid.<br />Type.<br /><span class="text-red">Clarity.</span></h1>
+        <div class="hero__foot">
+          <p class="hero__lede">
+            Objective communication through asymmetric 12-column grids, flush-left grotesque
+            typography, generous negative space, and a single signal red.
+          </p>
+          <dl class="hero__specs">
+            <div><dt>Grid</dt><dd>12 columns / 24px gutter</dd></div>
+            <div><dt>Type</dt><dd>Helvetica-class neo-grotesque</dd></div>
+            <div><dt>Radius</dt><dd>0px everywhere</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="color" class="section" aria-labelledby="color-title">
+        <div class="section-head">
+          <span class="index">01</span>
+          <h2 id="color-title">Color tokens</h2>
+          <span class="note">Click a swatch to copy its hex value</span>
+        </div>
+        <div class="swatches" id="swatches">
+          <button class="swatch-card" type="button" data-hex="#FFFFFF">
+            <span class="swatch-box" style="background:#FFFFFF"></span>
+            <span class="swatch-name">Paper</span>
+            <code>#FFFFFF</code>
+          </button>
+          <button class="swatch-card" type="button" data-hex="#111111">
+            <span class="swatch-box" style="background:#111111"></span>
+            <span class="swatch-name">Ink</span>
+            <code>#111111</code>
+          </button>
+          <button class="swatch-card" type="button" data-hex="#E62314">
+            <span class="swatch-box" style="background:#E62314"></span>
+            <span class="swatch-name">Signal Red</span>
+            <code>#E62314</code>
+          </button>
+          <button class="swatch-card" type="button" data-hex="rgba(230,35,20,0.08)">
+            <span class="swatch-box swatch-box--tint"></span>
+            <span class="swatch-name">Grid Tint</span>
+            <code>8% signal red</code>
+          </button>
+        </div>
+      </section>
+
+      <section id="type" class="section" aria-labelledby="type-title">
+        <div class="section-head">
+          <span class="index">02</span>
+          <h2 id="type-title">Typography scale</h2>
+          <span class="note">Left-aligned, ragged right, tight display tracking</span>
+        </div>
+        <div class="type-list">
+          <div class="type-row">
+            <span class="type-label">Display / 800 / 96px / -0.045em</span>
+            <p class="type-sample type-sample--display">Neue Grafik</p>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Heading / 700 / 52px / -0.035em</span>
+            <p class="type-sample type-sample--h1">Form follows function.</p>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Body / 400 / 18px / 1.45</span>
+            <p class="type-sample type-sample--body">
+              Typography is the visual form of language. Every element belongs to the grid:
+              alignment replaces decoration, and hierarchy comes from scale and weight alone.
+            </p>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Mono label / 500 / 12px / uppercase</span>
+            <p class="type-sample type-sample--mono">FIG. 02 — RASTER SYSTEM · 12 × 12 · 144 MODULES</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="components" class="section" aria-labelledby="ui-title">
+        <div class="section-head">
+          <span class="index">03</span>
+          <h2 id="ui-title">Interface primitives</h2>
+          <span class="note">Zero radius · 1px hairlines · square geometry</span>
+        </div>
+        <div class="ui-grid">
+          <div class="ui-cell">
+            <p class="type-label">Buttons</p>
+            <div class="ui-stack">
+              <button class="btn btn--dark" type="button">Primary action →</button>
+              <button class="btn btn--outline" type="button">Secondary</button>
+              <button class="btn btn--red" type="button">Accent</button>
+            </div>
+          </div>
+          <div class="ui-cell">
+            <p class="type-label">Input & toggle</p>
+            <label class="field">
+              <span class="type-label">Archive keyword</span>
+              <input type="text" value="Raster" aria-label="Archive keyword" />
+            </label>
+            <label class="switch-row">
+              <input id="demo-switch" type="checkbox" checked />
+              <span>Grid overlay active</span>
+            </label>
+          </div>
+          <div class="ui-cell ui-cell--ink">
+            <p class="type-label">Invert block</p>
+            <p class="invert-heading">Contrast creates order.</p>
+            <p class="invert-copy">Black fields punctuate long-form white pages; red is reserved for signals.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="motion" class="section" aria-labelledby="motion-title">
+        <div class="section-head">
+          <span class="index">04</span>
+          <h2 id="motion-title">Motion language</h2>
+          <span class="note">cubic-bezier(0.22, 1, 0.36, 1) · 600ms</span>
+        </div>
+        <div class="motion-stage">
+          <div class="motion-track" aria-hidden="true">
+            <div id="motion-box" class="motion-box"></div>
+          </div>
+          <div class="motion-controls">
+            <button id="motion-play" class="btn btn--outline" type="button">Play geometric slide</button>
+            <span id="motion-status" class="type-label">State: origin (0%)</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <span>Swiss International Style · Original Vibe Kit design system · MIT</span>
+        <span>DESIGN.md &amp; tokens.json included</span>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

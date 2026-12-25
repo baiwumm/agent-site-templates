@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../schema/template.schema.json",
+  "type": "templates",
+  "slug": "trending-topics-microblog",
+  "title": "Trending Topics Microblog — Local-First Sample Community",
+  "description": "A fictional microblog where home bakers scan rising conversations, publish short posts with a local image, and watch a deterministic heat simulation reorder the trend board.",
+  "category": "blog",
+  "style": "minimal",
+  "tags": [
+    "microblog",
+    "social",
+    "feed",
+    "trends",
+    "simulation",
+    "localstorage"
+  ],
+  "createdAt": "2026-12-22",
+  "stack": [
+    "vite",
+    "react",
+    "typescript",
+    "tailwindcss"
+  ],
+  "models": [
+    "ZCode:GLM-5.3-Flash"
+  ],
+  "source": {
+    "type": "inspired-by",
+    "url": "https://vibefather.ai/t/trending-topics-microblog"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "buildOutput": "dist"
+}

@@ -5,7 +5,9 @@ import { test } from 'node:test';
 
 import {
   CATEGORIES,
+  CATEGORIES_BY_TYPE,
   CATEGORY_LABELS,
+  ITEM_TYPES,
   LICENSES,
   META_KEYS,
   REPO_ROOT,
@@ -20,10 +22,25 @@ const schema = JSON.parse(
 // The schema is what editors show while meta.json is typed; the validator is what CI
 // enforces. Nothing executes the schema, so this test is what keeps the two honest.
 test('the JSON schema and the validator agree on every enum', () => {
-  assert.deepEqual(schema.properties.category.enum, [...CATEGORIES]);
+  assert.deepEqual(schema.properties.type.enum, [...ITEM_TYPES]);
   assert.deepEqual(schema.properties.license.enum, [...LICENSES]);
   assert.deepEqual(schema.properties.source.properties.type.enum, [...SOURCE_TYPES]);
   assert.deepEqual(schema.properties.source.properties.license.enum, [...LICENSES]);
+
+  for (const rule of schema.allOf) {
+    const type = rule.if.properties.type.const;
+    assert.ok(ITEM_TYPES.includes(type), `schema allOf targets unknown type ${type}`);
+    assert.ok(rule.then.required.includes('category'), `${type} must require category in schema`);
+    assert.deepEqual(rule.then.properties.category.enum, [...CATEGORIES_BY_TYPE[type]]);
+  }
+
+  for (const type of ['templates', 'components', 'motion']) {
+    assert.ok(
+      schema.allOf.some((rule) => rule.if.properties.type.const === type),
+      `schema must constrain category for ${type}`,
+    );
+  }
+  assert.ok(!schema.allOf.some((rule) => rule.if.properties.type.const === 'styles'));
 });
 
 test('every schema property is a field the validator accepts, and vice versa', () => {
@@ -31,32 +48,51 @@ test('every schema property is a field the validator accepts, and vice versa', (
   assert.deepEqual(schemaFields.sort(), [...META_KEYS].filter((name) => name !== '$schema').sort());
 });
 
-test('every required schema field is required by the validator too', () => {
+test('every required schema field is a known meta key, and type/style are required', () => {
   for (const field of schema.required) {
     assert.ok(META_KEYS.has(field), `schema requires unknown field ${field}`);
   }
+  assert.ok(schema.required.includes('type'));
+  assert.ok(schema.required.includes('style'));
+  assert.ok(!schema.required.includes('category'), 'category is required per type, not for styles');
 });
 
-test('the category taxonomy stays within 8 categories and locales label each one', () => {
-  assert.ok(CATEGORIES.length <= 8, `expected at most 8 categories, got ${CATEGORIES.length}`);
-  assert.deepEqual(Object.keys(CATEGORY_LABELS), [...CATEGORIES]);
-  assert.ok(!CATEGORIES.includes('resume') && !CATEGORIES.includes('3d-webgl'));
+test('each type keeps a bounded category vocabulary and locales label every category and type', () => {
+  for (const type of ITEM_TYPES) {
+    assert.ok(
+      CATEGORIES_BY_TYPE[type].length <= 12,
+      `${type} has too many categories: ${CATEGORIES_BY_TYPE[type].length}`,
+    );
+  }
+  assert.deepEqual(CATEGORIES, [
+    ...CATEGORIES_BY_TYPE.templates,
+    ...CATEGORIES_BY_TYPE.components,
+    ...CATEGORIES_BY_TYPE.motion,
+  ]);
+  assert.equal(new Set(CATEGORIES).size, CATEGORIES.length, 'category slugs must not collide across types');
+  assert.ok(!CATEGORIES_BY_TYPE.templates.includes('resume') && !CATEGORIES_BY_TYPE.templates.includes('3d-webgl'));
+
+  for (const category of CATEGORIES) {
+    assert.ok(CATEGORY_LABELS[category], `missing CATEGORY_LABELS entry for ${category}`);
+  }
 
   for (const locale of locales) {
     assert.deepEqual(Object.keys(locale.categories).sort(), [...CATEGORIES].sort());
+    assert.deepEqual(Object.keys(locale.typeLabels), [...ITEM_TYPES]);
+    assert.deepEqual(Object.keys(locale.messages.types), [...ITEM_TYPES]);
   }
 });
 
-test('the template idea issue dropdown offers exactly the allowed categories', () => {
+test('the idea issue form offers exactly the allowed item types', () => {
   const issueTemplate = readFileSync(
     path.join(REPO_ROOT, '.github', 'ISSUE_TEMPLATE', 'template-idea.yml'),
     'utf8',
   ).replace(/\r\n/g, '\n');
-  const categorySection = issueTemplate.split('    id: category\n')[1];
-  assert.ok(categorySection, 'template-idea.yml must have a category dropdown with id "category"');
-  const optionsBlock = categorySection.split('      options:\n')[1].split('    validations:')[0];
+  const typeSection = issueTemplate.split('    id: type\n')[1];
+  assert.ok(typeSection, 'template-idea.yml must have a type dropdown with id "type"');
+  const optionsBlock = typeSection.split('      options:\n')[1].split('    validations:')[0];
   const options = [...optionsBlock.matchAll(/^\s+- ([a-z-]+)\s*$/gm)].map((m) => m[1]);
-  assert.deepEqual(options, [...CATEGORIES]);
+  assert.deepEqual(options, [...ITEM_TYPES]);
 });
 
 test('models stays optional in the schema with limits matching the validator', () => {

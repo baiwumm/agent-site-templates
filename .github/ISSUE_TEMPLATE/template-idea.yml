@@ -1,46 +1,54 @@
-name: Template idea
-description: Propose a new original website template for the library
-title: "[Template] "
+name: Item idea (template, component, motion, or style)
+description: Propose a new original entry for Vibe Kit
+title: "[Idea] "
 labels: ["template", "idea"]
 body:
   - type: markdown
     attributes:
       value: |
-        Describe **one** template you would like to see in the library. The issue is where the
-        slug, category, scope, and visual direction get agreed on before a build starts.
+        Describe **one** entry you would like to see in Vibe Kit — a website template, a UI component,
+        a motion effect, or a design style. The issue is where the type, slug, category, style, scope,
+        and visual direction get agreed on before a build starts.
 
-        - Read the [workflow](https://github.com/baiwumm/agent-site-templates/blob/main/docs/workflow.md)
-          and the [template spec](https://github.com/baiwumm/agent-site-templates/blob/main/docs/template-spec.md)
-          first.
+        - Read the [workflow](https://github.com/baiwumm/vibe-kit/blob/main/docs/workflow.md)
+          and the [spec](https://github.com/baiwumm/vibe-kit/blob/main/docs/template-spec.md) first.
         - Paid prompts, source, build kits, screenshots, and brand assets must never be copied here.
           A link is only a high-level reference; the implementation stays original
-          ([licensing policy](https://github.com/baiwumm/agent-site-templates/blob/main/docs/licensing.md)).
-        - One idea per issue. A PR carries one template.
+          ([licensing policy](https://github.com/baiwumm/vibe-kit/blob/main/docs/licensing.md)).
+        - One idea per issue. A PR carries one entry.
 
   - type: input
     id: working-title
     attributes:
       label: Working title
-      description: Used for the template's `title` field. It can change before merge.
-      placeholder: Aurora Landing
+      description: Used for the item's `title` field. It can change before merge.
+      placeholder: Liquid Glass Dock
     validations:
       required: true
 
   - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      description: The delivery form — becomes the folder collections/<type>/<slug> and URL /<type>/<slug>.
+      options:
+        - templates
+        - components
+        - motion
+        - styles
+    validations:
+      required: true
+
+  - type: input
     id: category
     attributes:
-      label: Category
-      description: Must be one of the categories in the template spec.
-      options:
-        - landing-page
-        - portfolio
-        - saas
-        - dashboard
-        - ecommerce
-        - presentation
-        - blog
-        - interactive
-        - Not sure yet
+      label: Category and main style
+      description: >-
+        Sub-category inside that type (templates: landing-page, portfolio, saas, dashboard, ecommerce,
+        presentation, blog, interactive; components: cards, forms, navigation, overlays, feedback,
+        data-display, buttons, widgets; motion: text, transition, shader, scroll, data-viz, loader,
+        hover, intro; styles can omit category) plus a main `style` slug (e.g. swiss, minimal, warm-paper).
+      placeholder: cards · style: glass
     validations:
       required: true
 
@@ -48,23 +56,22 @@ body:
     id: concept
     attributes:
       label: Concept and audience
-      description: What the site is for, who it is for, and the one-line positioning.
-      placeholder: A portfolio for freelance illustrators with a project archive and an inquiry form.
+      description: What the entry is for, who it is for, and the one-line positioning.
+      placeholder: A spring-physics card grid for SaaS pricing tiers.
     validations:
       required: true
 
   - type: textarea
     id: scope
     attributes:
-      label: Sections and interactions
+      label: Sections or structure and interactions
       description: >-
-        The core experience plus 3–5 supporting sections, the key interactions, and how the layout
-        behaves on mobile. Keep the first version small enough to finish.
+        The core experience plus supporting structure, key interactions, and mobile behavior.
+        Keep the first version small enough to finish. For styles, list the specimen sections and token sets.
       placeholder: |
-        Hero with a project carousel (drag + arrow keys)
-        Project archive with category filters
-        About, services, contact
-        Mobile: carousel becomes a stacked list
+        Live interactive stage with editable content
+        Controls popover (spring preset, color theme)
+        Responsive: single-column layout on 390px
     validations:
       required: true
 
@@ -81,8 +88,8 @@ body:
     attributes:
       label: Reference or inspiration (optional)
       description: >-
-        URLs are welcome as high-level inspiration only. Do not paste prompts, copy, screenshots, or
-        assets from a paid template or a commercial gallery.
+        URLs are welcome as high-level inspiration only. Do not paste prompts, DESIGN.md files, copy,
+        screenshots, or assets from a paid template or a commercial gallery.
 
   - type: textarea
     id: assets
@@ -117,11 +124,11 @@ body:
     attributes:
       label: Before submitting
       options:
-        - label: I searched existing issues and the template library for a similar idea.
+        - label: I searched existing issues and the Vibe Kit library for a similar idea.
           required: true
-        - label: This is one template idea, not a bundle of several.
+        - label: This is one item idea, not a bundle of several.
           required: true
-        - label: I did not copy a paid prompt, source file, design kit, screenshot, or brand asset into this issue.
+        - label: I did not copy a paid prompt, DESIGN.md, source file, design kit, screenshot, or brand asset into this issue.
           required: true
         - label: The assets I plan to use are original, generated, or permissively licensed.
           required: true

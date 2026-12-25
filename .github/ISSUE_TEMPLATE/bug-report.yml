@@ -9,11 +9,11 @@ body:
         Thanks for the report. This form is for **reproducible problems**.
 
         - Questions about the workflow, the spec, or a rejected PR belong in
-          [CONTRIBUTING.md](https://github.com/baiwumm/agent-site-templates/blob/main/CONTRIBUTING.md)
+          [CONTRIBUTING.md](https://github.com/baiwumm/vibe-kit/blob/main/CONTRIBUTING.md)
           or the relevant doc.
-        - Template ideas go to the **Template idea** form.
+        - New entry ideas go to the **Item idea** form.
         - Security problems must go through
-          [private reporting](https://github.com/baiwumm/agent-site-templates/security/advisories/new),
+          [private reporting](https://github.com/baiwumm/vibe-kit/security/advisories/new),
           never a public issue.
 
         **Never paste secrets** — tokens, credentials, `.env` values, or personal data. Redact logs
@@ -26,7 +26,7 @@ body:
       description: Where does the problem happen?
       options:
         - Gallery page (search, filters, layout, links)
-        - Template demo (a built site under /<slug>)
+        - Item demo (a built demo under /<type>/<slug>/)
         - Validation or build scripts
         - GitHub Pages deployment
         - Documentation
@@ -37,16 +37,16 @@ body:
   - type: input
     id: template
     attributes:
-      label: Template slug or URL
-      description: For demo problems only — the folder name under templates/ or the live URL.
-      placeholder: open-source-project-homepage
+      label: Item type/slug or URL
+      description: For demo problems only — the type/slug under collections/ (e.g. components/spring-faq-accordion) or the live URL.
+      placeholder: components/spring-faq-accordion
 
   - type: input
     id: url
     attributes:
       label: Where it happens
       description: The page URL, or "local" with the command you ran.
-      placeholder: https://templates.baiwumm.com/open-source-project-homepage
+      placeholder: https://vibe.baiwumm.com/components/spring-faq-accordion/
 
   - type: textarea
     id: steps

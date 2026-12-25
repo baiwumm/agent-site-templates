@@ -1,13 +1,10 @@
 version: 2
 
 updates:
-  # The root only has the screenshot tooling (playwright-core); the validator, tests, and
-  # build scripts use Node's standard library. Each project template opts in with its own
-  # entry below: Dependabot PRs touch only that template, the Verify pipeline re-runs
-  # validate/build/render-checks for it, and the automerge workflow merges once green.
-  # Add one entry per project template; remove it when the template folder goes away.
+  # Root tooling (playwright-core for screenshots) and GitHub Actions are fixed entries below.
+  # Project items (folders with a package.json under collections/<type>/<slug>/) are appended
+  # by `npm run sync`; do not add or edit those blocks by hand.
 
-  # Root devDependency: playwright-core, used only by scripts/screenshot.mjs.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -25,7 +22,6 @@ updates:
           - minor
           - patch
 
-  # Workflow actions are pinned by major tag; this keeps them current.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -43,9 +39,9 @@ updates:
           - minor
           - patch
 
-  # open-source-project-homepage (Vite + React): weekly grouped minor/patch updates.
+  # templates/3d-flower-garden-toy: weekly grouped minor/patch updates.
   - package-ecosystem: npm
-    directory: /templates/open-source-project-homepage
+    directory: /collections/templates/3d-flower-garden-toy
     schedule:
       interval: weekly
       day: monday
@@ -55,15 +51,15 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      template-minor-patch:
+      item-minor-patch:
         applies-to: version-updates
         update-types:
           - minor
           - patch
 
-  # kanban-project-board-app (Vite + React + Motion): weekly grouped minor/patch updates.
+  # templates/aurora-coming-soon: weekly grouped minor/patch updates.
   - package-ecosystem: npm
-    directory: /templates/kanban-project-board-app
+    directory: /collections/templates/aurora-coming-soon
     schedule:
       interval: weekly
       day: monday
@@ -73,15 +69,15 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      template-minor-patch:
+      item-minor-patch:
         applies-to: version-updates
         update-types:
           - minor
           - patch
 
-  # aurora-coming-soon (Vite + React + Motion): weekly grouped minor/patch updates.
+  # templates/cozy-isometric-farm-game: weekly grouped minor/patch updates.
   - package-ecosystem: npm
-    directory: /templates/aurora-coming-soon
+    directory: /collections/templates/cozy-isometric-farm-game
     schedule:
       interval: weekly
       day: monday
@@ -91,15 +87,15 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      template-minor-patch:
+      item-minor-patch:
         applies-to: version-updates
         update-types:
           - minor
           - patch
 
-  # tactile-bento-personal-card (Vite + React): weekly grouped minor/patch updates.
+  # templates/kanban-project-board-app: weekly grouped minor/patch updates.
   - package-ecosystem: npm
-    directory: /templates/tactile-bento-personal-card
+    directory: /collections/templates/kanban-project-board-app
     schedule:
       interval: weekly
       day: monday
@@ -109,15 +105,15 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      template-minor-patch:
+      item-minor-patch:
         applies-to: version-updates
         update-types:
           - minor
           - patch
 
-  # service-status-page (Vite + React): weekly grouped minor/patch updates.
+  # templates/minimal-developer-portfolio: weekly grouped minor/patch updates.
   - package-ecosystem: npm
-    directory: /templates/service-status-page
+    directory: /collections/templates/minimal-developer-portfolio
     schedule:
       interval: weekly
       day: monday
@@ -127,15 +123,15 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      template-minor-patch:
+      item-minor-patch:
         applies-to: version-updates
         update-types:
           - minor
           - patch
 
-  # interactive-color-palette-contrast-lab (Vite + React): weekly grouped minor/patch updates.
+  # templates/open-source-project-homepage: weekly grouped minor/patch updates.
   - package-ecosystem: npm
-    directory: /templates/interactive-color-palette-contrast-lab
+    directory: /collections/templates/open-source-project-homepage
     schedule:
       interval: weekly
       day: monday
@@ -145,15 +141,15 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      template-minor-patch:
+      item-minor-patch:
         applies-to: version-updates
         update-types:
           - minor
           - patch
 
-  # sales-growth-leader-resume (Vite + React): weekly grouped minor/patch updates.
+  # templates/sales-growth-leader-resume: weekly grouped minor/patch updates.
   - package-ecosystem: npm
-    directory: /templates/sales-growth-leader-resume
+    directory: /collections/templates/sales-growth-leader-resume
     schedule:
       interval: weekly
       day: monday
@@ -163,15 +159,15 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      template-minor-patch:
+      item-minor-patch:
         applies-to: version-updates
         update-types:
           - minor
           - patch
 
-  # trending-topics-microblog (Vite + React): weekly grouped minor/patch updates.
+  # templates/service-status-page: weekly grouped minor/patch updates.
   - package-ecosystem: npm
-    directory: /templates/trending-topics-microblog
+    directory: /collections/templates/service-status-page
     schedule:
       interval: weekly
       day: monday
@@ -181,66 +177,15 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      template-minor-patch:
-        applies-to: version-updates
-        update-types:
-          - minor
-          - patch
-  # workshop-training-course-slide-deck (Vite + React): weekly grouped minor/patch updates.
-  - package-ecosystem: npm
-    directory: /templates/workshop-training-course-slide-deck
-    schedule:
-      interval: weekly
-      day: monday
-      time: "09:00"
-      timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      template-minor-patch:
-        applies-to: version-updates
-        update-types:
-          - minor
-          - patch
-  # cozy-isometric-farm-game (Vite + React): weekly grouped minor/patch updates.
-  - package-ecosystem: npm
-    directory: /templates/cozy-isometric-farm-game
-    schedule:
-      interval: weekly
-      day: monday
-      time: "09:00"
-      timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      template-minor-patch:
-        applies-to: version-updates
-        update-types:
-          - minor
-          - patch
-  # architectural-compare-slider (Vite + React + Tailwind): weekly grouped minor/patch updates.
-  - package-ecosystem: npm
-    directory: /templates/architectural-compare-slider
-    schedule:
-      interval: weekly
-      day: monday
-      time: "09:00"
-      timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      template-minor-patch:
+      item-minor-patch:
         applies-to: version-updates
         update-types:
           - minor
           - patch
 
-  # spring-faq-accordion (Vite + React + Tailwind): weekly grouped minor/patch updates.
+  # templates/trending-topics-microblog: weekly grouped minor/patch updates.
   - package-ecosystem: npm
-    directory: /templates/spring-faq-accordion
+    directory: /collections/templates/trending-topics-microblog
     schedule:
       interval: weekly
       day: monday
@@ -250,7 +195,97 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      template-minor-patch:
+      item-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+
+  # templates/workshop-training-course-slide-deck: weekly grouped minor/patch updates.
+  - package-ecosystem: npm
+    directory: /collections/templates/workshop-training-course-slide-deck
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      item-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+
+  # components/architectural-compare-slider: weekly grouped minor/patch updates.
+  - package-ecosystem: npm
+    directory: /collections/components/architectural-compare-slider
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      item-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+
+  # components/interactive-color-palette-contrast-lab: weekly grouped minor/patch updates.
+  - package-ecosystem: npm
+    directory: /collections/components/interactive-color-palette-contrast-lab
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      item-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+
+  # components/spring-faq-accordion: weekly grouped minor/patch updates.
+  - package-ecosystem: npm
+    directory: /collections/components/spring-faq-accordion
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      item-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+
+  # components/tactile-bento-personal-card: weekly grouped minor/patch updates.
+  - package-ecosystem: npm
+    directory: /collections/components/tactile-bento-personal-card
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      item-minor-patch:
         applies-to: version-updates
         update-types:
           - minor

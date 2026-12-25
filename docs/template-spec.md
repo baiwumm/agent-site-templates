@@ -1,24 +1,39 @@
-# 模板规范
+# 条目规范（Vibe Kit Spec）
 
-每个模板位于 `templates/<slug>/`，由 `meta.json` 声明身份和构建方式，由校验脚本强制执行。
+Vibe Kit 收录四类交付物：**网站模板（`templates`）、UI 组件（`components`）、动效特效（`motion`）、设计风格（`styles`）**。
+
+每个条目位于 `collections/<type>/<slug>/`，由 `meta.json` 声明身份与构建方式，由校验脚本强制执行。统一放在顶层 `collections/` 目录下，保持仓库根目录干净，后续扩展新分类只需在 `collections/` 下新增类型目录。
 
 ## 目录布局
 
 ```text
-templates/<slug>/
-├─ meta.json          必填，元数据
-├─ README.md          必填，模板说明
+collections/<type>/<slug>/
+├─ meta.json          必填，元数据（type 必须等于 <type>）
+├─ README.md          必填，条目说明
 ├─ prompt.md          必填，可复现最终验收版本的 brief
 ├─ preview.webp       必填，预览图（也支持 png / jpg / jpeg / avif）
+├─ DESIGN.md          styles 类型必填（原创设计规范，>= 200 字符）
+├─ tokens.json        styles 类型必填（JSON 对象格式的设计令牌）
 ├─ CREDITS.md         当 source.type 为 "adapted" 时必填
-├─ index.html         静态模板入口（示例）
-├─ styles.css         静态模板样式（示例）
-├─ package.json       项目模板才需要，且必须有 build 脚本
-├─ package-lock.json  项目模板必须提交
+├─ index.html         静态条目入口（示例）
+├─ styles.css         静态条目样式（示例）
+├─ package.json       项目型条目才需要，且必须有 build 脚本
+├─ package-lock.json  项目型条目必须提交
 └─ dist/              构建输出，不提交到 git
 ```
 
-`<slug>` 必须是小写 kebab-case（例如 `aurora-landing`），并与 `meta.json` 中的 `slug` 完全一致。目录名以 `.` 或 `_` 开头会被忽略。
+- `<type>` 只能是 `templates`、`components`、`motion`、`styles` 之一。
+- `<slug>` 必须是小写 kebab-case（`^[a-z0-9]+(?:-[a-z0-9]+)*$`），等于目录名与 `meta.slug`，并且在**全站跨 type 全局唯一**（避免 CLI 参数、分支名与预览图冲突）。目录名以 `.` 或 `_` 开头会被忽略。
+
+## 线上 URL 与仓库目录的对应关系
+
+| 内容 | 线上地址（英文 / 中文） | 生成位置 |
+| --- | --- | --- |
+| 首页 | `https://vibe.baiwumm.com/`、`https://vibe.baiwumm.com/zh/` | `_site/index.html`、`_site/zh/index.html` |
+| 分类列表页 | `https://vibe.baiwumm.com/<type>/`、`.../zh/<type>/` | `_site/<type>/index.html`、`_site/zh/<type>/index.html` |
+| 条目全屏演示 | `https://vibe.baiwumm.com/<type>/<slug>/` | `_site/<type>/<slug>/` |
+
+一期 `/<type>/<slug>/` 直接是全屏演示，不做额外详情页包装；旧的根路径 `/<slug>` 不生成跳转页。`styles` 条目的 `DESIGN.md` 与 `tokens.json` 也会发布到 `/styles/<slug>/DESIGN.md` 和 `/styles/<slug>/tokens.json`，供风格列表页直接复制/下载，并在 `/styles/` 下方横向聚合具有相同 `style` 标签的模板、组件与动效。
 
 ## meta.json
 
@@ -26,224 +41,183 @@ templates/<slug>/
 
 ```json
 {
-  "$schema": "../../schema/template.schema.json",
+  "$schema": "../../../schema/template.schema.json",
+  "type": "templates",
   "slug": "aurora-landing",
   "title": "Aurora Landing",
   "description": "A crisp launch page for a developer tool, with an interactive terminal and a pricing toggle.",
   "category": "landing-page",
+  "style": "aurora",
   "tags": ["saas", "developer-tools", "dark"],
   "createdAt": "2026-12-18",
   "stack": ["html", "css", "javascript"],
   "models": ["ZCode:GLM-5.4"],
-  "source": {
-    "type": "original"
-  },
+  "source": { "type": "original" },
   "license": "MIT",
   "entry": "index.html",
   "preview": "preview.webp"
 }
 ```
 
-项目型模板额外声明构建输出：
+`styles` 类型示例（省略 `category`，`style` 默认取 `slug`）：
 
 ```json
 {
-  "$schema": "../../schema/template.schema.json",
-  "slug": "orbit-studio",
-  "title": "Orbit Studio",
-  "description": "An interactive studio portfolio with a WebGL background, project index, and case-study overlay.",
-  "category": "portfolio",
-  "tags": ["portfolio", "three.js", "dark"],
-  "createdAt": "2026-12-18",
-  "stack": ["vite", "react", "three.js"],
-  "models": ["Doubao:Kimi K3.2 Flash"],
-  "source": {
-    "type": "original"
-  },
+  "$schema": "../../../schema/template.schema.json",
+  "type": "styles",
+  "slug": "swiss",
+  "title": "Swiss International Style — Grid & Grotesque System",
+  "description": "A strict Swiss International Style specimen with a 12-column grid, signal red accent, and exportable DESIGN.md and tokens.",
+  "style": "swiss",
+  "tags": ["swiss", "grid", "design-system"],
+  "createdAt": "2026-12-25",
+  "stack": ["html", "css", "javascript", "design-tokens"],
+  "source": { "type": "original" },
   "license": "MIT",
   "entry": "index.html",
-  "preview": "preview.webp",
-  "buildOutput": "dist"
+  "preview": "preview.webp"
 }
 ```
+
+项目型条目额外声明 `"buildOutput": "dist"`（默认值，可不写）。
 
 ### 字段
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `$schema` | string | 否 | 推荐填 `"../../schema/template.schema.json"` |
-| `slug` | string | 是 | 小写 kebab-case，必须等于目录名 |
+| `$schema` | string | 否 | 推荐填 `"../../../schema/template.schema.json"`（注意 `collections/<type>/<slug>` 是三层深度） |
+| `type` | string | 是 | `templates` / `components` / `motion` / `styles`，必须与所在目录 `collections/<type>/` 一致 |
+| `slug` | string | 是 | 小写 kebab-case，等于目录名，全站全局唯一 |
 | `title` | string | 是 | 2～80 字符 |
-| `description` | string | 是 | 20～240 字符，说明模板用途和关键特征 |
-| `category` | string | 是 | 只能从下方分类表中选择一个 |
+| `description` | string | 是 | 20～240 字符，说明用途和关键特征 |
+| `category` | string | 除 `styles` 外必填 | 只能从该 `type` 对应的子分类表中选一个；`styles` 可选填（填了需为 kebab-case） |
+| `style` | string | 除 `styles` 外必填 | 主风格标签（小写 kebab-case，如 `swiss`、`minimal`、`warm-paper`）；`styles` 省略时构建自动取 `slug` |
 | `tags` | string[] | 是 | 1～8 个，不能重复，必须是小写 kebab-case |
 | `createdAt` | string | 是 | `YYYY-MM-DD`，有效日期 |
-| `updatedAt` | string | 否 | `YYYY-MM-DD`，有效日期，不能早于 `createdAt`；用于 Gallery 的"最近更新"和 sitemap 的 `lastmod` |
+| `updatedAt` | string | 否 | `YYYY-MM-DD`，不能早于 `createdAt` |
 | `stack` | string[] | 是 | 1～8 个，不能重复，每项 1～40 字符 |
-| `models` | string[] | 否 | **初版开发模型**列表，1～8 个不重复，每项为 `host:model` 格式（见下方 `models` 说明）；不填表示未记录或纯人工构建 |
+| `models` | string[] | 否 | **初版开发模型**列表，`host:model` 格式（见下方 `models` 说明） |
 | `source` | object | 是 | 来源声明，见下方 |
 | `license` | string | 是 | 只能是允许的许可证列表中的值 |
-| `entry` | string | 是 | 演示入口的相对路径；静态模板相对于模板目录，项目模板相对于 `buildOutput` |
-| `preview` | string | 是 | 预览图相对路径，扩展名只能是 `.webp`、`.png`、`.jpg`、`.jpeg`、`.avif` |
-| `buildOutput` | string | 否 | 项目模板的构建输出目录，默认 `dist`；静态模板不要填写 |
-| `featured` | boolean | 否 | 为 `true` 时在 Gallery 中优先排序；默认 `false` |
+| `entry` | string | 是 | 演示入口相对路径；静态条目相对条目目录，项目型相对 `buildOutput` |
+| `preview` | string | 是 | 预览图相对路径，扩展名 `.webp` / `.png` / `.jpg` / `.jpeg` / `.avif` |
+| `buildOutput` | string | 否 | 项目型条目的构建输出目录，默认 `dist`；静态条目不要填写 |
+| `featured` | boolean | 否 | `true` 时排序优先并显示精选角标；默认 `false` |
 
-未知字段会导致校验失败。`entry`、`preview`、`buildOutput` 不允许使用绝对路径、反斜杠、空路径段、`.` 或 `..`。
+未知字段会导致校验失败。`entry`、`preview`、`buildOutput` 不允许绝对路径、反斜杠、空路径段、`.` 或 `..`。
 
-### 分类
+### 维度说明：`type` vs `category` vs `style`
 
-`category` 只能从以下 **8 个固定分类**中选一个（分类总数上限为 8，由测试锁定，避免分类过多过碎；Gallery 筛选栏只显示当前有模板的分类）：
+- **`type`（交付形态）**：决定源码在 `collections/` 下的子目录、列表页路由 `/<type>/` 和演示 URL 第一段，以及卡片左上角形态徽标。新增形态是共享改动，需同步修改 `scripts/lib/constants.mjs` 的 `ITEM_TYPES`、`repo.mjs` 的 `CATEGORIES_BY_TYPE`、schema `allOf`、语言文件 `typeLabels` / `messages.types` 与 Issue 表单 `id: type` 下拉。
+- **`category`（用途/结构子分类）**：按 `type` 分别校验（各词表上限 12 个，测试强制），列表页分类筛选栏只展示当前有内容的子分类。
+- **`style`（视觉风格，横切维度）**：自由的小写 kebab-case 风格标签，不设固定枚举，方便随时引入新美学流派；同一 `style` 的所有类型作品会在 `/styles/` 页自动聚合。
+
+#### `templates` 的 `category`（沿用原 8 类）
 
 | `category` | 展示名 | 适用范围 |
 | --- | --- | --- |
 | `landing-page` | Landing page | 落地页、产品首页、开源项目主页、活动页 |
-| `portfolio` | Portfolio | 作品集、个人主页、个人名片、简历/CV（原 `resume` 已并入） |
+| `portfolio` | Portfolio | 作品集、个人主页、简历/CV |
 | `saas` | SaaS | SaaS 产品界面、订阅工具、状态与服务页 |
 | `dashboard` | Dashboard | 仪表盘、数据看板、后台管理工作台 |
 | `ecommerce` | E-commerce | 电商店铺、商品列表与详情页 |
 | `presentation` | Presentation | 演示文稿、课件与幻灯片 |
 | `blog` | Blog | 博客、内容资讯与阅读型页面 |
-| `interactive` | Interactive / 3D | 互动小工具、实验性交互与 3D/WebGL 体验（原 `3d-webgl` 已并入） |
+| `interactive` | Interactive / 3D | 互动小工具、小游戏、实验性交互与 3D/WebGL 体验 |
+
+#### `components` 的 `category`
+
+| `category` | 展示名 | 适用范围 |
+| --- | --- | --- |
+| `cards` | Cards | 卡片、名片、内容面板 |
+| `forms` | Forms | 表单、输入框、选择器、日期与滑块控件 |
+| `navigation` | Navigation | 导航栏、菜单、面包屑、标签页、分页 |
+| `overlays` | Overlays | 弹窗、抽屉、Toast、悬浮层、命令面板 |
+| `feedback` | Feedback | 进度、加载、空态、错误与状态反馈组件 |
+| `data-display` | Data display | 表格、指标卡、时间线、手风琴、徽标与数据展示 |
+| `buttons` | Buttons | 按钮与按钮组、分裂按钮、开关组 |
+| `widgets` | Widgets | 对比滑块、取色器、计算器、多合一小组件工具 |
+
+#### `motion` 的 `category`
+
+| `category` | 展示名 | 适用范围 |
+| --- | --- | --- |
+| `text` | Typography | 文字遮罩揭示、乱码解码、逐字动效、动态标题 |
+| `transition` | Transitions | 页面/场景切换、擦除、分镜过渡特效 |
+| `shader` | Shaders | WebGL 着色器背景、流体、噪波材质、粒子场 |
+| `scroll` | Scroll | 滚动驱动动画、视差、滚动堆叠 |
+| `data-viz` | Data visualization | 动态数字里程表、图表揭示、指标飙升动效 |
+| `loader` | Loaders | 加载器、骨架动效、进度循环 |
+| `hover` | Hover | 卡片悬停、磁性跟随、3D 倾斜与光泽 |
+| `intro` | Intros | 品牌片头、Logo 动画、开场揭示 |
+
+一期 `motion` 只做**网页实时交互动效**（实时预览 + 源码/Prompt 复用），不做 60fps 视频 WebM 离线渲染导出流水线。
 
 ### models
 
-`models` 只记录**模板初版（首次验收定稿的那一版）开发时使用的模型**，后续的修 bug、调样式、改交互等小幅迭代**不会**追加到这个字段里。
+`models` 只记录**初版（首次验收定稿的那一版）开发时使用的模型**，后续修 bug、调样式等小幅迭代不会追加：
 
-- 格式为 `host:model`，与首版提交 trailer 里的 `Assisted-by` 原串一致（例如 `Doubao:Kimi K3.2 Flash`、`ZCode:GLM-5.4`）：
-  - `host` 是宿主工具或平台名（冒号前部分），允许含空格（如 `DeepSeek Harness`）；
-  - `model` 是模型名（第一个冒号之后的部分），必须与用户或界面确认的真实模型名一致，不能编造或写成 `unknown`；
-  - 冒号两侧不能有空格，整项首尾不能有空格，每项 3～100 字符。
-- 数量 1～8 个且不重复；初版由多个模型协作完成时（如首版提交有多个 `Assisted-by`），按实际使用的顺序全部列出。
-- 纯人工构建或无法确认初版模型时，**直接省略 `models` 字段**，不要写 `[]` 或占位字符串。
-- `npm run add` 会询问初版模型（默认取 `--models` 或 `--assisted-by` 的值，直接回车可跳过），也可以事后手工补进 `meta.json`。
-- Gallery 卡片在底部链接行右侧展示紧凑模型徽标（品牌 Logo + 短模型名；去掉 `loomy/` 这类命名空间前缀，多个模型时显示首个徽标加 `+n`，悬停可见完整 `host:model` 列表），并支持按模型名或宿主名搜索；`templates.json` 也会带上该字段。
-- **品牌 Logo 按模型系列匹配、按需增量维护**：统一内联在 `scripts/lib/model-brands.mjs`（本地 SVG，不加载外链图片）。按 `model` 部分识别品牌（例如 `Doubao:Kimi K3.2 Flash` 配 Kimi Logo）。每次引入新模型品牌时在 `scripts/lib/model-brands.mjs` 补上它的内联 SVG Logo，**不要提前一次性加当前没用到的 Logo**；`test/model-brands.test.mjs` 会同时强制“模板用到的品牌必须已登记 Logo”和“Logo 表不能含有未使用的品牌”。
+- 格式为 `host:model`（例如 `Doubao:Kimi K3.2 Flash`、`WorkBuddy:Kimi K3.2 Flash`）：冒号两侧不能有空格，整项首尾不能有空格，每项 3～100 字符。
+- 数量 1～8 个且不重复；纯人工构建或无法确认初版模型时**省略 `models` 字段**，不要写 `[]`。
+- 卡片底部链接行右侧展示品牌 Logo + 短模型名，并支持按模型名搜索；`catalog.json` 与 `templates.json` 也会带上该字段。
+- **品牌 Logo 按模型系列匹配、按需增量维护**：统一内联在 `scripts/lib/model-brands.mjs`。每次引入新模型品牌时补上内联 SVG，**不要提前加未用到的 Logo**；`test/model-brands.test.mjs` 强制双向一致。
 
-### source
+### source 与允许的许可证
 
-`source.type` 只能是以下三种：
+`source.type` 只能是 `original`（无 url/license）、`inspired-by`（必填 `url`）、`adapted`（必填 `url` + `license` + 目录内 `CREDITS.md`）。规则与提示词来源判定见 [licensing.md](licensing.md)。
 
-| 类型 | 必填字段 | 含义 |
-| --- | --- | --- |
-| `original` | 无 | 从原创 brief 构建；自己写的提示词或没有提示词、自己完成的模板也按此声明，提示词来源按 [licensing.md](licensing.md) 第 4 节处理。不要写 `url` 或 `license` 字段 |
-| `inspired-by` | `url` | 只把某个网站作为高层灵感来源；实现、布局、文案、素材必须原创。初稿由第三方 prompt 生成时也按此声明，并遵循 [licensing.md](licensing.md) 第 4 节 |
-| `adapted` | `url` + `license` | 基于可再分发许可的来源修改；还必须提供 `CREDITS.md`，第三方提示词若明确允许再分发和改编也按此处理 |
+`license` 和 `source.license` 允许：`MIT`、`Apache-2.0`、`BSD-2-Clause`、`BSD-3-Clause`、`ISC`、`0BSD`、`CC0-1.0`、`CC-BY-4.0`、`Unlicense`。非 `MIT` 时条目目录必须包含完整许可证正文的 `LICENSE` 文件。
 
-`url` 必须是 `http://` 或 `https://` 地址。`adapted` 的来源许可证必须在下方允许列表中。商业模板站的付费 prompt、源码、Build Kit、截图和品牌素材不能作为任何类型的来源。完整规则见 [licensing.md](licensing.md)。
-
-### 允许的许可证
-
-`license` 和 `source.license` 只接受：
-
-- `MIT`
-- `Apache-2.0`
-- `BSD-2-Clause`
-- `BSD-3-Clause`
-- `ISC`
-- `0BSD`
-- `CC0-1.0`
-- `CC-BY-4.0`
-- `Unlicense`
-
-原创模板推荐使用 `MIT`。第三方依赖的许可证由依赖自身声明，不要求与本列表一致，但你必须确认它们可以随模板分发。`license` 不是 `MIT` 时，模板目录必须带一个 `LICENSE`（或 `LICENSE.md` / `LICENSE.txt`）文件，包含完整的许可证正文；`validate` 会检查它是否存在。
+**商业站规范红线**：VibeFather 等平台的免费 `DESIGN.md`、prompt 与 tokens 多为 CC BY-NC 4.0，与本仓库 MIT 再分发不兼容。`styles` 条目的 `DESIGN.md` 与 `tokens.json` 必须原创撰写，只可参考导出格式标准（如 W3C DTCG `$value`/`$type` 结构），绝不能复制或改写对方的规范文本。
 
 ## 两种构建模式
 
-### 静态模板
+### 静态条目
 
-- 没有 `package.json`。
-- 模板根目录就是演示内容；`entry` 指向其中的 HTML 文件。
-- 构建脚本会复制根目录内容，并排除 `meta.json`、`README.md`、`prompt.md`、`CREDITS.md`、预览图和开发元文件。
-- 不需要 `package-lock.json`。
+- 没有 `package.json`，条目目录就是演示内容，`entry` 指向其中的 HTML 文件。
+- 构建脚本复制目录内容，排除 `meta.json`、`README.md`、`prompt.md`、`CREDITS.md`、预览图与开发元文件；`DESIGN.md` 与 `tokens.json` 会保留并可被直接访问（项目型 `styles` 也会额外复制这两个文件）。
 
-### 项目模板
+### 项目型条目
 
-- 必须有 `package.json` 和 `package-lock.json`。
-- `package.json` 必须定义 `scripts.build`。
-- 构建时在模板目录执行 `npm ci`，再执行 `npm run build`。
-- `meta.entry` 相对于 `buildOutput`（默认 `dist`）必须存在。
-- 构建产物中的所有本地资源路径必须是相对路径，因为演示会部署在站点根目录下的 `/<slug>`（当前为 `https://templates.baiwumm.com/<slug>`）。使用 Vite 时设置 `base: './'`；其他框架也需正确配置。
-- `node_modules/` 和构建输出目录不要提交到 git。
-- 使用 `npm` 作为包管理器，并提交 `package-lock.json`。
+- 必须有 `package.json`（含 `scripts.build`）与同步的 `package-lock.json`。
+- 构建时执行 `npm ci` 与 `npm run build`，复制 `buildOutput`（默认 `dist`）到 `_site/<type>/<slug>/`。
+- **子路径部署很关键**：演示位于 `https://vibe.baiwumm.com/<type>/<slug>/`（比根路径深两层），构建产物本地资源必须用相对路径，禁止 `/assets/...` 根绝对路径。Vite 设置 `base: './'`，其他框架做等效配置。
+- 不要提交 `node_modules/` 和构建输出目录。
 
 ## Tailwind 类名规范化
 
-模板使用 Tailwind 时，如果某个方括号任意值有精确的规范类名，必须写成规范类名；`npm run validate` 会拒绝可自动改写的情况。
-
-| 任意值 | 规范写法 | 规则 |
-| --- | --- | --- |
-| `max-w-[210px]` | `max-w-52.5` | 间距按 `px / 4` 换算 |
-| `min-h-[205px]` | `min-h-51.25` | 允许小数步长 |
-| `bg-white/[0.06]` | `bg-white/6` | 透明度小数换算为整数百分比 |
-| `rotate-[-4deg]` | `-rotate-4` | 负值保留前缀 `-` |
-| `active:scale-[0.98]` | `active:scale-98` | 缩放换算为百分比数字 |
-| `z-[70]` | `z-70` | z-index 使用整数 |
-
-颜色、阴影、grid 模板、字号、圆角、缓动曲线等没有精确规范类名的值继续使用方括号，例如 `text-[13px]`、`rounded-[18px]`、`grid-cols-[64px_1fr]`、`shadow-[...]`。
+有精确规范类名时禁止写方括号任意值：`max-w-[210px]` → `max-w-52.5`、`bg-white/[0.06]` → `bg-white/6`、`rotate-[-4deg]` → `-rotate-4`、`active:scale-[0.98]` → `active:scale-98`、`z-[70]` → `z-70`。颜色、阴影、grid 模板、字号、圆角、缓动曲线等没有精确等价物的值继续用方括号。
 
 ## 预览图
 
-- 必须是 1440×900（16:10），截取自己构建后的演示首屏。校验器会读取图片头检查尺寸，尺寸不符直接失败，读不出尺寸则警告。
+- 1440×900（16:10），截取自己构建的演示首屏（含组件舞台或风格样板首屏），推荐 WebP，1 MB 以内（1～2 MB 警告，超过 2 MB 报错）。
 - 用脚本生成，不要手工截图或裁剪：
 
   ```bash
-  npm install                               # 首次，安装截图工具 playwright-core
-  npm run build -- --slug <slug>
-  npm run screenshot -- --slug <slug>
-  # 全量构建后可用 npm run screenshot -- --all 重新生成所有模板的预览图
+  npm install                                   # 首次，安装截图工具 playwright-core
+  npm run build -- --slug <type>/<slug>
+  npm run screenshot -- --slug <type>/<slug>
+  # 也支持一次多个 --slug，或全量构建后 npm run screenshot -- --all
   ```
 
-  脚本用本机 Chrome 或 Edge 无头打开 `/<slug>`，视口 1440×900、强制减少动态效果；页面报错或资源加载失败会直接失败。它按 `meta.preview` 的扩展名写入 WebP / PNG / JPEG，WebP 超过 1 MB 会自动降低质量重编码。`--all` 会逐个检查全量构建结果，并在最后汇总失败的模板。不写 AVIF，但校验仍接受手工提供且尺寸正确的 AVIF。
-- 推荐 WebP，也可用 PNG / JPEG。
-- 建议不超过 1 MB；硬性上限 2 MB。超过 1 MB 会产生警告，超过 2 MB 校验失败。
-- 不能使用参考网站的截图、付费模板预览图或设计稿代替实际构建。
+  脚本打开 `http://127.0.0.1:<port>/<type>/<slug>/<entry>`（带尾斜杠保证相对资源解析正确），视口 1440×900、强制减少动态效果；页面报错、控制台 error 或资源加载失败都会直接失败。
 
-## README.md
+## README.md 与 prompt.md
 
-每个模板的 README 应至少说明：
-
-- 模板定位与适用范围
-- 页面 section 和关键交互
-- 本地运行 / 构建方法
-- 素材、字体、图标和第三方库的来源
-- 已知限制
-
-不要写密钥、令牌、内网地址、本机绝对路径或他人隐私信息；截图同样需要清理这些内容。
-
-## prompt.md
-
-`prompt.md` 是复现**最终验收版本**的可执行 brief，不是空泛占位，也不是过期的初稿。它应该：
-
-- 包含目标、受众、结构、视觉方向、关键交互和约束
-- 描述最终验收通过的 UI、交互、响应式行为和状态，而不是中途被替换的方案
-- 能被另一个 Agent 用来复现同样的最终模板
-- 不包含密钥、私人信息或对受限素材的引用
-- 不复制商业模板站的付费 prompt
-
-提示词来自自己、其他平台或没有提示词时的处理方式见 [licensing.md](licensing.md) 第 4 节；`original` 模板不写 `source.url`，用第三方 prompt 产出初稿则按 `inspired-by` 声明且不得收录原 prompt。
-
-### 验收后重新生成
-
-构建过程中允许先有初稿提示词，再微调 UI 或交互；**完成验收后必须根据验收标准和最终实际成品重新生成或重写 `prompt.md`**，让只读这份提示词的 Agent 能复现验收通过的版本，而不是早期草稿。至少核对：
-
-- 布局、视觉细节、文案结构、关键交互和状态是否与最终 demo 一致
-- 响应式、可访问性、动效、`prefers-reduced-motion` 等验收约束是否写入
-- 验收过程中改过的内容是否已替换掉旧描述
-- 若初稿来自第三方 prompt，重写时仍不得复述或翻译原 prompt
-
-相对初稿有实质变更时，在模板 `README.md` 的 Build history（或 Prompt revisions）中简要记录已按验收结果更新。校验器只检查 `prompt.md` 存在且达到最低内容长度，不判断内容是否与成品一致；一致性由作者和评审负责。
+- `README.md` 至少说明：定位与适用范围、结构与关键交互、本地运行/构建方式、素材与字体/图标来源、已知限制。
+- `prompt.md` 描述**最终验收版本**的目标、受众、结构、视觉方向、关键交互、约束与验收标准；UI 或交互微调后必须按成品重新生成并在条目 README 记录。`styles` 的 `prompt.md` 也应包含交付 `DESIGN.md` 与 `tokens.json` 的要求。
 
 ## 生成文件
 
-`npm run build` 会生成：
+`npm run build` 生成（全部在 `_site/`，不要手改或提交）：
 
-- `_site/index.html`：Gallery
-- `_site/<slug>/`：模板演示（旧的 `_site/templates/<slug>/` 仅保留跳转页）
-- `_site/previews/<slug>.<ext>`：预览图
-- `_site/templates.json`：机器可读的目录，包含演示、源码、prompt、初版模型（`models`）和预览链接
-- `_site/sitemap.xml`、`_site/robots.txt`、`_site/404.html`：站点级 SEO 与错误页
-- `_site/og.png`：社交分享卡片，来自 `site/public/`
+- `_site/index.html`、`_site/zh/index.html`：主站首页（四形态入口、精选/最新混合流、风格色卡探索、流程说明）
+- `_site/<type>/index.html`、`_site/zh/<type>/index.html`：四个分类列表页（支持 `?style=<slug>` 等查询参数）
+- `_site/<type>/<slug>/`：各条目全屏演示（`styles` 目录下含 `DESIGN.md` 与 `tokens.json`）
+- `_site/previews/<type>/<slug>.<ext>`：卡片封面预览图
+- `_site/prompts/<type>/<slug>.md`：供卡片「复制 Prompt」按钮按需 `fetch` 的纯文本
+- `_site/catalog.json`：全量机器可读目录（含 `type`、`counts` 计数、`style`、`demoUrl`、`designUrl`/`tokensUrl` 等）
+- `_site/templates.json`：兼容别名（内容与 `catalog.json` 一致并额外带 `templates` 字段指向全量 `items`）
+- `_site/sitemap.xml`、`_site/robots.txt`、`_site/404.html`、`favicon.svg`、`og*.png` 等静态资源
 
-不要手动修改这些生成文件。
-
-只构建一个模板时使用 `npm run build -- --slug <slug>`：其他模板会被跳过，Gallery 和 `templates.json` 也只列出这一个，适合本地内循环；提交前仍要跑完整的 `npm run build`。
+`--slug`（可重复多次）只构建指定条目并清空重建 `_site`，页面只列出这些条目，适合本地内循环；提交前仍需完整 `npm run build` 和 `npm run sync`。

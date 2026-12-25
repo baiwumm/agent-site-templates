@@ -2,9 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { ITEM_TYPES } from './constants.mjs';
+
 // The root READMEs carry one generated region, fenced by marker comments: the hero
-// showcase linking to the live gallery with its current template count. Per-template
-// tables intentionally do not live in the READMEs — the gallery is the catalog.
+// showcase linking to the live gallery with per-type counts. Per-item tables intentionally
+// do not live in the READMEs — the gallery is the catalog.
 // `npm run sync` writes this block; the validator fails when it drifts from meta.json.
 export const SHOWCASE_START = '<!-- template-showcase:start -->';
 export const SHOWCASE_END = '<!-- template-showcase:end -->';
@@ -12,21 +14,27 @@ export const SHOWCASE_END = '<!-- template-showcase:end -->';
 const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 const packageJson = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-const SITE_URL = String(packageJson.homepage ?? 'https://templates.baiwumm.com/').replace(/\/?$/, '/');
+const SITE_URL = String(packageJson.homepage ?? 'https://vibe.baiwumm.com/').replace(/\/?$/, '/');
 
 /**
  * Renders the hero showcase: a screenshot of the gallery homepage plus a caption that
- * tracks the template count. The image is a committed file, not the newest template's
- * preview, so the README top does not change with every merged template.
+ * tracks the per-type item counts. The image is a committed file, not the newest item's
+ * preview, so the README top does not change with every merged item.
  */
 export function renderShowcase(records, localeCode) {
   if (records.length === 0) return '';
   const isZh = localeCode === 'zh';
-  const alt = isZh ? '模板库首页截图' : 'The template gallery homepage';
-  const count = isZh
-    ? `${records.length} 个模板`
-    : `${records.length} template${records.length === 1 ? '' : 's'}`;
-  const tail = isZh ? `，演示跑在 GitHub Pages 上` : `, live on GitHub Pages`;
+  const alt = isZh ? 'Vibe Kit 首页截图' : 'The Vibe Kit gallery homepage';
+  const labels = isZh
+    ? { templates: '个模板', components: '个组件', motion: '个动效', styles: '套风格' }
+    : { templates: 'templates', components: 'components', motion: 'motion', styles: 'styles' };
+  const count = ITEM_TYPES
+    .map((type) => {
+      const total = records.filter((record) => (record.type ?? 'templates') === type).length;
+      return `${total} ${labels[type]}`;
+    })
+    .join(' · ');
+  const tail = isZh ? '，演示跑在 GitHub Pages 上' : ', live on GitHub Pages';
 
   return `<p align="center">
   <a href="${SITE_URL}">

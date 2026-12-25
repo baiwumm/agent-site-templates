@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
@@ -9,41 +9,41 @@ import {
   shortModelName,
   splitModelEntry,
 } from '../scripts/lib/model-brands.mjs';
-import { TEMPLATES_DIR } from '../scripts/lib/repo.mjs';
+import { listItemDirs } from '../scripts/lib/repo.mjs';
 
-function allTemplateModelEntries() {
+function allItemModelEntries() {
   const entries = [];
-  for (const slug of readdirSync(TEMPLATES_DIR)) {
-    const metaPath = path.join(TEMPLATES_DIR, slug, 'meta.json');
+  for (const item of listItemDirs()) {
+    const metaPath = path.join(item.dir, 'meta.json');
     if (!existsSync(metaPath)) continue;
     const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
-    for (const item of meta.models ?? []) {
-      entries.push({ slug, item });
+    for (const modelItem of meta.models ?? []) {
+      entries.push({ id: `${item.type}/${item.slug}`, item: modelItem });
     }
   }
   return entries;
 }
 
-test('every model brand used by templates has a registered logo', () => {
-  for (const { slug, item } of allTemplateModelEntries()) {
+test('every model brand used by items has a registered logo', () => {
+  for (const { id, item } of allItemModelEntries()) {
     const brand = resolveModelBrand(item);
     assert.ok(
       brand,
-      `templates/${slug} uses model "${item}" whose brand has no logo yet: add its inline SVG entry to scripts/lib/model-brands.mjs`,
+      `collections/${id} uses model "${item}" whose brand has no logo yet: add its inline SVG entry to scripts/lib/model-brands.mjs`,
     );
   }
 });
 
 test('MODEL_BRANDS contains no unused or pre-added logos', () => {
   const usedKeys = new Set();
-  for (const { item } of allTemplateModelEntries()) {
+  for (const { item } of allItemModelEntries()) {
     const brand = resolveModelBrand(item);
     if (brand) usedKeys.add(brand.key);
   }
   assert.deepEqual(
     Object.keys(MODEL_BRANDS).sort(),
     [...usedKeys].sort(),
-    'register a brand logo only when a template model uses it (add new logos on demand, remove unused ones)',
+    'register a brand logo only when an item model uses it (add new logos on demand, remove unused ones)',
   );
 });
 

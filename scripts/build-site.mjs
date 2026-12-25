@@ -15,17 +15,21 @@ import path from 'node:path';
 
 import { resolveModelBrand, shortModelName } from './lib/model-brands.mjs';
 import {
+  CATEGORIES_BY_TYPE,
   CATEGORY_LABELS,
+  ITEM_TYPES,
   OUTPUT_DIR,
   REPO_ROOT,
   SITE_DIR,
-  TEMPLATES_DIR,
+  effectiveStyleOf,
+  itemId,
+  resolveItemTarget,
   validateRepository,
 } from './lib/repo.mjs';
 import { locales } from '../site/locales/index.mjs';
 
-const DEFAULT_REPO_URL = 'https://github.com/baiwumm/agent-site-templates.git';
-const DEFAULT_SITE_URL = 'https://templates.baiwumm.com/';
+const DEFAULT_REPO_URL = 'https://github.com/baiwumm/vibe-kit.git';
+const DEFAULT_SITE_URL = 'https://vibe.baiwumm.com/';
 
 const packageJson = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
 const rawRepository = typeof packageJson.repository === 'string'
@@ -35,7 +39,6 @@ const repoUrl = normalizeRepoUrl(rawRepository ?? DEFAULT_REPO_URL);
 const siteUrl = ensureTrailingSlash(packageJson.homepage ?? DEFAULT_SITE_URL);
 const mainBranch = 'main';
 
-// Excluded at any depth when a static template folder is copied into _site/.
 const EXCLUDED_STATIC_DIRS = new Set([
   'node_modules',
   '.git',
@@ -53,7 +56,6 @@ const EXCLUDED_STATIC_DIRS = new Set([
 
 const EXCLUDED_STATIC_FILE_NAMES = new Set(['.DS_Store', 'Thumbs.db']);
 
-// Excluded only at the template root; a nested README.md can be page content.
 const EXCLUDED_STATIC_ROOT_FILES = new Set([
   'meta.json',
   'README.md',
@@ -66,6 +68,18 @@ const EXCLUDED_STATIC_ROOT_FILES = new Set([
   '.editorconfig',
 ]);
 
+// Deterministic fallback palettes for style tags that do not yet have a tokens.json spec.
+const FALLBACK_PALETTES = [
+  ['#f6f3ec', '#1e1b16', '#c24d2e', '#5e6b48'],
+  ['#ffffff', '#111111', '#e62314', '#f2f2f2'],
+  ['#0d1117', '#e6edf3', '#58a6ff', '#1f6feb'],
+  ['#faf7f2', '#2b2622', '#8c5a3c', '#d9cbb8'],
+  ['#111827', '#f9fafb', '#22d3ee', '#a855f7'],
+  ['#f5f5dc', '#3b2f2f', '#c8553d', '#588b8b'],
+  ['#fdf6e3', '#002b36', '#268bd2', '#cb4b16'],
+  ['#f8f9fa', '#212529', '#7048e8', '#adb5bd'],
+];
+
 class BuildError extends Error {}
 
 const dateFormatters = new Map();
@@ -74,12 +88,28 @@ main();
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
-  // A brand-new template has no preview until the screenshot step captures one, so a
+
+  let targets = null;
+  if (options.slugs.length > 0) {
+    targets = [];
+    try {
+      for (const slugArg of options.slugs) {
+        const target = resolveItemTarget(slugArg);
+        targets.push({ type: target.type, slug: target.slug });
+      }
+    } catch (error) {
+      fail(error.message);
+    }
+  }
+
+  // A brand-new item has no preview until the screenshot step captures one, so a
   // --slug build must not deadlock on the missing file (build → screenshot → validate).
-  const report = validateRepository(options.slug ? { previewOptionalSlugs: [options.slug] } : {});
+  const report = validateRepository(
+    targets ? { previewOptionalSlugs: targets.map((target) => target.slug) } : {},
+  );
 
   if (report.errors.length > 0) {
-    console.error('Template validation failed. Run "npm run validate" for the full report:');
+    console.error('Validation failed. Run "npm run validate" for the full report:');
     for (const error of report.errors) {
       console.error(`  - ${error}`);
     }
@@ -92,83 +122,90 @@ function main() {
 
   let selected = report.results;
 
-  if (options.slug) {
-    selected = report.results.filter((result) => result.slug === options.slug);
-
+  if (targets) {
+    const wanted = new Set(targets.map((target) => itemId(target.type, target.slug)));
+    selected = report.results.filter((result) => wanted.has(itemId(result.type, result.slug)));
     if (selected.length === 0) {
-      fail(`templates/${options.slug} does not exist; nothing to build`);
+      fail('no matching items to build');
     }
-
-    console.log(`Building only templates/${options.slug}; the gallery will list just this template.`);
+    console.log(`Building ${selected.map((r) => itemId(r.type, r.slug)).join(', ')}; pages list only the selected items.`);
   }
 
   rmSync(OUTPUT_DIR, { recursive: true, force: true });
   mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(path.join(OUTPUT_DIR, '.nojekyll'), '');
-
-  const previewsDir = path.join(OUTPUT_DIR, 'previews');
-  mkdirSync(previewsDir, { recursive: true });
+  mkdirSync(path.join(OUTPUT_DIR, 'previews'), { recursive: true });
+  mkdirSync(path.join(OUTPUT_DIR, 'prompts'), { recursive: true });
 
   const records = [];
   const failures = [];
 
   for (const result of selected) {
-    const { meta, slug } = result;
-    const templateDir = path.join(TEMPLATES_DIR, slug);
-    const demoDir = path.join(OUTPUT_DIR, slug);
+    const { meta, type, slug, dir: itemSourceDir } = result;
+    const demoDir = path.join(OUTPUT_DIR, type, slug);
 
-    console.log(`\n▸ Building templates/${slug}`);
+    console.log(`\n▸ Building collections/${type}/${slug}`);
     mkdirSync(demoDir, { recursive: true });
 
     try {
-      buildTemplate(templateDir, demoDir, meta);
+      buildItem(itemSourceDir, demoDir, meta, type, slug);
     } catch (error) {
       if (!(error instanceof BuildError)) throw error;
       failures.push(error.message);
       continue;
     }
 
-    // Keep links to the former /templates/<slug>/ URL working.
-    const liveUrl = new URL(slug, siteUrl).href;
-    const legacyDir = path.join(OUTPUT_DIR, 'templates', slug);
-    mkdirSync(legacyDir, { recursive: true });
-    writeFileSync(
-      path.join(legacyDir, 'index.html'),
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${escapeHtml(liveUrl)}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=../../${escapeHtml(slug)}"></head><body><p>This demo moved to <a href="../../${escapeHtml(slug)}">../../${escapeHtml(slug)}</a>.</p></body></html>\n`,
-    );
+    if (type === 'styles') {
+      for (const specFile of ['DESIGN.md', 'tokens.json']) {
+        const specSource = path.join(itemSourceDir, specFile);
+        if (existsSync(specSource)) copyFileSync(specSource, path.join(demoDir, specFile));
+      }
+    }
 
     const previewExt = path.extname(meta.preview).toLowerCase();
-    const previewFile = `${slug}${previewExt}`;
-    const previewSource = path.join(templateDir, meta.preview);
+    const previewRelPath = `previews/${type}/${slug}${previewExt}`;
+    const previewSource = path.join(itemSourceDir, meta.preview);
+    const previewDest = path.join(OUTPUT_DIR, previewRelPath);
+    mkdirSync(path.dirname(previewDest), { recursive: true });
 
     if (existsSync(previewSource)) {
-      copyFileSync(previewSource, path.join(previewsDir, previewFile));
+      copyFileSync(previewSource, previewDest);
     } else {
-      console.log(`  ! preview not captured yet; run "npm run screenshot -- --slug ${slug}"`);
+      console.log(`  ! preview not captured yet; run "npm run screenshot -- --slug ${type}/${slug}"`);
     }
+
+    const promptRelPath = `prompts/${type}/${slug}.md`;
+    const promptDest = path.join(OUTPUT_DIR, promptRelPath);
+    mkdirSync(path.dirname(promptDest), { recursive: true });
+    copyFileSync(path.join(itemSourceDir, 'prompt.md'), promptDest);
 
     records.push({
       ...meta,
-      livePath: slug,
-      previewPath: `previews/${previewFile}`,
-      sourceUrl: `${repoUrl}/tree/${mainBranch}/templates/${slug}`,
-      promptUrl: `${repoUrl}/blob/${mainBranch}/templates/${slug}/prompt.md`,
+      type,
+      styleTag: effectiveStyleOf({ ...meta, type }),
+      livePath: `${type}/${slug}/`,
+      previewPath: previewRelPath,
+      promptPath: promptRelPath,
+      designPath: type === 'styles' ? `${type}/${slug}/DESIGN.md` : null,
+      tokensPath: type === 'styles' ? `${type}/${slug}/tokens.json` : null,
+      colors: type === 'styles' ? readTokenColors(path.join(itemSourceDir, 'tokens.json')) : [],
+      sourceUrl: `${repoUrl}/tree/${mainBranch}/collections/${type}/${slug}`,
+      promptUrl: `${repoUrl}/blob/${mainBranch}/collections/${type}/${slug}/prompt.md`,
     });
   }
 
   if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} template${failures.length === 1 ? '' : 's'} failed to build:`);
+    console.error(`\n✗ ${failures.length} item(s) failed to build:`);
     for (const message of failures) {
       console.error(`  - ${message}`);
     }
     process.exit(1);
   }
 
-  const templates = records.sort(compareRecords);
-  const latestDate = templates
-    .map((template) => template.updatedAt ?? template.createdAt)
+  const items = records.sort(compareRecords);
+  const latestDate = items
+    .map((item) => item.updatedAt ?? item.createdAt)
     .sort((a, b) => b.localeCompare(a))[0];
-  const categoryCount = new Set(templates.map((template) => template.category)).size;
 
   const commonTokens = {
     SITE_URL: escapeHtml(siteUrl),
@@ -178,67 +215,58 @@ function main() {
     AGENT_WORKFLOW_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/docs/agent-workflow.md`),
     LICENSE_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/LICENSE`),
     ISSUES_URL: escapeHtml(`${repoUrl}/issues`),
-    TEMPLATE_COUNT: String(templates.length),
-    CATEGORY_COUNT: String(categoryCount),
     YEAR: String(new Date().getFullYear()),
   };
 
-  const pagePath = path.join(SITE_DIR, 'page.html');
-  const pageTemplate = readFileSync(pagePath, 'utf8');
-
-  if (!pageTemplate.includes('{{GALLERY_CONTENT}}')) {
-    fail('site/page.html is missing {{GALLERY_CONTENT}}');
-  }
+  const pageTemplate = readFileSync(path.join(SITE_DIR, 'page.html'), 'utf8');
 
   for (const locale of locales) {
     const otherLocale = locales.find((candidate) => candidate !== locale) ?? locale;
-    const assetPrefix = locale.route ? '../' : './';
-    const switchUrl = otherLocale.route
-      ? `${assetPrefix}${otherLocale.route.replace(/\/$/, '')}/`
-      : assetPrefix;
+    const homeBase = `/${locale.route}`; // '/' or '/zh/'
 
-    const tokens = {
-      ...commonTokens,
-      ...flattenMessages(locale.messages),
-      HTML_LANG: locale.htmlLang,
-      ASSET_PREFIX: assetPrefix,
-      HOME_URL: assetPrefix,
-      CANONICAL_URL: escapeHtml(new URL(locale.route, siteUrl).href),
-      HREFLANG_EN: escapeHtml(siteUrl),
-      HREFLANG_ZH: escapeHtml(new URL('zh/', siteUrl).href),
-      HREFLANG_DEFAULT: escapeHtml(siteUrl),
-      LANG_SWITCH_URL: escapeHtml(switchUrl),
-      LANG_SWITCH_LANG: escapeHtml(otherLocale.htmlLang),
-      OG_IMAGE_URL: escapeHtml(new URL(locale.ogImage, siteUrl).href),
-      LAST_UPDATED: latestDate ? escapeHtml(formatDate(latestDate, locale.dateLocale)) : '—',
-      GALLERY_CONTENT: renderGallery(templates, {
-        repoUrl,
+    // Home page
+    renderAndWrite(pageTemplate, {
+      commonTokens,
+      locale,
+      otherLocale,
+      pageRoute: locale.route,
+      activeType: null,
+      pageTitle: locale.messages.seo.title,
+      pageDescription: locale.messages.seo.description,
+      ogTitle: locale.messages.seo.og_title,
+      ogDescription: locale.messages.seo.og_description,
+      pageMain: renderHomeMain(items, { locale, homeBase, latestDate }),
+      siteUrl,
+      OUTPUT_DIR,
+    });
+
+    // Per-type list pages
+    for (const type of ITEM_TYPES) {
+      const typeInfo = locale.messages.types[type];
+      renderAndWrite(pageTemplate, {
+        commonTokens,
         locale,
-        assetPrefix,
-      }),
-    };
-
-    let html = applyTokens(pageTemplate, tokens);
-    const unresolved = findUnresolvedTokens(html);
-
-    if (unresolved.length > 0) {
-      fail(`Unresolved ${locale.code} page tokens: ${unresolved.join(', ')}`);
+        otherLocale,
+        pageRoute: `${locale.route}${type}/`,
+        activeType: type,
+        pageTitle: `${typeInfo.title} — Vibe Kit`,
+        pageDescription: typeInfo.tagline,
+        ogTitle: `${typeInfo.title} — Vibe Kit`,
+        ogDescription: typeInfo.tagline,
+        pageMain: renderTypeMain(type, items, { locale, homeBase, navUrl: `${homeBase}${type}/` }),
+        siteUrl,
+        OUTPUT_DIR,
+      });
     }
-
-    const localeDir = path.join(OUTPUT_DIR, locale.route);
-    mkdirSync(localeDir, { recursive: true });
-    writeFileSync(path.join(localeDir, 'index.html'), html);
   }
 
   const notFoundPath = path.join(SITE_DIR, '404.html');
   if (existsSync(notFoundPath)) {
     const notFoundHtml = applyTokens(readFileSync(notFoundPath, 'utf8'), commonTokens);
     const unresolvedNotFound = findUnresolvedTokens(notFoundHtml);
-
     if (unresolvedNotFound.length > 0) {
       fail(`Unresolved 404 tokens: ${unresolvedNotFound.join(', ')}`);
     }
-
     writeFileSync(path.join(OUTPUT_DIR, '404.html'), notFoundHtml);
   }
 
@@ -251,84 +279,162 @@ function main() {
     cpSync(publicDir, OUTPUT_DIR, { recursive: true });
   }
 
+  const counts = Object.fromEntries(
+    ITEM_TYPES.map((type) => [type, items.filter((item) => item.type === type).length]),
+  );
+  const catalogItems = items.map((item) => ({
+    type: item.type,
+    slug: item.slug,
+    title: item.title,
+    description: item.description,
+    ...(item.category ? { category: item.category } : {}),
+    style: item.styleTag,
+    tags: item.tags,
+    stack: item.stack,
+    ...(item.models ? { models: item.models } : {}),
+    createdAt: item.createdAt,
+    ...(item.updatedAt ? { updatedAt: item.updatedAt } : {}),
+    featured: Boolean(item.featured),
+    license: item.license,
+    source: item.source,
+    demoUrl: new URL(item.livePath, siteUrl).href,
+    sourceUrl: item.sourceUrl,
+    promptUrl: item.promptUrl,
+    previewUrl: new URL(item.previewPath, siteUrl).href,
+    ...(item.designPath ? { designUrl: new URL(item.designPath, siteUrl).href } : {}),
+    ...(item.tokensPath ? { tokensUrl: new URL(item.tokensPath, siteUrl).href } : {}),
+  }));
   const catalog = {
     site: siteUrl,
     generatedAt: new Date().toISOString(),
-    count: templates.length,
-    templates: templates.map((template) => ({
-      slug: template.slug,
-      title: template.title,
-      description: template.description,
-      category: template.category,
-      tags: template.tags,
-      stack: template.stack,
-      ...(template.models ? { models: template.models } : {}),
-      createdAt: template.createdAt,
-      ...(template.updatedAt ? { updatedAt: template.updatedAt } : {}),
-      featured: Boolean(template.featured),
-      license: template.license,
-      source: template.source,
-      demoUrl: new URL(template.livePath, siteUrl).href,
-      sourceUrl: template.sourceUrl,
-      promptUrl: template.promptUrl,
-      previewUrl: new URL(template.previewPath, siteUrl).href,
-    })),
+    count: items.length,
+    counts,
+    items: catalogItems,
   };
 
+  writeFileSync(path.join(OUTPUT_DIR, 'catalog.json'), `${JSON.stringify(catalog, null, 2)}\n`);
+  // Keep templates.json as a compatibility alias carrying the full item catalog.
   writeFileSync(
     path.join(OUTPUT_DIR, 'templates.json'),
-    `${JSON.stringify(catalog, null, 2)}\n`,
+    `${JSON.stringify({ ...catalog, templates: catalogItems }, null, 2)}\n`,
   );
-  writeSitemap(templates, siteUrl, latestDate, locales);
+
+  writeSitemap(items, siteUrl, latestDate);
   writeRobots(siteUrl);
 
-  if (templates.length === 0) {
-    console.log('\nNo templates yet. Built the empty gallery → _site/');
-  } else {
-    console.log(`\nBuilt ${templates.length} template${templates.length === 1 ? '' : 's'} and the gallery → _site/`);
+  console.log(`\nBuilt ${items.length} item(s) (${ITEM_TYPES.map((t) => `${t}: ${counts[t]}`).join(', ')}) and gallery pages → _site/`);
+}
+
+function renderAndWrite(pageTemplate, options) {
+  const {
+    commonTokens,
+    locale,
+    otherLocale,
+    pageRoute,
+    activeType,
+    pageTitle,
+    pageDescription,
+    ogTitle,
+    ogDescription,
+    pageMain,
+    siteUrl,
+  } = options;
+  const outDir = options.OUTPUT_DIR;
+
+  const segments = pageRoute.split('/').filter(Boolean);
+  const assetPrefix = segments.length === 0 ? './' : '../'.repeat(segments.length);
+  const localeRoute = locale.route;
+  const enRoute = activeType ? `${activeType}/` : '';
+  const zhRoute = activeType ? `zh/${activeType}/` : 'zh/';
+  const switchRoute = otherLocale.route
+    ? `${otherLocale.route}${activeType ? `${activeType}/` : ''}`
+    : activeType
+      ? `${activeType}/`
+      : '';
+  const homeUrl = `/${localeRoute}`;
+
+  const tokens = {
+    ...commonTokens,
+    ...flattenMessages(locale.messages),
+    HTML_LANG: locale.htmlLang,
+    PAGE_TITLE: escapeHtml(pageTitle),
+    PAGE_DESCRIPTION: escapeHtml(pageDescription),
+    OG_TITLE: escapeHtml(ogTitle),
+    OG_DESCRIPTION: escapeHtml(ogDescription),
+    ASSET_PREFIX: assetPrefix,
+    HOME_URL: homeUrl,
+    CATALOG_URL: '/catalog.json',
+    CANONICAL_URL: escapeHtml(new URL(pageRoute, siteUrl).href),
+    HREFLANG_EN: escapeHtml(new URL(enRoute, siteUrl).href),
+    HREFLANG_ZH: escapeHtml(new URL(zhRoute, siteUrl).href),
+    HREFLANG_DEFAULT: escapeHtml(new URL(enRoute, siteUrl).href),
+    LANG_SWITCH_URL: escapeHtml(new URL(switchRoute, siteUrl).href),
+    LANG_SWITCH_LANG: escapeHtml(otherLocale.htmlLang),
+    OG_IMAGE_URL: escapeHtml(new URL(locale.ogImage, siteUrl).href),
+    NAV_TEMPLATES_URL: `${homeUrl}templates/`,
+    NAV_COMPONENTS_URL: `${homeUrl}components/`,
+    NAV_MOTION_URL: `${homeUrl}motion/`,
+    NAV_STYLES_URL: `${homeUrl}styles/`,
+    NAV_WORKFLOW_URL: `${homeUrl}#workflow`,
+    ACTIVE_TEMPLATES: activeType === 'templates' ? ' aria-current="page"' : '',
+    ACTIVE_COMPONENTS: activeType === 'components' ? ' aria-current="page"' : '',
+    ACTIVE_MOTION: activeType === 'motion' ? ' aria-current="page"' : '',
+    ACTIVE_STYLES: activeType === 'styles' ? ' aria-current="page"' : '',
+    PAGE_MAIN: pageMain,
+  };
+
+  const html = applyTokens(pageTemplate, tokens);
+  const unresolved = findUnresolvedTokens(html);
+  if (unresolved.length > 0) {
+    fail(`Unresolved ${locale.code} page tokens: ${unresolved.join(', ')}`);
   }
+
+  const outPath = path.join(outDir, pageRoute, 'index.html');
+  mkdirSync(path.dirname(outPath), { recursive: true });
+  writeFileSync(outPath, html);
 }
 
 function parseArgs(argv) {
-  const options = { slug: null };
+  const options = { slugs: [] };
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
 
     if (argument === '--slug' && argv[index + 1]) {
-      options.slug = argv[index + 1];
+      options.slugs.push(argv[index + 1]);
       index += 1;
     } else if (argument.startsWith('--slug=')) {
-      options.slug = argument.slice('--slug='.length);
+      options.slugs.push(argument.slice('--slug='.length));
     } else if (argument === '--help' || argument === '-h') {
-      console.log('Usage: npm run build [-- --slug <template-slug>]');
+      console.log('Usage: npm run build [-- --slug <type/slug-or-slug> [--slug ...]]');
       process.exit(0);
     } else {
-      fail(`Unknown argument: ${argument} (use --slug <template-slug>)`);
+      fail(`Unknown argument: ${argument} (use --slug <type/slug>)`);
     }
   }
 
   return options;
 }
 
-function buildTemplate(templateDir, demoDir, meta) {
-  const packagePath = path.join(templateDir, 'package.json');
+function buildItem(itemDir, demoDir, meta, type, slug) {
+  const packagePath = path.join(itemDir, 'package.json');
   const packageStat = statOrNull(packagePath);
   const isProject = Boolean(packageStat?.isFile());
+  const label = `collections/${type}/${slug}`;
 
-  let sourceDir = templateDir;
+  let sourceDir = itemDir;
 
   if (isProject) {
     console.log('  installing dependencies (npm ci)');
-    runNpm(['ci', '--no-audit', '--no-fund'], templateDir, `templates/${meta.slug}: npm ci failed`);
+    runNpm(['ci', '--no-audit', '--no-fund'], itemDir, `${label}: npm ci failed`);
 
     console.log('  running production build (npm run build)');
-    runNpm(['run', 'build'], templateDir, `templates/${meta.slug}: npm run build failed`);
+    runNpm(['run', 'build'], itemDir, `${label}: npm run build failed`);
 
-    sourceDir = path.join(templateDir, meta.buildOutput ?? 'dist');
+    sourceDir = path.join(itemDir, meta.buildOutput ?? 'dist');
 
     if (!statOrNull(sourceDir)?.isDirectory()) {
-      throw new BuildError(`templates/${meta.slug}: build output folder not found: ${meta.buildOutput ?? 'dist'}`);
+      throw new BuildError(`${label}: build output folder not found: ${meta.buildOutput ?? 'dist'}`);
     }
   }
 
@@ -336,9 +442,7 @@ function buildTemplate(templateDir, demoDir, meta) {
 
   if (!statOrNull(entryPath)?.isFile()) {
     throw new BuildError(
-      `templates/${meta.slug}: entry not found in ${
-        isProject ? 'build output' : 'template folder'
-      }: ${meta.entry}`,
+      `${label}: entry not found in ${isProject ? 'build output' : 'item folder'}: ${meta.entry}`,
     );
   }
 
@@ -347,11 +451,11 @@ function buildTemplate(templateDir, demoDir, meta) {
     return;
   }
 
-  const previewPath = path.resolve(templateDir, meta.preview);
+  const previewPath = path.resolve(itemDir, meta.preview);
 
-  cpSync(templateDir, demoDir, {
+  cpSync(itemDir, demoDir, {
     recursive: true,
-    filter: (source) => shouldCopyStatic(source, templateDir, previewPath),
+    filter: (source) => shouldCopyStatic(source, itemDir, previewPath),
   });
 }
 
@@ -390,72 +494,404 @@ function runNpm(args, cwd, failureMessage) {
   }
 }
 
-function renderGallery(templates, { repoUrl: repositoryUrl, locale, assetPrefix }) {
-  const labels = locale.messages.gallery;
-
-  if (templates.length === 0) {
-    return renderEmptyState(repositoryUrl, locale);
-  }
-
-  const cards = templates
-    .map((template) => renderCard(template, { locale, assetPrefix }))
-    .join('\n');
-  const statusTemplate = templates.length === 1 ? labels.status_one : labels.status_other;
-  const statusText = formatStatus(statusTemplate, templates.length, templates.length);
-
+function renderTicker(locale) {
+  const group = `<div class="ticker__group">${locale.messages.ticker
+    .map((text) => `<span>${escapeHtml(text)}</span>`)
+    .join('')}</div>`;
   return `
-          <div class="gallery-toolbar">
-            <label class="search" for="template-search">
-              <span class="sr-only">${escapeHtml(labels.search_label)}</span>
-              <input id="template-search" type="search" placeholder="${escapeHtml(labels.search_placeholder)}" autocomplete="off" />
-            </label>
-            ${renderFilters(templates, locale)}
-          </div>
-          <p class="gallery-status" id="gallery-status" aria-live="polite" data-status-template="${escapeHtml(statusTemplate)}">${escapeHtml(statusText)}</p>
-          <div class="template-grid" id="template-grid">
-            ${cards}
-          </div>
-          <p class="gallery-empty" id="gallery-empty" hidden>
-            ${escapeHtml(labels.empty)}
-            <button class="link-button" id="clear-filters" type="button">${escapeHtml(labels.clear)}</button>
-          </p>
-        `;
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__track">${group}${group}</div>
+      </div>`;
 }
 
-function renderFilters(templates, locale) {
-  const counts = new Map();
-  const categoryLabel = (category) =>
-    locale.categories[category] ?? CATEGORY_LABELS[category] ?? category;
-
-  for (const template of templates) {
-    counts.set(template.category, (counts.get(template.category) ?? 0) + 1);
-  }
-
-  const categoryButtons = [...counts.entries()]
-    .sort(([a], [b]) => categoryLabel(a).localeCompare(categoryLabel(b), locale.dateLocale))
-    .map(([category, count]) => `
-              <button class="filter" type="button" data-filter="${escapeHtml(category)}" aria-pressed="false">
-                ${escapeHtml(categoryLabel(category))} <span class="filter__count">${count}</span>
-              </button>`);
+function renderWorkflow(locale) {
+  const w = locale.messages.workflow;
+  const steps = w.steps
+    .map(
+      (step, index) => `
+            <li class="step">
+              <span class="step__num">${String(index + 1).padStart(2, '0')}</span>
+              <div class="step__content">
+                <h3>${escapeHtml(step.title)}</h3>
+                <p>${step.body}</p>
+              </div>
+            </li>`,
+    )
+    .join('');
 
   return `
-            <div class="filters" role="group" aria-label="${escapeHtml(locale.messages.gallery.filter_aria)}">
-              <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">
-                ${escapeHtml(locale.messages.gallery.all)} <span class="filter__count">${templates.length}</span>
-              </button>${categoryButtons.join('')}
+      <section class="section section--ink" id="workflow" aria-labelledby="workflow-title">
+        <div class="wrap">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">${escapeHtml(w.eyebrow)}</p>
+              <h2 id="workflow-title">${escapeHtml(w.title)}</h2>
+            </div>
+            <p class="section__note">${escapeHtml(w.note)}</p>
+          </div>
+          <ol class="steps">${steps}
+          </ol>
+          <div class="workflow__actions">
+            <a class="button button--light" href="${escapeHtml(repoUrl)}/blob/${mainBranch}/docs/workflow.md" target="_blank" rel="noreferrer">${escapeHtml(w.read)}</a>
+            <a class="arrow-link arrow-link--light" href="${escapeHtml(repoUrl)}/blob/${mainBranch}/docs/agent-workflow.md" target="_blank" rel="noreferrer">${escapeHtml(w.agent)} <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>`;
+}
+
+function renderHomeMain(items, { locale, homeBase, latestDate }) {
+  const m = locale.messages;
+  const counts = Object.fromEntries(
+    ITEM_TYPES.map((type) => [type, items.filter((item) => item.type === type).length]),
+  );
+
+  const portalCards = ITEM_TYPES.map(
+    (type) => `
+            <a class="portal-card portal-card--${type}" href="${homeBase}${type}/">
+              <div class="portal-card__top">
+                <span>${escapeHtml(locale.typeLabels[type])}</span>
+                <span class="portal-card__count">${counts[type]}</span>
+              </div>
+              <h3 class="portal-card__title">${escapeHtml(m.types[type].title)}</h3>
+              <p class="portal-card__desc">${escapeHtml(m.types[type].tagline)}</p>
+              <span class="portal-card__cta">${escapeHtml(m.portal.browse)} →</span>
+            </a>`,
+  ).join('');
+
+  const styles = summarizeStyles(items).slice(0, 12);
+  const styleTiles = styles
+    .map((entry) => {
+      const swatches = entry.swatches
+        .map((color) => `<span style="background:${escapeHtml(color)}"></span>`)
+        .join('');
+      return `
+            <a class="style-tile" href="${homeBase}styles/?style=${encodeURIComponent(entry.slug)}">
+              <div class="style-tile__swatches">${swatches}</div>
+              <div class="style-tile__head">
+                <span class="style-tile__name">${escapeHtml(humanizeSlug(entry.slug))}</span>
+                <span aria-hidden="true">→</span>
+              </div>
+              <div class="style-tile__meta">${escapeHtml(m.styleExplore.count.replace('{count}', String(entry.count)))}</div>
+            </a>`;
+    })
+    .join('');
+
+  const styleSection = styles.length > 0
+    ? `
+      <section class="section section--tinted" id="styles-explore" aria-labelledby="styles-explore-title">
+        <div class="wrap">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">${escapeHtml(m.styleExplore.eyebrow)}</p>
+              <h2 id="styles-explore-title">${escapeHtml(m.styleExplore.title)}</h2>
+            </div>
+            <p class="section__note">${escapeHtml(m.styleExplore.note)}</p>
+          </div>
+          <div class="style-explore-grid">${styleTiles}
+          </div>
+        </div>
+      </section>`
+    : '';
+
+  return `
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero__inner">
+          <div class="hero__copy">
+            <p class="eyebrow">${escapeHtml(m.hero.eyebrow)}</p>
+            <h1 id="hero-title">${m.hero.title_html}</h1>
+            <p class="hero__lede">${escapeHtml(m.hero.lede)}</p>
+            <div class="hero__actions">
+              <a class="button" href="#portal">${escapeHtml(m.hero.browse)}</a>
+              <a class="arrow-link" href="#workflow">${escapeHtml(m.hero.how)} <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+
+          <aside class="spec-card" aria-label="${escapeHtml(m.hero.repo_aria)}">
+            <div class="spec-card__top">
+              <span>${escapeHtml(m.spec.repo)}</span>
+              <span class="status-dot"><span aria-hidden="true"></span>${escapeHtml(m.status_live)}</span>
+            </div>
+            <dl class="spec-card__list">
+              <div>
+                <dt>${escapeHtml(m.spec.items)}</dt>
+                <dd>${items.length}</dd>
+              </div>
+              <div>
+                <dt>${escapeHtml(m.spec.types)}</dt>
+                <dd>${ITEM_TYPES.length}</dd>
+              </div>
+              <div>
+                <dt>${escapeHtml(m.spec.last_update)}</dt>
+                <dd>${latestDate ? escapeHtml(formatDate(latestDate, locale.dateLocale)) : '—'}</dd>
+              </div>
+              <div>
+                <dt>${escapeHtml(m.spec.license)}</dt>
+                <dd>MIT</dd>
+              </div>
+            </dl>
+            <p class="spec-card__note">${escapeHtml(m.spec.note)}</p>
+            <div class="spec-card__foot">${escapeHtml(m.spec.foot)}</div>
+          </aside>
+        </div>
+      </section>
+      ${renderTicker(locale)}
+      <section class="section" id="portal" aria-labelledby="portal-title">
+        <div class="wrap">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">${escapeHtml(m.portal.eyebrow)}</p>
+              <h2 id="portal-title">${escapeHtml(m.portal.title)}</h2>
+            </div>
+            <p class="section__note">${escapeHtml(m.portal.note)}</p>
+          </div>
+          <div class="portal-grid">${portalCards}
+          </div>
+        </div>
+      </section>
+      <section class="section section--tinted" id="library" aria-labelledby="library-title">
+        <div class="wrap">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">${escapeHtml(m.featured.eyebrow)}</p>
+              <h2 id="library-title">${escapeHtml(m.featured.title)}</h2>
+            </div>
+            <p class="section__note">${escapeHtml(m.featured.note)}</p>
+          </div>
+          ${renderGallery(items, {
+            galleryId: 'home-gallery',
+            locale,
+            kind: 'home',
+            filterItems: items,
+          })}
+        </div>
+      </section>
+      ${styleSection}
+      ${renderWorkflow(locale)}`;
+}
+
+function renderTypeMain(type, items, { locale, homeBase, navUrl }) {
+  const m = locale.messages;
+  const typeInfo = m.types[type];
+  const typeItems = items.filter((item) => item.type === type);
+
+  let body;
+  if (type === 'styles') {
+    const nonStyles = items.filter((item) => item.type !== 'styles');
+    const relatedCountByStyle = new Map();
+    for (const record of nonStyles) {
+      if (record.styleTag) relatedCountByStyle.set(record.styleTag, (relatedCountByStyle.get(record.styleTag) ?? 0) + 1);
+    }
+    const specsGallery = typeItems.length > 0
+      ? renderGallery(typeItems, {
+          galleryId: 'styles-specs-gallery',
+          locale,
+          kind: 'styles',
+          relatedCountByStyle,
+          relatedGalleryId: 'related-works-gallery',
+          filterItems: typeItems,
+        })
+      : renderEmptyState(locale);
+    body = `
+      <section class="section" id="type-library" aria-labelledby="type-library-title">
+        <div class="wrap">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">${escapeHtml(typeInfo.eyebrow)}</p>
+              <h2 id="type-library-title">${escapeHtml(typeInfo.libraryTitle)}</h2>
+            </div>
+            <p class="section__note">${escapeHtml(typeInfo.note)}</p>
+          </div>
+          ${specsGallery}
+        </div>
+      </section>
+      <section class="section section--tinted" id="style-directory" aria-labelledby="style-directory-title">
+        <div class="wrap">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">${escapeHtml(m.styleDirectory.eyebrow)}</p>
+              <h2 id="style-directory-title">${escapeHtml(m.styleDirectory.title)}</h2>
+            </div>
+            <p class="section__note">${escapeHtml(m.styleDirectory.note)}</p>
+          </div>
+          ${renderGallery(nonStyles, {
+            galleryId: 'related-works-gallery',
+            locale,
+            kind: 'style-index',
+            filterItems: nonStyles,
+          })}
+        </div>
+      </section>`;
+  } else {
+    body = `
+      <section class="section" id="type-library" aria-labelledby="type-library-title">
+        <div class="wrap">
+          <div class="section__head">
+            <div>
+              <p class="eyebrow">${escapeHtml(typeInfo.eyebrow)}</p>
+              <h2 id="type-library-title">${escapeHtml(typeInfo.libraryTitle)}</h2>
+            </div>
+            <p class="section__note">${escapeHtml(typeInfo.note)}</p>
+          </div>
+          ${renderGallery(typeItems, {
+            galleryId: `${type}-gallery`,
+            locale,
+            kind: type,
+            filterItems: typeItems,
+          })}
+        </div>
+      </section>`;
+  }
+
+  return `
+      <section class="page-hero" aria-labelledby="page-title">
+        <div class="wrap page-hero__inner">
+          <div>
+            <p class="eyebrow"><a href="${homeBase}">Vibe Kit</a> / ${escapeHtml(locale.typeLabels[type])}</p>
+            <h1 id="page-title">${escapeHtml(typeInfo.title)}</h1>
+            <p class="page-hero__lede">${escapeHtml(typeInfo.tagline)}</p>
+          </div>
+          <div class="page-hero__count" aria-hidden="true">
+            ${typeItems.length}
+            <small>${escapeHtml(locale.typeLabels[type])}</small>
+          </div>
+        </div>
+      </section>
+      ${body}
+      ${renderWorkflow(locale)}`;
+}
+
+function renderGallery(items, { galleryId, locale, kind, filterItems = items, relatedCountByStyle, relatedGalleryId }) {
+  const labels = locale.messages.gallery;
+
+  if (items.length === 0) {
+    return renderEmptyState(locale);
+  }
+
+  const styleBase = `/${locale.route}styles/`;
+  const cards = items
+    .map((item) => renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalleryId }))
+    .join('\n');
+
+  let typeFilterHtml = '';
+  let categoryFilterHtml = '';
+  let styleFilterHtml = '';
+
+  if (kind === 'home') {
+    typeFilterHtml = renderFilterGroup(
+      [
+        { value: 'all', label: labels.all, count: filterItems.length },
+        ...ITEM_TYPES.map((type) => ({
+          value: type,
+          label: locale.typeLabels[type],
+          count: filterItems.filter((item) => item.type === type).length,
+        })),
+      ],
+      'type',
+      labels.type_filter_aria,
+    );
+  }
+
+  if (kind === 'templates' || kind === 'components' || kind === 'motion') {
+    const allowed = CATEGORIES_BY_TYPE[kind] ?? [];
+    const counts = new Map();
+    for (const item of filterItems) {
+      if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    }
+    const categoryLabel = (category) => locale.categories[category] ?? CATEGORY_LABELS[category] ?? category;
+    const options = allowed
+      .filter((category) => counts.has(category))
+      .map((category) => ({ value: category, label: categoryLabel(category), count: counts.get(category) }))
+      .sort((a, b) => a.label.localeCompare(b.label, locale.dateLocale));
+
+    if (options.length > 0) {
+      categoryFilterHtml = renderFilterGroup(
+        [{ value: 'all', label: labels.all, count: filterItems.length }, ...options],
+        'category',
+        labels.filter_aria,
+      );
+    }
+  }
+
+  if (kind === 'style-index') {
+    const styleCounts = countStyles(filterItems);
+    const options = [...styleCounts.entries()]
+      .sort(([a], [b]) => humanizeSlug(a).localeCompare(humanizeSlug(b), 'en'))
+      .map(([slug, count]) => ({ value: slug, label: humanizeSlug(slug), count }));
+
+    categoryFilterHtml = renderFilterGroup(
+      [{ value: 'all', label: labels.all, count: filterItems.length }, ...options],
+      'style',
+      labels.style_label,
+    );
+  }
+
+  if (kind === 'home' || kind === 'templates' || kind === 'components' || kind === 'motion') {
+    const styles = [...new Set(filterItems.map((item) => item.styleTag).filter(Boolean))].sort((a, b) =>
+      humanizeSlug(a).localeCompare(humanizeSlug(b), 'en'),
+    );
+    if (styles.length > 0) {
+      const uid = `${galleryId}-style`;
+      styleFilterHtml = `
+            <label class="style-select-wrap" for="${uid}">
+              <span>${escapeHtml(labels.style_label)}</span>
+              <select class="style-select js-style-select" id="${uid}">
+                <option value="all">${escapeHtml(labels.all_styles)}</option>
+                ${styles.map((slug) => `<option value="${escapeHtml(slug)}">${escapeHtml(humanizeSlug(slug))}</option>`).join('')}
+              </select>
+            </label>`;
+    }
+  }
+
+  const statusText = formatStatus(labels.status, items.length, items.length);
+
+  return `
+          <div class="js-gallery" id="${escapeHtml(galleryId)}">
+            <div class="gallery-toolbar">
+              <label class="search">
+                <span class="sr-only">${escapeHtml(labels.search_label)}</span>
+                <input class="js-search" type="search" placeholder="${escapeHtml(labels.search_placeholder)}" autocomplete="off" />
+              </label>
+              <div class="toolbar-side">
+                ${categoryFilterHtml}${styleFilterHtml}
+              </div>
+            </div>
+            ${typeFilterHtml ? `<div class="filters filters--type" role="group" aria-label="${escapeHtml(labels.type_filter_aria)}">${typeFilterHtml}</div>` : ''}
+            <p class="gallery-status" aria-live="polite" data-status-template="${escapeHtml(labels.status)}">${escapeHtml(statusText)}</p>
+            <div class="template-grid">
+              ${cards}
+            </div>
+            <p class="gallery-empty" hidden>
+              ${escapeHtml(labels.empty)}
+              <button class="link-button js-clear-filters" type="button">${escapeHtml(labels.clear)}</button>
+            </p>
+          </div>`;
+}
+
+function renderFilterGroup(options, kind, ariaLabel) {
+  return `
+            <div class="filters" role="group" aria-label="${escapeHtml(ariaLabel)}">
+              ${options
+                .map(
+                  (option, index) => `<button class="filter${index === 0 ? ' is-active' : ''}" type="button" data-filter-kind="${kind}" data-filter="${escapeHtml(option.value)}" aria-pressed="${index === 0 ? 'true' : 'false'}">
+                ${escapeHtml(option.label)} <span class="filter__count">${option.count}</span>
+              </button>`,
+                )
+                .join('')}
             </div>`;
 }
 
-function renderCard(template, { locale, assetPrefix }) {
+function renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalleryId }) {
   const labels = locale.messages.gallery;
-  const categoryLabel =
-    locale.categories[template.category] ?? CATEGORY_LABELS[template.category] ?? template.category;
-  const demoHref = `${assetPrefix}${template.livePath}`;
-  const previewHref = `${assetPrefix}${template.previewPath}`;
-  const openDemo = labels.open_demo.replaceAll('{title}', template.title);
-  const previewAlt = labels.preview_alt.replaceAll('{title}', template.title);
-  const tags = template.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join('');
-  const models = Array.isArray(template.models) ? template.models : [];
+  const categoryLabel = item.category
+    ? (locale.categories[item.category] ?? CATEGORY_LABELS[item.category] ?? item.category)
+    : '';
+  const demoHref = `/${item.livePath}`;
+  const previewHref = `/${item.previewPath}`;
+  const promptFetchUrl = `/${item.promptPath}`;
+  const openDemo = labels.open_demo.replaceAll('{title}', item.title);
+  const previewAlt = labels.preview_alt.replaceAll('{title}', item.title);
+  const tags = item.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join('');
+  const models = Array.isArray(item.models) ? item.models : [];
   const modelNames = [
     ...new Set(
       models.map((entry) => {
@@ -471,46 +907,71 @@ function renderCard(template, { locale, assetPrefix }) {
     models.length > 0
       ? `<span class="template-card__models" title="${escapeHtml(labels.built_with_title)}: ${escapeHtml(models.join(', '))}">${primaryBrand ? `<span class="template-card__model-logo" style="color: ${primaryBrand.color}">${primaryBrand.svg}</span>` : ''}<span class="template-card__model-name">${escapeHtml(shortModelName(primaryModel))}</span>${extraModels > 0 ? `<span class="template-card__model-more">+${extraModels}</span>` : ''}</span>`
       : '';
+
+  const canHover = item.type === 'components' || item.type === 'motion';
   const searchText = [
-    template.title,
-    template.description,
+    item.title,
+    item.description,
     categoryLabel,
-    template.category,
-    ...template.tags,
-    ...template.stack,
+    item.category,
+    item.type,
+    locale.typeLabels[item.type],
+    item.styleTag,
+    humanizeSlug(item.styleTag ?? ''),
+    ...item.tags,
+    ...item.stack,
     ...models,
     ...modelNames,
-    ...(template.featured ? [labels.featured] : []),
+    ...(item.featured ? [labels.featured] : []),
   ]
+    .filter(Boolean)
     .join(' ')
     .toLowerCase();
 
+  const styleHref = item.styleTag
+    ? `<a class="pill pill--style" href="${escapeHtml(styleBase)}?style=${encodeURIComponent(item.styleTag)}">${escapeHtml(humanizeSlug(item.styleTag))}</a>`
+    : '';
+
+  const styleActions =
+    item.type === 'styles'
+      ? `<div class="style-spec-actions">
+                  <button class="card-copy" type="button" data-copy-url="/${escapeHtml(item.designPath)}" data-label="${escapeHtml(labels.copy_design)}" data-copied-label="${escapeHtml(labels.copied)}">${escapeHtml(labels.copy_design)}</button>
+                  <a href="/${escapeHtml(item.tokensPath)}" target="_blank" rel="noreferrer">${escapeHtml(labels.tokens)}</a>
+                  ${relatedGalleryId ? `<button class="card-copy" type="button" data-target-gallery="${escapeHtml(relatedGalleryId)}" data-set-style="${escapeHtml(item.styleTag)}">${escapeHtml(labels.related.replace('{count}', String(relatedCountByStyle?.get(item.styleTag) ?? 0)))} ↓</button>` : ''}
+                </div>`
+      : '';
+
   return `
-            <article class="template-card"${template.featured ? ' data-featured="true"' : ''} data-category="${escapeHtml(template.category)}" data-search="${escapeHtml(searchText)}">
+            <article class="template-card"${item.featured ? ' data-featured="true"' : ''} data-type="${escapeHtml(item.type)}" data-category="${escapeHtml(item.category ?? '')}" data-style="${escapeHtml(item.styleTag ?? '')}" data-search="${escapeHtml(searchText)}"${canHover ? ` data-live-preview="${escapeHtml(demoHref)}"` : ''}>
               <a class="template-card__media" href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(openDemo)}">
-                ${template.featured ? `<span class="template-card__flag">${escapeHtml(labels.featured)}</span>` : ''}
+                <span class="type-badge type-badge--${escapeHtml(item.type)}">${escapeHtml(locale.typeLabels[item.type])}</span>
+                ${item.featured ? `<span class="template-card__flag template-card__flag--right">${escapeHtml(labels.featured)}</span>` : ''}
                 <img src="${escapeHtml(previewHref)}" alt="${escapeHtml(previewAlt)}" loading="lazy" decoding="async" width="1440" height="900" />
               </a>
               <div class="template-card__body">
                 <div class="template-card__meta">
-                  <span class="pill">${escapeHtml(categoryLabel)}</span>
-                  <time class="template-card__date" datetime="${escapeHtml(template.createdAt)}">${escapeHtml(formatDate(template.createdAt, locale.dateLocale))}</time>
+                  <span class="template-card__meta-left">
+                    ${categoryLabel ? `<span class="pill">${escapeHtml(categoryLabel)}</span>` : ''}
+                    ${styleHref}
+                  </span>
+                  <time class="template-card__date" datetime="${escapeHtml(item.createdAt)}">${escapeHtml(formatDate(item.createdAt, locale.dateLocale))}</time>
                 </div>
                 <h3 class="template-card__title">
-                  <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(template.title)}</a>
+                  <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(item.title)}</a>
                 </h3>
-                <p class="template-card__desc">${escapeHtml(template.description)}</p>
+                <p class="template-card__desc">${escapeHtml(item.description)}</p>
                 <div class="template-card__tags">${tags}</div>
                 <div class="template-card__links">
                   <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(labels.live)}</a>
-                  <a href="${escapeHtml(template.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.source)}</a>
-                  <a href="${escapeHtml(template.promptUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.prompt)}</a>${modelsHtml}
-                </div>
+                  <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.source)}</a>
+                  <a href="${escapeHtml(item.promptUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.prompt)}</a>
+                  <button class="card-copy" type="button" data-copy-url="${escapeHtml(promptFetchUrl)}" data-label="${escapeHtml(labels.copy_prompt)}" data-copied-label="${escapeHtml(labels.copied)}">${escapeHtml(labels.copy_prompt)}</button>${modelsHtml}
+                </div>${styleActions}
               </div>
             </article>`;
 }
 
-function renderEmptyState(repositoryUrl, locale) {
+function renderEmptyState(locale) {
   const labels = locale.messages.empty_state;
   const cells = Array.from({ length: 9 }, (_, index) =>
     `<span aria-hidden="true">${index === 4 ? '✦' : '+'}</span>`,
@@ -524,12 +985,84 @@ function renderEmptyState(repositoryUrl, locale) {
               <h3>${escapeHtml(labels.title)}</h3>
               <p>${escapeHtml(labels.body)}</p>
               <div class="empty-state__actions">
-                <a class="button" href="${escapeHtml(repositoryUrl)}/blob/${mainBranch}/docs/workflow.md" target="_blank" rel="noreferrer">${escapeHtml(labels.workflow)}</a>
-                <a class="arrow-link" href="${escapeHtml(repositoryUrl)}/issues/new?template=template-idea.yml" target="_blank" rel="noreferrer">${escapeHtml(labels.propose)} <span aria-hidden="true">↗</span></a>
+                <a class="button" href="${escapeHtml(repoUrl)}/blob/${mainBranch}/docs/workflow.md" target="_blank" rel="noreferrer">${escapeHtml(labels.workflow)}</a>
+                <a class="arrow-link" href="${escapeHtml(repoUrl)}/issues/new?template=template-idea.yml" target="_blank" rel="noreferrer">${escapeHtml(labels.propose)} <span aria-hidden="true">↗</span></a>
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
+}
+
+function summarizeStyles(items) {
+  const counts = countStyles(items);
+  const specsBySlug = new Map(items.filter((item) => item.type === 'styles').map((item) => [item.slug, item]));
+
+  return [...counts.entries()]
+    .map(([slug, count], index) => {
+      const spec = specsBySlug.get(slug);
+      const swatches =
+        spec?.colors?.length >= 3
+          ? [...spec.colors.slice(0, 4), ...spec.colors].slice(0, 4)
+          : FALLBACK_PALETTES[hashString(slug) % FALLBACK_PALETTES.length];
+      return { slug, count, swatches };
+    })
+    .sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug, 'en'))
+    .map((entry, index) => ({ ...entry, index }));
+}
+
+function countStyles(items) {
+  const map = new Map();
+  for (const item of items) {
+    if (item.styleTag) map.set(item.styleTag, (map.get(item.styleTag) ?? 0) + 1);
+  }
+  return map;
+}
+
+function hashString(value) {
+  let hash = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
+  }
+  return hash;
+}
+
+function humanizeSlug(slug) {
+  if (!slug) return '';
+  const words = String(slug).split('-').filter(Boolean);
+  if (words.length === 0) return '';
+  return words.map((word, index) => (index === 0 ? word[0].toUpperCase() + word.slice(1) : word)).join(' ');
+}
+
+function readTokenColors(tokensPath) {
+  try {
+    const parsed = JSON.parse(readFileSync(tokensPath, 'utf8'));
+    const colors = [];
+    const seen = new Set();
+    const visit = (value) => {
+      if (colors.length >= 6) return;
+      if (typeof value === 'string' && /^#[0-9A-Fa-f]{6}$/.test(value)) {
+        const key = value.toUpperCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          colors.push(value);
+        }
+        return;
+      }
+      if (Array.isArray(value)) {
+        for (const child of value) visit(child);
+        return;
+      }
+      if (value && typeof value === 'object') {
+        // Prefer color-like keys first when present.
+        const entries = Object.entries(value);
+        entries.sort(([a], [b]) => Number(/color/i.test(b)) - Number(/color/i.test(a)));
+        for (const [, child] of entries) visit(child);
+      }
+    };
+    visit(parsed);
+    return colors;
+  } catch {
+    return [];
+  }
 }
 
 function compareRecords(a, b) {
@@ -588,7 +1121,7 @@ function applyTokens(template, tokens) {
   let result = template;
 
   for (const [key, value] of Object.entries(tokens)) {
-    result = result.replaceAll(`{{${key}}}`, value);
+    result = result.replaceAll(`{{${key}}}`, String(value));
   }
 
   return result;
@@ -598,15 +1131,17 @@ function findUnresolvedTokens(template) {
   return [...new Set([...template.matchAll(/\{\{([A-Z0-9_]+)\}\}/g)].map(([token]) => token))];
 }
 
-function writeSitemap(templates, siteUrl, latestDate, locales) {
+function writeSitemap(items, baseUrl, latestDate) {
+  const pageRoutes = [];
+  for (const locale of locales) {
+    pageRoutes.push(locale.route);
+    for (const type of ITEM_TYPES) pageRoutes.push(`${locale.route}${type}/`);
+  }
   const entries = [
-    ...locales.map((locale) => ({
-      loc: new URL(locale.route, siteUrl).href,
-      lastmod: latestDate,
-    })),
-    ...templates.map((template) => ({
-      loc: new URL(template.livePath, siteUrl).href,
-      lastmod: template.updatedAt ?? template.createdAt,
+    ...pageRoutes.map((route) => ({ loc: new URL(route, baseUrl).href, lastmod: latestDate })),
+    ...items.map((item) => ({
+      loc: new URL(item.livePath, baseUrl).href,
+      lastmod: item.updatedAt ?? item.createdAt,
     })),
   ];
 
@@ -632,12 +1167,12 @@ function writeSitemap(templates, siteUrl, latestDate, locales) {
   writeFileSync(path.join(OUTPUT_DIR, 'sitemap.xml'), xml);
 }
 
-function writeRobots(siteUrl) {
+function writeRobots(baseUrl) {
   const robots = [
     'User-agent: *',
     'Allow: /',
     '',
-    `Sitemap: ${new URL('sitemap.xml', siteUrl).href}`,
+    `Sitemap: ${new URL('sitemap.xml', baseUrl).href}`,
     '',
   ].join('\n');
 

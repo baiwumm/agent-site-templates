@@ -5,15 +5,14 @@ import path from 'node:path';
 
 import {
   isSafeRelativePath,
-  listTemplateDirs,
+  listItemDirs,
   MAX_PREVIEW_BYTES,
   OUTPUT_DIR,
   PREFERRED_PREVIEW_BYTES,
   PREVIEW_HEIGHT,
   PREVIEW_WIDTH,
   REPO_ROOT,
-  SLUG_RE,
-  TEMPLATES_DIR,
+  resolveItemTarget,
 } from './lib/repo.mjs';
 import { createPreviewServer, listen } from './lib/preview-server.mjs';
 
@@ -28,22 +27,24 @@ main().catch((error) => {
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  const slugs = options.all ? listTemplateDirs() : [options.slug];
+  const items = options.all
+    ? listItemDirs()
+    : options.slugs.map((slugArg) => resolveItemTarget(slugArg));
 
-  if (slugs.length === 0) {
-    console.log(options.check ? 'No templates to check.' : 'No templates to capture.');
+  if (items.length === 0) {
+    console.log(options.check ? 'No items to check.' : 'No items to capture.');
     return;
   }
 
   const targets = [];
   const failures = [];
 
-  for (const slug of slugs) {
+  for (const item of items) {
     try {
-      targets.push(prepareTarget(slug, { checkOnly: options.check }));
+      targets.push(prepareTarget(item, { checkOnly: options.check }));
     } catch (error) {
       if (!options.all) throw error;
-      failures.push(`${slug}: ${error.message}`);
+      failures.push(`${item.id}: ${error.message}`);
     }
   }
 
@@ -88,12 +89,12 @@ async function main() {
   }
 }
 
-function prepareTarget(slug, { checkOnly = false } = {}) {
-  const templateDir = path.join(TEMPLATES_DIR, slug);
-  const metaPath = path.join(templateDir, 'meta.json');
+function prepareTarget({ type, slug, dir: itemDir }, { checkOnly = false } = {}) {
+  const id = `${type}/${slug}`;
+  const metaPath = path.join(itemDir, 'meta.json');
 
   if (!existsSync(metaPath)) {
-    throw new Error(`templates/${slug} does not exist (meta.json not found)`);
+    throw new Error(`collections/${id} does not exist (meta.json not found)`);
   }
 
   let meta;
@@ -101,28 +102,27 @@ function prepareTarget(slug, { checkOnly = false } = {}) {
   try {
     meta = JSON.parse(readFileSync(metaPath, 'utf8'));
   } catch (error) {
-    throw new Error(`templates/${slug}/meta.json is not valid JSON: ${error.message}`);
+    throw new Error(`collections/${id}/meta.json is not valid JSON: ${error.message}`);
   }
 
-  const demoEntry = path.join(OUTPUT_DIR, slug, 'index.html');
+  const entryRel = meta.entry ?? 'index.html';
+  const demoEntry = path.join(OUTPUT_DIR, type, slug, entryRel);
 
   if (!existsSync(demoEntry)) {
     throw new Error(
-      `_site/${slug}/index.html not found; run "npm run build -- --slug ${slug}" first`,
+      `_site/${type}/${slug}/${entryRel} not found; run "npm run build -- --slug ${id}" first`,
     );
   }
 
   if (checkOnly) {
-    // --check verifies the built demo and writes nothing, so it has no preview
-    // requirements; it works for templates whose preview was never captured.
-    return { slug, checkOnly: true };
+    return { type, slug, entryRel, checkOnly: true };
   }
 
   if (!meta || typeof meta !== 'object' || typeof meta.preview !== 'string' || !isSafeRelativePath(meta.preview)) {
-    throw new Error(`templates/${slug}/meta.json has an unsafe or missing "preview" path`);
+    throw new Error(`collections/${id}/meta.json has an unsafe or missing "preview" path`);
   }
 
-  const previewPath = path.join(templateDir, meta.preview);
+  const previewPath = path.join(itemDir, meta.preview);
   const extension = path.extname(meta.preview).toLowerCase();
 
   if (!SUPPORTED_EXTENSIONS.has(extension)) {
@@ -131,7 +131,7 @@ function prepareTarget(slug, { checkOnly = false } = {}) {
     );
   }
 
-  return { slug, previewPath, extension };
+  return { type, slug, entryRel, previewPath, extension };
 }
 
 // The widths every demo must render without horizontal overflow. 1440 matches the
@@ -234,17 +234,17 @@ async function checkTemplate(browser, port, target, waitMs) {
     const page = await context.newPage();
     const problems = [];
 
+    const demoUrl = `http://${HOST}:${port}/${target.type}/${target.slug}/${target.entryRel}`;
+
     for (const width of CHECK_WIDTHS) {
-      problems.push(
-      ...(await visitAndCollect(page, `http://${HOST}:${port}/${target.slug}`, width, waitMs)),
-      );
+      problems.push(...(await visitAndCollect(page, demoUrl, width, waitMs)));
     }
 
     if (problems.length > 0) {
       throw new Error(`render checks failed:\n  - ${problems.join('\n  - ')}`);
     }
 
-    console.log(`✓ templates/${target.slug}: renders clean at ${CHECK_WIDTHS.join(' / ')} px`);
+    console.log(`✓ ${target.type}/${target.slug}: renders clean at ${CHECK_WIDTHS.join(' / ')} px`);
   } finally {
     await context.close().catch(() => {});
   }
@@ -261,7 +261,8 @@ async function captureTemplate(browser, port, target, waitMs) {
   try {
     const page = await context.newPage();
 
-    const problems = await visitAndCollect(page, `http://${HOST}:${port}/${target.slug}`, PREVIEW_WIDTH, waitMs);
+    const demoUrl = `http://${HOST}:${port}/${target.type}/${target.slug}/${target.entryRel}`;
+    const problems = await visitAndCollect(page, demoUrl, PREVIEW_WIDTH, waitMs);
 
     if (problems.length > 0) {
       throw new Error(`the demo failed its render checks:\n  - ${problems.join('\n  - ')}`);
@@ -347,16 +348,16 @@ async function capture(page, context, extension) {
 }
 
 function parseArgs(argv) {
-  const options = { slug: null, all: false, check: false, wait: 400 };
+  const options = { slugs: [], all: false, check: false, wait: 400 };
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
 
     if (argument === '--slug' && argv[index + 1]) {
-      options.slug = argv[index + 1];
+      options.slugs.push(argv[index + 1]);
       index += 1;
     } else if (argument.startsWith('--slug=')) {
-      options.slug = argument.slice('--slug='.length);
+      options.slugs.push(argument.slice('--slug='.length));
     } else if (argument === '--all') {
       options.all = true;
     } else if (argument === '--check') {
@@ -365,7 +366,7 @@ function parseArgs(argv) {
       options.wait = Number(argv[index + 1]);
       index += 1;
     } else if (argument === '--help' || argument === '-h') {
-      console.log('Usage: npm run screenshot -- --slug <template-slug> [--check] [--wait <ms>]');
+      console.log('Usage: npm run screenshot -- --slug <type/slug-or-slug> [--check] [--wait <ms>]');
       console.log('       npm run screenshot -- --all [--check] [--wait <ms>]');
       console.log();
       console.log('  --check  verify the demo renders at 1440 / 768 / 390 px without errors,');
@@ -373,17 +374,17 @@ function parseArgs(argv) {
       process.exit(0);
     } else {
       throw new Error(
-        `unknown argument "${argument}"; usage: npm run screenshot -- --slug <template-slug> | --all [--check] [--wait <ms>]`,
+        `unknown argument "${argument}"; usage: npm run screenshot -- --slug <type/slug> | --all [--check] [--wait <ms>]`,
       );
     }
   }
 
-  if (options.all && options.slug) {
-    throw new Error('pass either --slug <template-slug> or --all, not both');
+  if (options.all && options.slugs.length > 0) {
+    throw new Error('pass either --slug <type/slug> or --all, not both');
   }
 
-  if (!options.all && (!options.slug || !SLUG_RE.test(options.slug))) {
-    throw new Error('pass the template slug: npm run screenshot -- --slug <template-slug> (or --all)');
+  if (!options.all && options.slugs.length === 0) {
+    throw new Error('pass the item target: npm run screenshot -- --slug <type/slug> (or --all)');
   }
 
   if (!Number.isFinite(options.wait) || options.wait < 0) {
