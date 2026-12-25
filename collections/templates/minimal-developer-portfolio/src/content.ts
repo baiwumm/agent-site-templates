@@ -2,9 +2,10 @@
  * Every string on the page lives here, keyed by section, so the content can
  * be swapped without touching a component.
  *
- * The demo is filled with the template author's own public developer identity
- * (baiwumm) and real public repositories. Star counts are build-time
- * snapshots from the GitHub API; read times on posts are estimates.
+ * The demo uses a fictional developer persona (rowanmercer) with sample
+ * figures and IANA-reserved example.com / example.org / example.net root links
+ * so a preview never points at anyone's real accounts. Swap this file for your
+ * own details before publishing.
  */
 
 export type Project = {
@@ -37,18 +38,18 @@ export type Contact = {
 }
 
 export const header = {
-  wordmark: 'baiwumm.com',
+  wordmark: 'rowanmercer.dev',
   href: './index.html',
 }
 
 export const intro = {
-  portrait: './images/avatar.png',
-  portraitAlt: 'baiwumm’s avatar',
-  name: 'baiwumm',
+  portrait: './images/avatar.svg',
+  portraitAlt: 'Terminal prompt monogram avatar for rowanmercer',
+  name: 'rowanmercer',
   role: 'Full-Stack Developer',
   focus: 'Web apps and developer tooling',
-  bio: 'I build web products end to end: React and Vue frontends, NestJS services, Astro sites, and the small npm tools that keep a codebase honest. Everything here is open source, including the blog this page is quietly advertising.',
-  availability: 'China · remote-friendly · open to interesting problems',
+  bio: 'I build web products end to end: React and Vue frontends, NestJS services, static sites, and small command-line tools. Most of what I make starts as a script to solve my own problem.',
+  availability: 'Remote-friendly · open to interesting problems',
 }
 
 export const projects = {
@@ -56,32 +57,32 @@ export const projects = {
   label: 'SELECTED WORK',
   items: [
     {
-      title: 'margin',
+      title: 'inkline',
       description:
-        'A personal blog and image gallery built on Astro, with a WeChat mini-program reader that serves the same content from one build pipeline.',
-      tags: ['Astro', 'TypeScript', 'Taro'],
-      href: 'https://github.com/baiwumm/margin',
+        'A calm publishing stack built on Astro, serving a static site and an offline reading queue from one build pipeline.',
+      tags: ['Astro', 'TypeScript', 'RSS'],
+      href: 'https://example.com',
     },
     {
-      title: 'better-admin',
+      title: 'gridwork',
       description:
-        'One admin product, five stacks — React, Vue, Next.js, Nuxt and NestJS sharing a single UI contract and a single database.',
+        'One operations console across React, Vue and NestJS sharing a single UI contract and one permission model.',
       tags: ['React', 'Vue', 'NestJS'],
-      href: 'https://github.com/baiwumm/better-admin',
+      href: 'https://example.com',
     },
     {
-      title: 'token-usage',
+      title: 'meterlog',
       description:
-        'Self-hosted AI token usage tracker for Claude Code, Codex, Cursor and 40+ coding tools. Usage and cost land in your own Supabase, not someone else’s dashboard.',
-      tags: ['Node.js', 'Supabase', 'CLI'],
-      href: 'https://github.com/baiwumm/token-usage',
+        'Self-hosted CLI usage and cost tracker that writes daily rollups to your own SQLite file instead of a vendor dashboard.',
+      tags: ['Node.js', 'SQLite', 'CLI'],
+      href: 'https://example.com',
     },
     {
-      title: 'theme-switch-animation',
+      title: 'paperfold',
       description:
-        'Fifteen mask-reveal theme switch animations on the View Transitions API, wired for React, Vue, Svelte, Next.js and Nuxt.',
+        'Twelve soft page and card transitions on the View Transitions API, with reduced-motion fallbacks for every pattern.',
       tags: ['TypeScript', 'View Transitions'],
-      href: 'https://github.com/baiwumm/theme-switch-animation',
+      href: 'https://example.com',
     },
   ] satisfies Project[],
 }
@@ -112,7 +113,7 @@ export const writing = {
     {
       title: 'Agent Skills that think before they code',
       description:
-        'Reading mattpocock/skills: a ruleset that makes an AI coding agent plan first and write second — and why your repo wants the same discipline.',
+        'A planning-first ruleset for AI coding agents that writes the plan before the patch — and why smaller diffs make reviews faster.',
       readTime: '6 min',
       href: '#',
     },
@@ -122,31 +123,31 @@ export const writing = {
 export const oss = {
   id: 'oss',
   label: 'OPEN SOURCE',
-  caption: 'star counts snapshotted from GitHub — commits are the real effort',
+  caption: 'sample star counts for preview — swap in your own repos',
   repos: [
     {
-      name: 'daily-trending',
+      name: 'ripple-feed',
       lang: 'TypeScript',
       langColor: '#3178c6',
-      blurb: 'What the whole web is talking about today, collected onto one calm page.',
-      stars: '291',
-      href: 'https://github.com/baiwumm/daily-trending',
+      blurb: 'Pulls the few feeds you actually read into one quiet, chronological page.',
+      stars: '214',
+      href: 'https://example.org',
     },
     {
-      name: 'better-nav',
+      name: 'keymark',
       lang: 'TypeScript',
       langColor: '#3178c6',
-      blurb: 'A small site that keeps the links you actually open tidy and one keystroke away.',
-      stars: '80',
-      href: 'https://github.com/baiwumm/better-nav',
+      blurb: 'Keeps keyboard shortcuts and pinned links tidy and one keystroke away.',
+      stars: '86',
+      href: 'https://example.org',
     },
     {
-      name: 'vue3-okr-tree',
+      name: 'treefold',
       lang: 'TypeScript',
       langColor: '#3178c6',
-      blurb: 'Vue 3 OKR trees with bidirectional roots, virtual scrolling and canvas export; there is a React twin.',
-      stars: '1',
-      href: 'https://github.com/baiwumm/vue3-okr-tree',
+      blurb: 'A collapsible tree table with keyboard traversal, inline search and CSV export.',
+      stars: '42',
+      href: 'https://example.org',
     },
   ] satisfies Repo[],
 }
@@ -154,30 +155,30 @@ export const oss = {
 export const now = {
   id: 'contact',
   label: 'NOW',
-  line: 'Currently: shipping Margin’s WeChat mini-program reader and wiring better-admin’s NestJS side.',
+  line: 'Currently: tightening offline sync in Inkline and writing the permission adapter for Gridwork.',
   contacts: [
     {
       icon: 'mail',
-      label: 'me@baiwumm.com',
-      href: 'mailto:me@baiwumm.com',
+      label: 'rowan@example.com',
+      href: 'mailto:rowan@example.com',
     },
     {
       icon: 'at',
-      label: '@baiwumm',
-      href: 'https://github.com/baiwumm',
+      label: '@rowanmercer',
+      href: 'https://example.net',
     },
     {
       icon: 'rss',
       label: 'blog feed',
-      href: 'https://www.baiwumm.com/rss.xml',
+      href: 'https://example.com',
     },
   ] satisfies Contact[],
   closing: 'The inbox is open; the calendar is negotiable.',
 }
 
 export const footer = {
-  line: '© baiwumm. No trackers, no cookies, no dark patterns — well, one dark mode.',
-  location: 'China',
+  line: '© rowanmercer. No trackers, no cookies, no dark patterns — well, one dark mode.',
+  location: 'Remote',
   credit: {
     label: 'Template by VibeFather',
     href: 'https://vibefather.ai/t/minimal-developer-portfolio',
