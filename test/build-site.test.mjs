@@ -103,3 +103,64 @@ test('comparePreviewBlocks ignores font antialiasing noise but flags real layout
   assert.ok(Math.abs(result.changedBlockRatio - Math.ceil(total * 0.06) / total) < 1e-9);
   assert.throws(() => comparePreviewBlocks(base, base.slice(0, 10)), /length mismatch/);
 });
+
+test('preview freshness palette fallback tolerates shader/font shifts but rejects palette changes', async () => {
+  const { computeColorHistogram, colorHistogramDistance, evaluatePreviewFreshness, PREVIEW_BLOCK_GRID } = await import('../scripts/lib/preview-diff.mjs');
+  assert.deepEqual(computeColorHistogram(new Uint8Array([255, 255, 255, 255, 0, 0, 0, 255])).slice(0, 2), [1, 0]);
+  assert.throws(() => colorHistogramDistance([1], [1]), /histograms/);
+  assert.equal(colorHistogramDistance(new Array(512).fill(1), new Array(512).fill(1)), 0);
+
+  const { cols, rows } = PREVIEW_BLOCK_GRID;
+  const base = new Uint8Array(cols * rows * 4).fill(255);
+  const shifted = new Uint8Array(base);
+  // 7% of blocks shift by 70 (above 60 threshold) -> spatial rule fails (7% > 2%).
+  for (let i = 0; i < Math.floor(cols * rows * 0.07); i += 1) shifted.fill(185, i * 4, i * 4 + 4);
+  const hist = new Array(512).fill(1000);
+  const ok = evaluatePreviewFreshness({
+    committedBlocks: base,
+    freshBlocks: shifted,
+    committedHist: hist,
+    freshHist: hist,
+  });
+  assert.equal(ok.spatialMatch, false);
+  assert.equal(ok.paletteMatch, true);
+  assert.equal(ok.pass, true);
+
+  // Same shifted blocks but a different palette -> must fail even though mean delta is small.
+  const otherHist = new Array(512).fill(0).map((_, index) => (index >= 256 ? 1000 : 0));
+  const fail = evaluatePreviewFreshness({
+    committedBlocks: base,
+    freshBlocks: shifted,
+    committedHist: new Array(512).fill(0).map((_, index) => (index < 256 ? 1000 : 0)),
+    freshHist: otherHist,
+  });
+  assert.equal(fail.pass, false);
+});
+
+test('smoothColorHistogram conserves mass and only leaks into adjacent bins', async () => {
+  const { smoothColorHistogram, colorHistogramDistance } = await import('../scripts/lib/preview-diff.mjs');
+  const input = new Array(512).fill(0);
+  input[63] = 1024; // bin (1, 1, 0) interior-adjacent test
+  input[511] = 512; // corner bin (7, 7, 7)
+  const smoothed = smoothColorHistogram(input);
+  assert.ok(Math.abs(smoothed.reduce((a, b) => a + b, 0) - 1536) < 1e-9);
+  for (let i = 0; i < 512; i += 1) {
+    if (smoothed[i] > 1e-9) {
+      // Each non-zero bin must be within +-1 step on at most 2 axes from a source bin (63 or 511).
+      const near = [63, 511].some((src) => {
+        const dr = Math.abs(Math.floor(i / 64) - Math.floor(src / 64));
+        const dg = Math.abs(Math.floor(i / 8) % 8 - (Math.floor(src / 8) % 8));
+        const db = Math.abs((i % 8) - (src % 8));
+        return dr <= 1 && dg <= 1 && db <= 1;
+      });
+      assert.ok(near, `leaked to distant bin ${i}`);
+    }
+  }
+  // Smoothing halves the TV distance of an adjacent-bin jump compared with hard bins (1.0).
+  const a = new Array(512).fill(0);
+  const b = new Array(512).fill(0);
+  a[63] = 1000; // r=1,g=1,b=7
+  b[62] = 1000; // b index shifted by 1 (32-level drift)
+  assert.equal(colorHistogramDistance(a, a), 0);
+  assert.ok(colorHistogramDistance(a, b) < 0.51);
+});

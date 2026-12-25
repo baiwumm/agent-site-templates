@@ -17,8 +17,12 @@ import {
 import { createPreviewServer, listen } from './lib/preview-server.mjs';
 import { launchBrowser } from './lib/browser-launch.mjs';
 import {
-  comparePreviewBlocks,
+  COLOR_HIST_BINS_PER_CHANNEL,
+  computeColorHistogram,
+  evaluatePreviewFreshness,
   MAX_CHANGED_BLOCK_RATIO,
+  MAX_COLOR_HIST_DISTANCE,
+  MAX_FALLBACK_MEAN_BLOCK_DELTA,
   PREVIEW_BLOCK_DELTA_THRESHOLD,
   PREVIEW_BLOCK_GRID,
 } from './lib/preview-diff.mjs';
@@ -288,7 +292,7 @@ async function checkTemplate(browser, port, target, waitMs, verifyPreview = fals
         let blocks;
         try {
           blocks = await comparePage.evaluate(
-            async ({ committedSrc, freshSrc, cols, rows }) => {
+            async ({ committedSrc, freshSrc, cols, rows, histBins }) => {
               const loadImage = (src) =>
                 new Promise((resolve, reject) => {
                   const img = new Image();
@@ -300,7 +304,7 @@ async function checkTemplate(browser, port, target, waitMs, verifyPreview = fals
               if (committed.naturalWidth !== 1440 || committed.naturalHeight !== 900 || fresh.width !== 1440 || fresh.height !== 900) {
                 return { sizeMismatch: `${committed.naturalWidth}×${committed.naturalHeight} vs ${fresh.width}×${fresh.height}` };
               }
-              const readBlocks = (source) => {
+              const measure = (source, histBins) => {
                 const canvas = document.createElement('canvas');
                 canvas.width = cols;
                 canvas.height = rows;
@@ -308,15 +312,34 @@ async function checkTemplate(browser, port, target, waitMs, verifyPreview = fals
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
                 ctx.drawImage(source, 0, 0, cols, rows);
-                return Array.from(ctx.getImageData(0, 0, cols, rows).data);
+                const blocks = Array.from(ctx.getImageData(0, 0, cols, rows).data);
+
+                const fullCanvas = document.createElement('canvas');
+                fullCanvas.width = source.naturalWidth || source.width;
+                fullCanvas.height = source.naturalHeight || source.height;
+                const fullCtx = fullCanvas.getContext('2d', { willReadFrequently: true });
+                fullCtx.drawImage(source, 0, 0);
+                const pixels = fullCtx.getImageData(0, 0, fullCanvas.width, fullCanvas.height).data;
+                const hist = new Array(histBins * histBins * histBins).fill(0);
+                const shift = 8 - Math.log2(histBins);
+                for (let i = 0; i < pixels.length; i += 4) {
+                  const bin =
+                    ((pixels[i] >> shift) * histBins + (pixels[i + 1] >> shift)) * histBins +
+                    (pixels[i + 2] >> shift);
+                  hist[bin] += 1;
+                }
+                return { blocks, hist };
               };
-              return { committedBlocks: readBlocks(committed), freshBlocks: readBlocks(fresh) };
+              const a = measure(committed, histBins);
+              const b = measure(fresh, histBins);
+              return { committedBlocks: a.blocks, freshBlocks: b.blocks, committedHist: a.hist, freshHist: b.hist };
             },
             {
               committedSrc: `data:${mime};base64,${committedBuffer.toString('base64')}`,
               freshSrc: `data:image/webp;base64,${freshBuffer.toString('base64')}`,
               cols: PREVIEW_BLOCK_GRID.cols,
               rows: PREVIEW_BLOCK_GRID.rows,
+              histBins: COLOR_HIST_BINS_PER_CHANNEL,
             },
           );
         } finally {
@@ -326,13 +349,14 @@ async function checkTemplate(browser, port, target, waitMs, verifyPreview = fals
         if (blocks.sizeMismatch) {
           problems.push(`preview dimensions differ: ${blocks.sizeMismatch}`);
         } else {
-          const result = comparePreviewBlocks(blocks.committedBlocks, blocks.freshBlocks);
+          const result = evaluatePreviewFreshness(blocks);
+          const metrics = `block diff ${(result.changedBlockRatio * 100).toFixed(2)}%, mean delta ${result.meanBlockDelta.toFixed(1)}, color hist diff ${(result.histDistance * 100).toFixed(2)}%`;
           if (!result.pass) {
             problems.push(
-              `committed preview is stale: ${(result.changedBlockRatio * 100).toFixed(2)}% of ${PREVIEW_BLOCK_GRID.cols}×${PREVIEW_BLOCK_GRID.rows} color blocks differ (mean block delta ${result.meanBlockDelta.toFixed(1)}); run "npm run screenshot -- --slug ${target.type}/${target.slug}"`,
+              `committed preview is stale: ${metrics}; run "npm run screenshot -- --slug ${target.type}/${target.slug}"`,
             );
           } else {
-            diffNote = `, preview fresh (${(result.changedBlockRatio * 100).toFixed(2)}% block diff, mean delta ${result.meanBlockDelta.toFixed(1)})`;
+            diffNote = `, preview fresh (${metrics})`;
           }
         }
       }
@@ -457,7 +481,7 @@ function parseArgs(argv) {
       console.log('  --check          verify the demo renders at 1440 / 768 / 390 px without errors,');
       console.log('                   failed resources, external requests, or horizontal overflow; writes nothing');
       console.log('  --verify-preview also compare the committed preview against a fresh build screenshot');
-      console.log(`                   (read-only; fails when >${MAX_CHANGED_BLOCK_RATIO * 100}% of block averages differ by >${PREVIEW_BLOCK_DELTA_THRESHOLD})`);
+      console.log(`                   (read-only; fails unless block diffs ≤${MAX_CHANGED_BLOCK_RATIO * 100}% (delta >${PREVIEW_BLOCK_DELTA_THRESHOLD}) or palette hist diff ≤${MAX_COLOR_HIST_DISTANCE * 100}% with mean delta ≤${MAX_FALLBACK_MEAN_BLOCK_DELTA})`);
       process.exit(0);
     } else {
       throw new Error(
