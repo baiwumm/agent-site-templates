@@ -11,6 +11,6 @@
 | Favicon | Drawn for this template in `public/favicon.svg` | MIT (this repository) |
 | Preview image | Screenshot of the built demo at 1440×900 | MIT (this repository) |
 
-The page describes **theme-switch-animation** (MIT, https://github.com/baiwumm/theme-switch-animation). API names, export paths, animation type names and browser support are factual references taken from that project's public documentation. No source code, layout, copy, screenshot or brand artwork from that project or from VibeFather is included.
+The page describes a fictional sample library, **veil-toggle**, invented for this template. Its package name, API names, export paths and option names are illustrative placeholder content; no source code, layout, copy, screenshot or brand artwork from any third-party library or from VibeFather is included.
 
-The first maintainer slot is the library author's own handle (`baiwumm`). The remaining maintainer names, roles and all figures marked "sample" are fictional placeholders written for this template.
+All eight maintainer names and roles are fictional placeholders written for this template, as are all figures marked "sample". External repository, issue, docs and npm links point to IANA-reserved placeholder root domains (`https://example.com`, `https://example.org`, `https://example.net`).
