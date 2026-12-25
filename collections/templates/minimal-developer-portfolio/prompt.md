@@ -14,9 +14,14 @@ A one-page portfolio that answers "who is this, what do they build, and can I em
 narrow read. No nav, no router, no backend, no dates. The only button on the page is the theme
 toggle; contact entries are plain links. Everything runs in the browser.
 
-The demo is filled with the template author's own public developer identity (`baiwumm`) and real
-public GitHub repositories. Star counts are build-time snapshots and say so in the section caption;
-read times are estimates; the writing links are `#` placeholders.
+The demo uses a fictional developer persona (`rowanmercer`, wordmark `rowanmercer.dev`, email
+`rowan@example.com`, handle `@rowanmercer`) so the preview never links to a real person's accounts.
+Every outbound project, repo and social link points to an IANA-reserved root URL (`https://example.com`,
+`https://example.org` or `https://example.net` — never subpaths, which return 404 on those hosts); writing
+links are `#` placeholders. Star counts and read times are sample figures and the section caption says
+they are sample counts. Fill the four projects with fictional names `inkline`, `gridwork`, `meterlog`,
+`paperfold` and the three repo cards with `ripple-feed`, `keymark`, `treefold` (TypeScript dot `#3178c6`,
+sample stars `214`, `86`, `42`), plus matching one-sentence engineering descriptions of similar length.
 
 ## Reader and tone
 
@@ -81,11 +86,12 @@ language colors from `src/content.ts`.
 
 ## Sections
 
-1. **Header** — wordmark (`baiwumm.com`, mono 600 14px) left, theme toggle right. Sticky, 56px,
+1. **Header** — wordmark (`rowanmercer.dev`, mono 600 14px) left, theme toggle right. Sticky, 56px,
    transparent until scrolled 24px, then 80% page background + backdrop blur + 1px rule. No nav.
-2. **Intro** — an 88px circular avatar with a 1px rule ring (`public/images/avatar.png`, path and
-   alt in `src/content.ts`; the demo ships the template author's own avatar, users swap it for
-   theirs), then the
+2. **Intro** — an 88px circular avatar with a 1px rule ring (`public/images/avatar.svg`, path and
+   alt in `src/content.ts`; the demo ships an original SVG terminal-prompt monogram placeholder —
+   `#FBFAF7` paper ground, `#F1EFEA` inner circle ringed by `#E8E6E0`, an ink chevron `>` and an
+   accent `#E8590C` underscore — users swap it for their own image), then the
    name (H1, rises 12px once on load), the mono role line `[ROLE] — [FOCUS]` followed by a blinking
    accent block caret (1.2s step loop), a two-sentence bio, and a mono availability line ending in
    an accent underscore. Top padding 120px, bottom 64px.
@@ -101,8 +107,8 @@ language colors from `src/content.ts`.
 5. **Writing** (`#writing`) — label "WRITING". Three rows, no dates: title sans 500 17px with a
    `.link-draw` accent underline on hover/focus, 14.5px description, mono 12px read time
    right-aligned. Hairline-separated.
-6. **Open source** (`#oss`) — label "OPEN SOURCE" plus the caption "star counts snapshotted from
-   GitHub — commits are the real effort". Three cards on faint surfaces, 1px rule borders, 6px
+6. **Open source** (`#oss`) — label "OPEN SOURCE" plus the caption "sample star counts for preview —
+   swap in your own repos". Three cards on faint surfaces, 1px rule borders, 6px
    radius, 20px padding, 16px gap, stacked under 768px. Each: repo name mono 600 15px, 14.5px
    blurb, stat row with an 8px language dot (official GitHub language color), language name, and a
    drawn star glyph + count. Hover lifts 2px, the count ticks to accent, the dot pulses once
@@ -110,8 +116,8 @@ language colors from `src/content.ts`.
 7. **Now + contact** (`#contact`) — label "NOW". The now-line in sans 17px, then a hairline-topped
    list of three 32px contact rows with 20px icon-text gaps (Mail → mailto, AtSign → profile,
    Rss → feed), mono 14px accent links with `.link-draw` underlines. Closing line in mono 13px.
-8. **Footer** — one centered mono 12px line: "© baiwumm. No trackers, no cookies, no dark patterns
-   — well, one dark mode." and below it "China · Template by VibeFather" (the inspiration credit,
+8. **Footer** — one centered mono 12px line: "© rowanmercer. No trackers, no cookies, no dark patterns
+   — well, one dark mode." and below it "Remote · Template by VibeFather" (the inspiration credit,
    external link).
 
 ## Theme system
@@ -138,9 +144,8 @@ language colors from `src/content.ts`.
   "passionate"; every figure is either real and labelled as a snapshot or marked as a sample.
 - No backend, no fetch to any API, no analytics, no external requests at runtime; fonts and icons
   self-hosted through npm packages; no CDN tags.
-- The night desk is drawn entirely in code; the only raster asset is the intro avatar (the
-  template author's own image, acting as a placeholder). No third-party image assets, no photos of
-  anyone else.
+- Both the night desk and the intro avatar are original SVG drawn for this template. No raster
+  photos, no personal photos of anyone, and no third-party image assets.
 - No dates or years anywhere; writing entries carry read times, not dates.
 - No brand icons; stars and language dots are drawn glyphs.
 - The page must render at 1440×900, 768 and 390 with no horizontal scroll and zero console errors,
