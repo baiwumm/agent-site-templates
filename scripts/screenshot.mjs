@@ -16,6 +16,12 @@ import {
 } from './lib/repo.mjs';
 import { createPreviewServer, listen } from './lib/preview-server.mjs';
 import { launchBrowser } from './lib/browser-launch.mjs';
+import {
+  comparePreviewBlocks,
+  MAX_CHANGED_BLOCK_RATIO,
+  PREVIEW_BLOCK_DELTA_THRESHOLD,
+  PREVIEW_BLOCK_GRID,
+} from './lib/preview-diff.mjs';
 
 const SUPPORTED_EXTENSIONS = new Set(['.webp', '.png', '.jpg', '.jpeg']);
 const WEBP_QUALITIES = [85, 75, 65, 55];
@@ -245,9 +251,6 @@ async function visitAndCollect(page, url, width, waitMs) {
  * --check: verify the built demo renders at 1440 / 768 / 390 without errors or
  * horizontal overflow. Writes nothing, so it also works before a preview exists.
  */
-const MAX_PREVIEW_DIFF_RATIO = 0.01;
-const PREVIEW_STRONG_PIXEL_DELTA = 24;
-
 async function checkTemplate(browser, port, target, waitMs, verifyPreview = false) {
   const context = await browser.newContext({
     viewport: { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT },
@@ -282,10 +285,10 @@ async function checkTemplate(browser, port, target, waitMs, verifyPreview = fals
         const ext = path.extname(target.previewPath).toLowerCase();
         const mime = ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : ext === '.webp' ? 'image/webp' : 'image/png';
         const comparePage = await context.newPage();
-        let diff;
+        let blocks;
         try {
-          diff = await comparePage.evaluate(
-            async ({ committedSrc, freshSrc }) => {
+          blocks = await comparePage.evaluate(
+            async ({ committedSrc, freshSrc, cols, rows }) => {
               const loadImage = (src) =>
                 new Promise((resolve, reject) => {
                   const img = new Image();
@@ -297,39 +300,40 @@ async function checkTemplate(browser, port, target, waitMs, verifyPreview = fals
               if (committed.naturalWidth !== 1440 || committed.naturalHeight !== 900 || fresh.width !== 1440 || fresh.height !== 900) {
                 return { sizeMismatch: `${committed.naturalWidth}×${committed.naturalHeight} vs ${fresh.width}×${fresh.height}` };
               }
-              const canvas = document.createElement('canvas');
-              canvas.width = 1440;
-              canvas.height = 900;
-              const ctx = canvas.getContext('2d', { willReadFrequently: true });
-              ctx.drawImage(committed, 0, 0);
-              const a = ctx.getImageData(0, 0, 1440, 900).data;
-              ctx.clearRect(0, 0, 1440, 900);
-              ctx.drawImage(fresh, 0, 0);
-              const b = ctx.getImageData(0, 0, 1440, 900).data;
-              let strongDiff = 0;
-              for (let i = 0; i < a.length; i += 4) {
-                const delta = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]));
-                if (delta > 24) strongDiff += 1;
-              }
-              return { ratio: strongDiff / (1440 * 900) };
+              const readBlocks = (source) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = cols;
+                canvas.height = rows;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(source, 0, 0, cols, rows);
+                return Array.from(ctx.getImageData(0, 0, cols, rows).data);
+              };
+              return { committedBlocks: readBlocks(committed), freshBlocks: readBlocks(fresh) };
             },
             {
               committedSrc: `data:${mime};base64,${committedBuffer.toString('base64')}`,
               freshSrc: `data:image/webp;base64,${freshBuffer.toString('base64')}`,
+              cols: PREVIEW_BLOCK_GRID.cols,
+              rows: PREVIEW_BLOCK_GRID.rows,
             },
           );
         } finally {
           await comparePage.close().catch(() => {});
         }
 
-        if (diff.sizeMismatch) {
-          problems.push(`preview dimensions differ: ${diff.sizeMismatch}`);
-        } else if (diff.ratio > MAX_PREVIEW_DIFF_RATIO) {
-          problems.push(
-            `committed preview is stale: ${(diff.ratio * 100).toFixed(2)}% of pixels differ strongly from the current build (threshold ${MAX_PREVIEW_DIFF_RATIO * 100}%); run "npm run screenshot -- --slug ${target.type}/${target.slug}"`,
-          );
+        if (blocks.sizeMismatch) {
+          problems.push(`preview dimensions differ: ${blocks.sizeMismatch}`);
         } else {
-          diffNote = `, preview fresh (${(diff.ratio * 100).toFixed(2)}% pixel diff)`;
+          const result = comparePreviewBlocks(blocks.committedBlocks, blocks.freshBlocks);
+          if (!result.pass) {
+            problems.push(
+              `committed preview is stale: ${(result.changedBlockRatio * 100).toFixed(2)}% of ${PREVIEW_BLOCK_GRID.cols}×${PREVIEW_BLOCK_GRID.rows} color blocks differ (mean block delta ${result.meanBlockDelta.toFixed(1)}); run "npm run screenshot -- --slug ${target.type}/${target.slug}"`,
+            );
+          } else {
+            diffNote = `, preview fresh (${(result.changedBlockRatio * 100).toFixed(2)}% block diff, mean delta ${result.meanBlockDelta.toFixed(1)})`;
+          }
         }
       }
     }
@@ -453,7 +457,7 @@ function parseArgs(argv) {
       console.log('  --check          verify the demo renders at 1440 / 768 / 390 px without errors,');
       console.log('                   failed resources, external requests, or horizontal overflow; writes nothing');
       console.log('  --verify-preview also compare the committed preview against a fresh build screenshot');
-      console.log('                   (read-only; fails when strong pixel differences exceed 1%)');
+      console.log(`                   (read-only; fails when >${MAX_CHANGED_BLOCK_RATIO * 100}% of block averages differ by >${PREVIEW_BLOCK_DELTA_THRESHOLD})`);
       process.exit(0);
     } else {
       throw new Error(

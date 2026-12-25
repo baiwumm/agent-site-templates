@@ -71,3 +71,35 @@ test('renderCard falls back to a text-only model badge when no brand logo is reg
   assert.match(brandedHtml, /template-card__model-logo/);
   assert.match(brandedHtml, /<span class="template-card__model-name">Kimi K3\.2 Flash<\/span>/);
 });
+
+test('comparePreviewBlocks ignores font antialiasing noise but flags real layout/color changes', async () => {
+  const { comparePreviewBlocks, PREVIEW_BLOCK_GRID } = await import('../scripts/lib/preview-diff.mjs');
+  const { cols, rows } = PREVIEW_BLOCK_GRID;
+  const total = cols * rows;
+  const base = new Uint8Array(total * 4).fill(255);
+  assert.equal(comparePreviewBlocks(base, base).pass, true);
+
+  // Font-edge / GPU noise: small channel deltas everywhere, none above threshold.
+  const noisy = new Uint8Array(base);
+  for (let i = 0; i < total; i += 1) {
+    if (i % 5 === 0) {
+      noisy[i * 4] = 220;
+      noisy[i * 4 + 1] = 224;
+      noisy[i * 4 + 2] = 228;
+    }
+  }
+  assert.equal(comparePreviewBlocks(base, noisy).changedBlocks, 0);
+  assert.equal(comparePreviewBlocks(base, noisy).pass, true);
+
+  // Real visual change affecting 6% of blocks (well past the 2% threshold).
+  const changed = new Uint8Array(base);
+  for (let i = 0; i < Math.ceil(total * 0.06); i += 1) {
+    changed[i * 4] = 30;
+    changed[i * 4 + 1] = 40;
+    changed[i * 4 + 2] = 50;
+  }
+  const result = comparePreviewBlocks(base, changed);
+  assert.equal(result.pass, false);
+  assert.ok(Math.abs(result.changedBlockRatio - Math.ceil(total * 0.06) / total) < 1e-9);
+  assert.throws(() => comparePreviewBlocks(base, base.slice(0, 10)), /length mismatch/);
+});
