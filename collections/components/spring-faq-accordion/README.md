@@ -193,7 +193,7 @@ npm run preview
 
 - **2026-12-24 — initial build.** The topic and high-level direction came from a prompt on a
   third-party commercial template gallery (`https://vibefather.ai/t/spring-expandable-faq-accordion`,
-  CC BY-NC 4.0). Following this repository's [licensing policy](../../docs/licensing.md), that
+  CC BY-NC 4.0). Following this repository's [licensing policy](../../../docs/licensing.md), that
   prompt is **not** stored here in original, translated or paraphrased form; `meta.json` declares
   `source.type: "inspired-by"` with its URL rather than `original`.
 - **Independent implementation.** The fictional brand (`Vellum Cloud`), all five question/answer

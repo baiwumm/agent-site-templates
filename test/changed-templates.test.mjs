@@ -51,6 +51,20 @@ test('a deleted item folder has nothing to build', () => {
   assert.deepEqual(result, { mode: 'changed', slugs: [] });
 });
 
+test('model brand logo changes only rebuild gallery pages, never all demos', () => {
+  assert.deepEqual(
+    classifyChanges(['scripts/lib/model-brands.mjs', 'test/model-brands.test.mjs'], { existingIds }),
+    { mode: 'changed', slugs: [] },
+  );
+  assert.deepEqual(
+    classifyChanges(
+      ['scripts/lib/model-brands.mjs', 'collections/components/orbit-slider/src/main.tsx'],
+      { existingIds },
+    ),
+    { mode: 'changed', slugs: ['components/orbit-slider'] },
+  );
+});
+
 test('shared build inputs trigger a full build', () => {
   for (const filePath of [
     'scripts/build-site.mjs',

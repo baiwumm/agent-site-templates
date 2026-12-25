@@ -127,7 +127,7 @@ export const LICENSES = Object.freeze([
 ]);
 
 export const SOURCE_TYPES = Object.freeze(['original', 'inspired-by', 'adapted']);
-export const PREVIEW_EXTENSIONS = Object.freeze(['.webp', '.png', '.jpg', '.jpeg', '.avif']);
+export const PREVIEW_EXTENSIONS = Object.freeze(['.webp', '.png', '.jpg', '.jpeg']);
 
 export const RESERVED_SLUGS = Object.freeze(
   new Set([
@@ -211,11 +211,19 @@ export function resolveItemTarget(target, baseDir = REPO_ROOT) {
   return matches[0];
 }
 
+const SAFE_PATH_SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
+
 export function isSafeRelativePath(value) {
   if (typeof value !== 'string' || value.length === 0) return false;
   if (value.includes('\\') || value.includes('\0') || value.includes(':')) return false;
   if (value.startsWith('/')) return false;
-  return value.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
+  return value.split('/').every(
+    (segment) =>
+      segment !== '' &&
+      segment !== '.' &&
+      segment !== '..' &&
+      SAFE_PATH_SEGMENT_RE.test(segment),
+  );
 }
 
 function isHttpUrl(value) {
@@ -483,6 +491,12 @@ function validateMeta(meta, folderSlug, folderType, errors) {
   }
 }
 
+const PLACEHOLDER_PATTERNS = [
+  /Replace this scaffold/i,
+  /^>\s*TODO:/m,
+  /^TODO\s*$/m,
+];
+
 function validateRequiredTextFile(dir, fileName, errors, minChars = MIN_TEXT_CHARS) {
   const filePath = path.join(dir, fileName);
 
@@ -494,6 +508,118 @@ function validateRequiredTextFile(dir, fileName, errors, minChars = MIN_TEXT_CHA
   const content = readFileSync(filePath, 'utf8').trim();
   if (content.length < minChars) {
     errors.push(`${fileName} should be substantive (at least ${minChars} characters)`);
+  }
+  if (PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(content))) {
+    errors.push(`${fileName} still contains unfilled scaffold placeholders; replace all TODO sections`);
+  }
+}
+
+const ALLOWED_TOKEN_DOLLAR_KEYS = new Set([
+  '$type',
+  '$value',
+  '$description',
+  '$extensions',
+  '$deprecated',
+]);
+
+function validateStyleTokens(dir, errors) {
+  const tokensPath = path.join(dir, 'tokens.json');
+  if (!isFile(tokensPath)) {
+    errors.push('styles must include tokens.json');
+    return;
+  }
+
+  let tokens;
+  try {
+    tokens = JSON.parse(readFileSync(tokensPath, 'utf8'));
+  } catch (error) {
+    errors.push(`tokens.json is not valid JSON: ${error.message}`);
+    return;
+  }
+
+  if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
+    errors.push('tokens.json must contain a JSON object');
+    return;
+  }
+
+  const colorValues = [];
+
+  const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+  function visitGroup(group, groupPath, inheritedType) {
+    const entries = Object.entries(group);
+    for (const [key] of entries) {
+      if (key.startsWith('$')) {
+        if (!ALLOWED_TOKEN_DOLLAR_KEYS.has(key)) {
+          errors.push(`tokens.json has unknown token property "${key}" at ${groupPath || '(root)'}`);
+        }
+      } else if (groupPath === '') {
+        // Root keys are group names, checked below.
+      }
+    }
+
+    const groupType = group.$type ?? inheritedType;
+    if (group.$type !== undefined && typeof group.$type !== 'string') {
+      errors.push(`tokens.json "$type" at ${groupPath || '(root)'} must be a string`);
+    }
+
+    let childCount = 0;
+    for (const [key, value] of entries) {
+      if (key.startsWith('$')) continue;
+      childCount += 1;
+      const childPath = groupPath ? `${groupPath}.${key}` : key;
+      if (!isPlainObject(value)) {
+        errors.push(`tokens.json "${childPath}" must be a group or a DTCG token object with "$value"`);
+        continue;
+      }
+      if ('$value' in value) {
+        for (const key2 of Object.keys(value)) {
+          if (key2.startsWith('$') && !ALLOWED_TOKEN_DOLLAR_KEYS.has(key2)) {
+            errors.push(`tokens.json has unknown token property "${key2}" at "${childPath}"`);
+          } else if (!key2.startsWith('$')) {
+            errors.push(`tokens.json token "${childPath}" must not also contain child tokens ("${key2}")`);
+          }
+        }
+        const tokenType = value.$type ?? groupType;
+        if (value.$value === undefined || value.$value === null || value.$value === '') {
+          errors.push(`tokens.json token "${childPath}" has an empty "$value"`);
+        }
+        if (tokenType === 'color') {
+          if (typeof value.$value !== 'string') {
+            errors.push(`tokens.json color token "${childPath}" "$value" must be a CSS color string`);
+          } else {
+            colorValues.push({ path: childPath, value: value.$value });
+          }
+        }
+      } else {
+        if (Object.keys(value).length === 0) {
+          errors.push(`tokens.json group "${childPath}" must not be empty`);
+        }
+        visitGroup(value, childPath, groupType);
+      }
+    }
+
+    if (childCount === 0 && groupPath !== '') {
+      errors.push(`tokens.json group "${groupPath}" must contain at least one token`);
+    }
+  }
+
+  visitGroup(tokens, '', undefined);
+
+  if (colorValues.length === 0) {
+    errors.push('styles tokens.json must define at least one color token under "color"');
+    return;
+  }
+
+  const designPath = path.join(dir, 'DESIGN.md');
+  if (isFile(designPath)) {
+    const normalize = (value) => value.replace(/\s+/g, '').toLowerCase();
+    const designNormalized = normalize(readFileSync(designPath, 'utf8'));
+    for (const { path: tokenPath, value } of colorValues) {
+      if (!designNormalized.includes(normalize(value))) {
+        errors.push(`color token "${tokenPath}" value "${value}" is not declared in DESIGN.md`);
+      }
+    }
   }
 }
 
@@ -543,19 +669,7 @@ export function validateItem({ type = 'templates', slug, baseDir = REPO_ROOT, pr
 
   if (type === 'styles') {
     validateRequiredTextFile(dir, 'DESIGN.md', errors, MIN_DESIGN_CHARS);
-    const tokensPath = path.join(dir, 'tokens.json');
-    if (!isFile(tokensPath)) {
-      errors.push('styles must include tokens.json');
-    } else {
-      try {
-        const tokens = JSON.parse(readFileSync(tokensPath, 'utf8'));
-        if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
-          errors.push('tokens.json must contain a JSON object');
-        }
-      } catch (error) {
-        errors.push(`tokens.json is not valid JSON: ${error.message}`);
-      }
-    }
+    validateStyleTokens(dir, errors);
   }
 
   if (meta && typeof meta.preview === 'string' && isSafeRelativePath(meta.preview)) {
@@ -586,8 +700,8 @@ export function validateItem({ type = 'templates', slug, baseDir = REPO_ROOT, pr
       const size = readImageSize(readFileSync(previewPath));
 
       if (!size) {
-        warnings.push(
-          `could not read the dimensions of ${meta.preview}; previews must be ${PREVIEW_WIDTH}×${PREVIEW_HEIGHT}`,
+        errors.push(
+          `could not read the dimensions of ${meta.preview}; previews must be a valid ${PREVIEW_WIDTH}×${PREVIEW_HEIGHT} image`,
         );
       } else if (size.width !== PREVIEW_WIDTH || size.height !== PREVIEW_HEIGHT) {
         errors.push(
@@ -626,11 +740,11 @@ export function validateItem({ type = 'templates', slug, baseDir = REPO_ROOT, pr
   }
 
   if (!hasPackageJson && meta && 'buildOutput' in meta) {
-    warnings.push('"buildOutput" is only used for items with a package.json build step');
+    errors.push('"buildOutput" is only allowed for project items with a package.json build step');
   }
 
-  if (meta?.source?.type === 'adapted' && !isFile(path.join(dir, 'CREDITS.md'))) {
-    errors.push('adapted items must include CREDITS.md');
+  if (meta?.source?.type === 'adapted') {
+    validateRequiredTextFile(dir, 'CREDITS.md', errors, 20);
   }
 
   if (
@@ -640,7 +754,10 @@ export function validateItem({ type = 'templates', slug, baseDir = REPO_ROOT, pr
     meta.license !== 'MIT'
   ) {
     const hasLicenseFile = readdirSync(dir).some(
-      (name) => /^LICENSE(?:[.-]|$)/i.test(name) && isFile(path.join(dir, name)),
+      (name) =>
+        /^LICENSE(?:[.-]|$)/i.test(name) &&
+        isFile(path.join(dir, name)) &&
+        statSync(path.join(dir, name)).size >= 200,
     );
 
     if (!hasLicenseFile) {

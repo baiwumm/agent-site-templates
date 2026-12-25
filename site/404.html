@@ -30,11 +30,17 @@
           <a href="/components/">组件</a>
           <a href="/motion/">动效</a>
           <a href="/styles/">风格</a>
-          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">文档</a>
+          <a class="nav-secondary" href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">文档</a>
           <a class="lang-switch" href="/en/" hreflang="en" lang="en">English</a>
           <a class="button button--small" href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </nav>
       </div>
+      <nav class="wrap mobile-type-nav" aria-label="主导航">
+        <a href="/templates/">模板</a>
+        <a href="/components/">组件</a>
+        <a href="/motion/">动效</a>
+        <a href="/styles/">风格</a>
+      </nav>
     </header>
 
     <main id="main">
@@ -46,9 +52,15 @@
             <span class="error-page__alt" lang="en">This page went missing.</span>
           </h1>
           <p class="error-page__lede">
-            演示地址已迁移到 /templates/、/components/、/motion/、/styles/ 分组下，点击下方分类重新进入。
-            <span class="error-page__alt" lang="en">Demos live under /templates/, /components/, /motion/, and /styles/. Head back to Vibe Kit to find what you need.</span>
+            演示地址已按类型迁移到新的分组目录下，点击下方分类重新进入。
+            <span class="error-page__alt" lang="en">Demos now live inside type folders. Pick a category below to head back to Vibe Kit.</span>
           </p>
+          <div class="error-page__paths" aria-label="分类目录前缀">
+            <code>/templates/</code>
+            <code>/components/</code>
+            <code>/motion/</code>
+            <code>/styles/</code>
+          </div>
           <div class="error-page__actions">
             <a class="button" href="/">返回 Vibe Kit 首页</a>
             <a class="arrow-link" href="/templates/">模板 <span aria-hidden="true">→</span></a>

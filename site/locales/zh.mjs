@@ -79,9 +79,8 @@ export default {
     styleExplore: {
       eyebrow: '按视觉语言',
       title: '按风格探索',
-      note: '风格横向串起模板、组件、动效和风格规范。点进一个风格即可查看同风格作品并导出令牌。',
-      count: '{count} 个条目',
-      open: '查看风格',
+      note: '风格横向串起模板、组件、动效和风格规范。有 tokens 规范的风格展示真实色板，其余展示同风格代表作品封面；点进去直接查看该风格的作品。',
+      count: '{count} 件同风格作品',
     },
     types: {
       templates: {
@@ -125,8 +124,9 @@ export default {
       prompt: 'Prompt ↗',
       copy_prompt: '复制 Prompt',
       copied: '已复制 ✓',
+      copy_failed: '复制失败，重试',
       copy_design: '复制 DESIGN.md',
-      tokens: 'tokens.json ↗',
+      tokens: 'tokens.json ↓',
       related: '同风格作品 ({count})',
       open_demo: '打开 {title} 的在线演示',
       preview_alt: '{title} 预览',
@@ -138,7 +138,6 @@ export default {
       eyebrow: '跨形态索引',
       title: '查找同一风格的作品',
       note: '筛选具有相同视觉语言的模板、组件与动效。',
-      all_styles: '全部风格',
     },
     workflow: {
       eyebrow: '生产流程',

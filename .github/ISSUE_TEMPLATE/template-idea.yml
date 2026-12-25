@@ -40,15 +40,33 @@ body:
       required: true
 
   - type: input
+    id: slug
+    attributes:
+      label: Slug
+      description: Lowercase kebab-case identifier, globally unique across all types. Becomes the folder name collections/<type>/<slug> and branch suffix.
+      placeholder: liquid-glass-dock
+    validations:
+      required: true
+
+  - type: input
     id: category
     attributes:
-      label: Category and main style
+      label: Category
       description: >-
-        Sub-category inside that type (templates: landing-page, portfolio, saas, dashboard, ecommerce,
-        presentation, blog, interactive; components: cards, forms, navigation, overlays, feedback,
-        data-display, buttons, widgets; motion: text, transition, shader, scroll, data-viz, loader,
-        hover, intro; styles can omit category) plus a main `style` slug (e.g. swiss, minimal, warm-paper).
-      placeholder: cards · style: glass
+        Sub-category inside that type — required for templates, components, and motion; write "none" for styles
+        (templates: landing-page, portfolio, saas, dashboard, ecommerce, presentation, blog, interactive;
+        components: cards, forms, navigation, overlays, feedback, data-display, buttons, widgets;
+        motion: text, transition, shader, scroll, data-viz, loader, hover, intro).
+      placeholder: cards (or "none" for styles)
+    validations:
+      required: false
+
+  - type: input
+    id: style
+    attributes:
+      label: Main style
+      description: Primary visual style slug (`meta.style`), e.g. swiss, minimal, warm-paper. Free kebab-case; if it is a new style slug, we also add bilingual labels on the site.
+      placeholder: swiss
     validations:
       required: true
 

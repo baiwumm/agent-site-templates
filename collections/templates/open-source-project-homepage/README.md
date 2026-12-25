@@ -67,7 +67,7 @@ All copy lives in `src/content.ts`.
 
 The first draft of this template was generated with a coding agent from a prompt copied from a
 commercial template gallery (VibeFather). That prompt is not in this repository: its licence does
-not allow redistribution, and the repository's [licensing policy](../../docs/licensing.md) forbids
+not allow redistribution, and the repository's [licensing policy](../../../docs/licensing.md) forbids
 committing it. The implementation under `src/` was written for this template, and no source, copy,
 screenshot or artwork from the gallery is bundled. `prompt.md` was written afterwards from the
 finished implementation so the template can be reproduced without the third-party prompt. For these

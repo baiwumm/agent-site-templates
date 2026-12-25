@@ -39,15 +39,15 @@ updates:
           - minor
           - patch
 
-  # templates/3d-flower-garden-toy: weekly grouped minor/patch updates.
+  # templates/3d-flower-garden-toy: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/3d-flower-garden-toy
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -57,15 +57,15 @@ updates:
           - minor
           - patch
 
-  # templates/aurora-coming-soon: weekly grouped minor/patch updates.
+  # templates/aurora-coming-soon: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/aurora-coming-soon
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -75,15 +75,15 @@ updates:
           - minor
           - patch
 
-  # templates/cozy-isometric-farm-game: weekly grouped minor/patch updates.
+  # templates/cozy-isometric-farm-game: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/cozy-isometric-farm-game
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -93,15 +93,15 @@ updates:
           - minor
           - patch
 
-  # templates/kanban-project-board-app: weekly grouped minor/patch updates.
+  # templates/kanban-project-board-app: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/kanban-project-board-app
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -111,15 +111,15 @@ updates:
           - minor
           - patch
 
-  # templates/minimal-developer-portfolio: weekly grouped minor/patch updates.
+  # templates/minimal-developer-portfolio: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/minimal-developer-portfolio
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -129,15 +129,15 @@ updates:
           - minor
           - patch
 
-  # templates/open-source-project-homepage: weekly grouped minor/patch updates.
+  # templates/open-source-project-homepage: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/open-source-project-homepage
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -147,15 +147,15 @@ updates:
           - minor
           - patch
 
-  # templates/sales-growth-leader-resume: weekly grouped minor/patch updates.
+  # templates/sales-growth-leader-resume: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/sales-growth-leader-resume
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -165,15 +165,15 @@ updates:
           - minor
           - patch
 
-  # templates/service-status-page: weekly grouped minor/patch updates.
+  # templates/service-status-page: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/service-status-page
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -183,15 +183,15 @@ updates:
           - minor
           - patch
 
-  # templates/trending-topics-microblog: weekly grouped minor/patch updates.
+  # templates/trending-topics-microblog: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/trending-topics-microblog
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -201,15 +201,15 @@ updates:
           - minor
           - patch
 
-  # templates/workshop-training-course-slide-deck: weekly grouped minor/patch updates.
+  # templates/workshop-training-course-slide-deck: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/templates/workshop-training-course-slide-deck
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -219,15 +219,15 @@ updates:
           - minor
           - patch
 
-  # components/architectural-compare-slider: weekly grouped minor/patch updates.
+  # components/architectural-compare-slider: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/components/architectural-compare-slider
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -237,15 +237,15 @@ updates:
           - minor
           - patch
 
-  # components/interactive-color-palette-contrast-lab: weekly grouped minor/patch updates.
+  # components/interactive-color-palette-contrast-lab: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/components/interactive-color-palette-contrast-lab
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -255,15 +255,15 @@ updates:
           - minor
           - patch
 
-  # components/spring-faq-accordion: weekly grouped minor/patch updates.
+  # components/spring-faq-accordion: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/components/spring-faq-accordion
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:
@@ -273,15 +273,15 @@ updates:
           - minor
           - patch
 
-  # components/tactile-bento-personal-card: weekly grouped minor/patch updates.
+  # components/tactile-bento-personal-card: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: /collections/components/tactile-bento-personal-card
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:

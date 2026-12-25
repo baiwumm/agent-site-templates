@@ -39,7 +39,7 @@ Requirements: Node.js 20.19+ or 22.12+ and npm. The validator, tests, and build 
 
 ```bash
 npm install          # once, for the screenshot tooling
-npm run setup:hooks  # once, install the pre-commit validation hook
+npm run setup:hooks  # once (and after moving the repo), install pre-commit + commit-msg trailer hooks
 npm test             # unit tests for validator and build helpers
 npm run validate     # metadata, files, previews, README showcase and dependabot sync
 npm run build        # build all demos and bilingual gallery/list pages into _site/
@@ -47,7 +47,7 @@ npm run screenshot -- --slug <type>/<slug>   # regenerate 1440×900 preview
 npm run preview      # serve _site/ at http://127.0.0.1:4173
 ```
 
-`npm run setup:hooks` runs `node scripts/validate.mjs` before every commit and runs alongside the `ai-commit-trailer` `commit-msg` hook. CI runs `npm test`, `validate`, build, and 1440/768/390 render checks on PRs (changed items only, via `collections/<type>/<slug>/` paths) and on `main` (everything).
+`npm run setup:hooks` installs the `pre-commit` (`node scripts/validate.mjs`) and `ai-commit-trailer` `commit-msg` hook (with `--require-assisted-by`). Re-run it after moving or renaming the local checkout directory, because the commit-msg hook records the checkout's skill path at install time. CI runs `npm test`, commit trailer format checks, `validate`, build, preview freshness (`--check --verify-preview`), and gallery smoke checks (`check:gallery`) on PRs (changed items only, via `collections/<type>/<slug>/` paths; docs-only PRs use `--pages-only`) and on `main` (everything).
 
 ## Adding an item
 
@@ -59,8 +59,10 @@ npm run preview      # serve _site/ at http://127.0.0.1:4173
 
    ```bash
    npm run build -- --slug <type>/<slug>
-   npm run screenshot -- --slug <type>/<slug>
+   npm run screenshot -- --slug <type>/<slug>   # also updates _site/previews; no rebuild needed
    npm run validate
+   npm run screenshot -- --slug <type>/<slug> --check --verify-preview
+   npm run check:gallery
    ```
 
 6. Open `http://127.0.0.1:4173/<type>/<slug>/` via `npm run preview` and verify relative assets work under the two-level path.
@@ -115,7 +117,7 @@ AI assistance is expected and disclosed, not hidden. You are responsible for rea
 - Repository code is MIT. Entries may declare another license from the allowed list, but it must remain redistributable. Adapted work needs `source.url`, `source.license`, and `CREDITS.md`.
 - Never commit API keys, tokens, `.env` files, personal data, or local absolute paths. No analytics or tracking scripts.
 - Security vulnerabilities go through [private reporting](https://github.com/baiwumm/vibe-kit/security/advisories/new) (see `SECURITY.md`), never public issues.
-- `LICENSE`, `CODE_OF_CONDUCT.md`, and `SECURITY.md` must not be edited by contributors or agents.
+- `LICENSE` and `CODE_OF_CONDUCT.md` must not be edited by contributors or agents. `SECURITY.md` policy text is also off-limits; only a maintainer may update its repository URLs or security contact details.
 
 ---
 
@@ -124,5 +126,5 @@ AI assistance is expected and disclosed, not hidden. You are responsible for rea
 - 四类条目统一放在 `collections/<type>/<slug>/`（`templates` / `components` / `motion` / `styles`），保持根目录干净；一个条目 = 一条 `<type>/<slug>` 分支 = 一个 PR。
 - 演示地址 `https://vibe.baiwumm.com/<type>/<slug>/`，列表页 `/<type>/`（中文默认在根路径，英文在 `/en/<type>/`）；资产一律相对路径（Vite `base: './'`），不做旧 URL 跳转页。
 - `meta.type` 必须等于目录类型；`category` 按类型词表选（`styles` 可省）；`style` 是跨类型风格标签；`styles` 必须有原创 `DESIGN.md` 与 `tokens.json`。
-- 提交前跑通 `npm run sync`、`npm test`、`npm run validate`、完整 `npm run build`，并用 `npm run screenshot -- --slug <type>/<slug>` 生成 1440×900 预览图（1 MB 以内）。
-- AI 提交必须带规范 `Co-authored-by` 与 `Assisted-by: <host:model>` 并通过 `normalize.mjs check --require-assisted-by`；不得修改 `LICENSE`、`CODE_OF_CONDUCT.md`、`SECURITY.md`。
+- 提交前跑通 `npm run sync`、`npm test`、`npm run validate`、完整 `npm run build`，并用 `npm run screenshot -- --slug <type>/<slug>` 生成 1440×900 预览图（目标 ≤1 MB，1–2 MB 警告，>2 MB 拒绝），通过 `--check --verify-preview` 检查；确保没有未填的脚手架 `TODO` 占位小节或 `prompt.md` 仓库相对死链。
+- AI 提交必须带规范 `Co-authored-by` 与 `Assisted-by: <host:model>` 并通过 `normalize.mjs check --require-assisted-by`；不得修改 `LICENSE`、`CODE_OF_CONDUCT.md` 或 `SECURITY.md` 政策正文（`SECURITY.md` 链接与联系方式仅维护者可更新）。

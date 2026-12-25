@@ -40,6 +40,12 @@ jobs:
       - name: Run script tests
         run: npm test
 
+      - name: Check commit trailer format
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node .agents/skills/ai-commit-trailer/scripts/normalize.mjs check --range "$BASE_SHA..HEAD" --require-assisted-by
+
       - name: Validate templates
         run: npm run validate
 
@@ -56,23 +62,28 @@ jobs:
           fi
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
 
-      # Pull requests build and re-capture only the items they touch, then run the
-      # render checks at 1440 / 768 / 390. A push to main builds the whole gallery and
-      # render-checks every demo; only then does the deploy job publish _site/.
+      # Pull requests build changed items once into _site (keeping gallery pages and
+      # previews complete for every item), run 1440/768/390 checks, verify committed
+      # previews are not stale, and smoke-test gallery interactions. Pushes to main
+      # build and render-check every demo before the dependent deploy job publishes.
       - name: Verify affected templates
         env:
           TARGETS: ${{ steps.targets.outputs.targets }}
         run: |
           if [ "$TARGETS" = "all" ]; then
             npm run build
-            npm run screenshot -- --all --check
-          else
+            npm run screenshot -- --all --check --verify-preview
+          elif [ -n "$TARGETS" ]; then
+            args=()
             for slug in $TARGETS; do
-              npm run build -- --slug "$slug"
-              npm run screenshot -- --slug "$slug"
-              npm run screenshot -- --slug "$slug" --check
+              args+=(--slug "$slug")
             done
+            npm run build -- "${args[@]}"
+            npm run screenshot -- "${args[@]}" --check --verify-preview
+          else
+            npm run build -- --pages-only
           fi
+          npm run check:gallery
 
       # The build installs and runs template code, so this job must not hold deploy
       # rights; the artifact is the only thing the deploy job receives from it.

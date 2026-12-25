@@ -52,7 +52,7 @@
 
 - **`type`（交付形态）**：对应 `collections/` 子目录和 URL 第一段，以及卡片左上角徽标。
 - **`category`（子分类）**：按类型各自独立的词表（模板沿用原 8 个场景分类；组件是卡片/表单/导航等；动效是文字/转场/着色器等；`styles` 可不填）。
-- **`style`（视觉风格）**：跨类型共享的小写 kebab-case 标签（如 `swiss`、`minimal`、`warm-paper`），在 `/styles/` 页把同风格的四类作品横向串起来。
+- **`style`（视觉风格）**：跨类型共享的小写 kebab-case 标签（如 `swiss`、`minimal`、`warm-paper`），在 `/styles/` 聚合该风格规范与同风格作品。
 
 ## 线上站点结构
 
@@ -78,7 +78,7 @@
 前置：Node.js 20.19+ 或 22.12+ 与 npm。根目录 `npm install` 一次（安装截图工具 `playwright-core`），条目不依赖根目录的包。
 
 ```bash
-# 端到端新增条目：脚手架 meta、同步 README/dependabot、构建、截图、校验、提 PR
+# 两阶段友好新增条目：首次在干净分支生成骨架并停下等你写源码；实现后重跑完成构建、截图、校验、测试与 PR（--no-pr 只检查不提交）
 npm run add -- <type>/<slug>
 
 # 同步 README showcase 与 .github/dependabot.yml
@@ -91,7 +91,8 @@ npm run build
 # 局部构建 / 截图（--slug 支持 type/slug 或全局唯一 slug，也可重复传多个）
 npm run build -- --slug components/spring-faq-accordion
 npm run screenshot -- --slug components/spring-faq-accordion
-npm run screenshot -- --slug motion/aurora-mesh-shader-bg --check
+npm run screenshot -- --slug motion/aurora-mesh-shader-bg --check --verify-preview
+npm run check:gallery   # 构建后只读检查画廊页面与浏览器交互
 
 # 本地预览完整站点
 npm run preview
@@ -99,9 +100,9 @@ npm run preview
 
 ## 构建与 CI 机制
 
-- **校验**：检查 `type` 与目录一致、`slug` 全局唯一、按 `type` 校验 `category` 词表、`style` 规则、`styles` 的 `DESIGN.md` 与 `tokens.json`、预览图 1440×900、密钥与本机路径扫描，以及 README showcase 与 `dependabot.yml` 是否最新（Dependabot 不支持通配符目录，由 `npm run sync` 自动生成）。
-- **构建**：输出 `_site/<type>/<slug>/` 全屏演示、`_site/<type>/index.html` 分类列表页、`_site/previews/<type>/` 封面、`_site/prompts/<type>/` 供复制的 prompt 文本与 `catalog.json`。按决策不生成旧 URL 跳转页。演示在两层子路径下运行，Vite 必须设 `base: './'`。
-- **CI**：`.github/workflows/ci.yml` 在 PR 上通过 `scripts/changed-templates.mjs` 识别 `collections/<type>/<slug>/` 变更，只构建/截图/检查受影响的 `<type>/<slug>`；`main` 全量构建检查全部演示后才发布到 GitHub Pages。
+- **校验**：检查 `type` 与目录一致、`slug` 全局唯一、按 `type` 校验 `category` 词表、`style` 规则、`styles` 的 `DESIGN.md` 与 DTCG `tokens.json` 一致（色值必须与 DESIGN 相符）、预览图 1440×900 且可读、无占位 TODO 与仓库相对死链、密钥与本机路径扫描，以及 README showcase 与 `dependabot.yml` 是否最新（Dependabot 不支持通配符目录，由 `npm run sync` 自动生成）。渲染检查还会拒绝外部域名网络请求。
+- **构建**：全量 `build` 输出完整 `_site/`；`build -- --slug ...` 只更新指定条目演示并保留 `_site` 中其他已构建演示，但页面和 `catalog.json` 始终按全量条目生成；`--pages-only` 只生成页面不构建条目（供 CI 文档 PR 快速检查画廊）。`screenshot` 会同步更新 `_site` 封面，无需二次构建。按决策不生成旧 URL 跳转页，演示在两层子路径下运行（Vite `base: './'`）。
+- **CI**：`.github/workflows/ci.yml` 先跑测试、提交 trailer 格式检查和 `validate`，再在 PR 上一次性构建受影响条目并用 `--check --verify-preview` 只读核对已提交预览新鲜度（绝不用 CI 截图覆盖仓库预览），配合 `--pages-only`（文档/仅删除 PR）和 `npm run check:gallery` 验证画廊页面与浏览器交互；`main` 全量构建并检查全部演示后才发布到 GitHub Pages。
 
 ## 仓库结构
 

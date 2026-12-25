@@ -48,11 +48,13 @@ Constraints:
 - Use npm and commit package-lock.json if the item has a build step; otherwise prefer static HTML/CSS/JS.
 - Generate preview.<ext> with `npm run screenshot -- --slug <type>/<slug>` after building; it must be 1440×900 and under 1 MB. Do not crop or hand-capture it.
 - After the item passes acceptance, regenerate prompt.md from the final accepted implementation and acceptance criteria (especially after UI or interaction tweaks). Follow docs/licensing.md section 4 for prompt sources.
-- Run `npm run validate` and `npm run build` and fix every failure. The validator rejects secrets, local absolute paths, `.env` files, missing styles specs, and non-MIT items without a LICENSE file.
-- Run `npm run sync` so README showcase counts and .github/dependabot.yml reflect the current collections/<type>/<slug>/ directories.
+- Run `npm run sync` FIRST so README showcase counts and .github/dependabot.yml reflect the current collections/<type>/<slug>/ directories.
+- Run `npm run build -- --slug <type>/<slug>` and then `npm run screenshot -- --slug <type>/<slug>` (the screenshot script also updates _site/previews).
+- Run `npm run validate`, `npm test`, `npm run screenshot -- --slug <type>/<slug> --check --verify-preview`, and `npm run check:gallery` and fix every failure. Run a full `npm run build` before finishing.
+- The validator rejects secrets, local absolute paths, `.env` files, unfilled scaffold TODO placeholders, missing styles specs, invalid tokens.json structures or token colors missing from DESIGN.md, and non-MIT items without a substantive LICENSE file. Render checks reject external network requests (no external fonts/scripts/images).
 - Do not commit node_modules, dist, _site, .env, or secrets.
 - Do not add analytics, tracking, external fonts, third-party requests, API keys, or personal data.
-- Do not create releases or tags, and do not change LICENSE, CODE_OF_CONDUCT.md, or SECURITY.md.
+- Do not create releases or tags, and do not change LICENSE, CODE_OF_CONDUCT.md, or SECURITY.md (except maintainer-only repository URL/contact updates after a rename).
 
 Final report (match the pull request template):
 - Files added or changed
@@ -76,7 +78,7 @@ Final report (match the pull request template):
 - 不引入统计、追踪、第三方请求、外链字体或远程脚本。
 - 不写入密钥、令牌、`.env`、内网地址或他人隐私信息，示例一律用假值。
 - 不执行来源不明的安装脚本；新增依赖前确认包名、来源和许可证。
-- 不改动 `LICENSE`、`CODE_OF_CONDUCT.md`、`SECURITY.md`，也不创建 release 或 tag。
+- 不改动 `LICENSE`、`CODE_OF_CONDUCT.md` 或 `SECURITY.md` 政策正文（`SECURITY.md` 的仓库链接与联系方式仅由维护者更新），也不创建 release 或 tag。
 - 发现安全问题不要在 issue 里描述细节，按 `SECURITY.md` 走私密渠道。
 
 ## 阶段二：实现
@@ -91,12 +93,19 @@ Final report (match the pull request template):
 
 ```bash
 npm install                                   # 首次，安装截图工具
-npm run validate
+npm run setup:hooks                           # 首次，或移动过仓库目录后，安装 pre-commit 与 commit-msg 钩子
+npm run sync                                  # 先同步 README showcase 与 dependabot（新条目缺预览时可加 -- --slug <type>/<slug>）
 npm run build -- --slug <type>/<slug>
 npm run screenshot -- --slug <type>/<slug>
-npm run screenshot -- --slug <type>/<slug> --check
+npm run validate
+npm test
+npm run screenshot -- --slug <type>/<slug> --check --verify-preview
+npm run check:gallery
+npm run build                                 # 提交前再跑一次完整全量构建
 npm run preview
 ```
+
+（若新条目刚写完骨架还没有预览图，`npm run validate` 会提示缺预览；因此顺序必须是**先 build + screenshot 生成预览，再 validate**。）
 
 打开 `http://127.0.0.1:4173/<type>/<slug>/` 与对应分类列表页 `http://127.0.0.1:4173/<type>/` 检查：
 
@@ -114,8 +123,8 @@ npm run preview
 | `category` 校验失败 | 子分类词表按 type 分开，查看 `docs/template-spec.md` 对应表格 |
 | 提示词没写分类，或 `npm run add` 默认值不符合预期 | 按 `docs/workflow.md` 第 1 节分类判定规则确定；仍不明确先问提出者，不依赖 CLI 默认值（`type` 默认 `templates`、`category` 默认词表第一项、`style` 默认 `minimal`） |
 | 缺少 `DESIGN.md` / `tokens.json` | `styles` 类型必须提供原创 DESIGN.md（≥200 字符）与 JSON 对象 tokens.json |
-| README 或 dependabot 过期报错 | 运行 `npm run sync` 自动重写 |
-| 预览图缺失或尺寸不符 | 先 `npm run build -- --slug <type>/<slug>`，再 `npm run screenshot -- --slug <type>/<slug>`，不要手裁 |
+| README 或 dependabot 过期报错 | 运行 `npm run sync` 自动重写（新条目手工内循环顺序：sync → build → screenshot → validate） |
+| 预览图缺失、过期或尺寸不符 | 先 `npm run build -- --slug <type>/<slug>`，再 `npm run screenshot -- --slug <type>/<slug>`，用 `--check --verify-preview` 复核；不要手裁 |
 | 校验提示可疑密钥、本机路径或 `.env` | 删除并改用假值，密钥需轮换 |
 | 非 MIT 条目缺 LICENSE | 在条目目录放完整许可证正文文件 |
 | Agent 改了共享文件 | 说明原因，或拆成独立共享改动 PR |

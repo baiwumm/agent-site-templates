@@ -3,7 +3,7 @@
 > **Where this brief comes from.** The first draft of this template was generated with a coding
 > agent from a prompt copied from a commercial template gallery. That prompt is **not** part of this
 > repository: its licence does not allow redistribution, and the repository's
-> [licensing policy](../../docs/licensing.md) forbids committing it. The text below was written
+> [licensing policy](../../../docs/licensing.md) forbids committing it. The text below was written
 > afterwards, in this repository's own words, from the finished implementation, so another agent can
 > rebuild the template without the third-party prompt. The build history is recorded in `README.md`.
 

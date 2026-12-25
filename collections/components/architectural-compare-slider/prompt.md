@@ -1,7 +1,7 @@
 # Reproducible brief — Casa Meridiana Before & After Compare Slider
 
 > Reconstructed from the final accepted implementation for the MIT-licensed
-> `agent-site-templates` repository. Do not source or reproduce third-party commercial
+> `vibe-kit` repository. Do not source or reproduce third-party commercial
 > prompt text; this brief describes the shipped build.
 
 ## Goal and audience

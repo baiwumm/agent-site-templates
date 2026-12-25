@@ -79,9 +79,8 @@ export default {
     styleExplore: {
       eyebrow: 'By visual language',
       title: 'Explore by style',
-      note: 'Styles cut across templates, components, motion, and style specs. Open a style to see matching work and downloadable tokens.',
-      count: '{count} items',
-      open: 'Explore',
+      note: 'Styles cut across templates, components, motion, and style specs. Token-backed styles show real swatches; others show covers from matching work. Select one to view its matching works.',
+      count: '{count} related works',
     },
     types: {
       templates: {
@@ -125,8 +124,9 @@ export default {
       prompt: 'Prompt ↗',
       copy_prompt: 'Copy prompt',
       copied: 'Copied ✓',
+      copy_failed: 'Copy failed, retry',
       copy_design: 'Copy DESIGN.md',
-      tokens: 'tokens.json ↗',
+      tokens: 'tokens.json ↓',
       related: 'Related works ({count})',
       open_demo: 'Open the live demo of {title}',
       preview_alt: '{title} preview',
@@ -138,7 +138,6 @@ export default {
       eyebrow: 'Cross-type index',
       title: 'Find work in a style',
       note: 'Filter templates, components, and motion that share the same visual language.',
-      all_styles: 'All styles',
     },
     workflow: {
       eyebrow: 'The process',

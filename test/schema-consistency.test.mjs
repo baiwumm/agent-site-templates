@@ -10,8 +10,12 @@ import {
   ITEM_TYPES,
   LICENSES,
   META_KEYS,
+  PREVIEW_EXTENSIONS,
   REPO_ROOT,
+  SLUG_RE,
   SOURCE_TYPES,
+  effectiveStyleOf,
+  listItemDirs,
 } from '../scripts/lib/repo.mjs';
 import { defaultLocale, locales } from '../site/locales/index.mjs';
 
@@ -65,13 +69,38 @@ test('every schema property is a field the validator accepts, and vice versa', (
   assert.deepEqual(schemaFields.sort(), [...META_KEYS].filter((name) => name !== '$schema').sort());
 });
 
-test('every required schema field is a known meta key, and type/style are required', () => {
+test('every required schema field is a known meta key, and required fields match per-type rules', () => {
   for (const field of schema.required) {
     assert.ok(META_KEYS.has(field), `schema requires unknown field ${field}`);
   }
   assert.ok(schema.required.includes('type'));
-  assert.ok(schema.required.includes('style'));
+  assert.ok(!schema.required.includes('style'), 'style is required for non-styles types, optional for styles');
   assert.ok(!schema.required.includes('category'), 'category is required per type, not for styles');
+  for (const rule of schema.allOf) {
+    assert.deepEqual(rule.then.required, ['category', 'style']);
+  }
+});
+
+test('path and slug patterns match validator rules and preview extensions', () => {
+  assert.equal(schema.properties.slug.pattern, SLUG_RE.source);
+  assert.equal(schema.properties.style.pattern, SLUG_RE.source);
+  assert.equal(schema.$defs.safePath.type, 'string');
+  const previewRe = new RegExp(schema.$defs.previewPath.pattern);
+  for (const ext of PREVIEW_EXTENSIONS) {
+    assert.ok(previewRe.test(`preview${ext}`), `${ext} must be allowed by schema previewPath`);
+  }
+  assert.ok(!previewRe.test('preview.avif'), 'screenshot tool does not write avif previews');
+});
+
+test('every style tag used by repository items has labels in both locales', () => {
+  for (const { type, slug, dir } of listItemDirs()) {
+    const meta = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+    const style = effectiveStyleOf({ ...meta, type });
+    assert.ok(style, `${type}/${slug} has an effective style`);
+    for (const locale of locales) {
+      assert.ok(locale.styleLabels?.[style], `${locale.code} is missing styleLabels entry for "${style}" used by ${type}/${slug}`);
+    }
+  }
 });
 
 test('each type keeps a bounded category vocabulary and locales label every category and type', () => {
@@ -110,6 +139,13 @@ test('the idea issue form offers exactly the allowed item types', () => {
   const optionsBlock = typeSection.split('      options:\n')[1].split('    validations:')[0];
   const options = [...optionsBlock.matchAll(/^\s+- ([a-z-]+)\s*$/gm)].map((m) => m[1]);
   assert.deepEqual(options, [...ITEM_TYPES]);
+
+  assert.ok(issueTemplate.includes('    id: slug\n'), 'template-idea.yml must ask for slug');
+  assert.ok(issueTemplate.includes('    id: style\n'), 'template-idea.yml must have a separate style field');
+  const categorySection = issueTemplate.split('    id: category\n')[1].split('  - type:')[0];
+  for (const category of CATEGORIES) {
+    assert.ok(categorySection.includes(category), `template-idea.yml category description is missing "${category}"`);
+  }
 });
 
 test('models stays optional in the schema with limits matching the validator', () => {

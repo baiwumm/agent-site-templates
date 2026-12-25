@@ -203,6 +203,11 @@ function initGallery(root) {
   const state = { type: 'all', category: 'all', style: 'all', query: '' };
   const total = cards.length;
   const statusTemplate = status?.dataset.statusTemplate ?? 'Showing {visible} of {total}';
+  const urlControlKeys = new Set();
+  if (filterButtons.some((b) => (b.dataset.filterKind ?? 'category') === 'type')) urlControlKeys.add('type');
+  if (filterButtons.some((b) => (b.dataset.filterKind ?? 'category') === 'category')) urlControlKeys.add('category');
+  if (styleSelectEl || filterButtons.some((b) => b.dataset.filterKind === 'style')) urlControlKeys.add('style');
+  if (searchInput) urlControlKeys.add('q');
   const styleSelect = styleSelectEl
     ? initStyleSelect(styleSelectEl, (value) => {
         state.style = value;
@@ -246,9 +251,24 @@ function initGallery(root) {
     if (emptyMessage) emptyMessage.hidden = visible !== 0;
   };
 
-  const update = () => {
+  const syncUrl = () => {
+    const params = new URLSearchParams(window.location.search);
+    for (const key of urlControlKeys) {
+      const value = state[key];
+      if (value && value !== 'all') params.set(key, value);
+      else params.delete(key);
+    }
+    const nextSearch = params.toString() ? `?${params.toString()}` : '';
+    const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+    if (nextUrl !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  };
+
+  const update = ({ syncUrl: shouldSyncUrl = true } = {}) => {
     syncButtons();
     applyFilters();
+    if (shouldSyncUrl) syncUrl();
   };
 
   for (const button of filterButtons) {
@@ -262,6 +282,16 @@ function initGallery(root) {
   searchInput?.addEventListener('input', (event) => {
     state.query = event.target.value;
     applyFilters();
+    syncUrl();
+  });
+
+  searchInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && state.query) {
+      event.preventDefault();
+      state.query = '';
+      applyFilters();
+      syncUrl();
+    }
   });
 
   clearButton?.addEventListener('click', () => {
@@ -293,7 +323,7 @@ function initGallery(root) {
   const q = params.get('q');
   if (q) state.query = q;
 
-  update();
+  update({ syncUrl: false });
 
   return {
     setFilter(kind, value) {
@@ -302,6 +332,19 @@ function initGallery(root) {
     },
   };
 }
+
+// Press "/" outside text fields to focus the primary gallery search box.
+document.addEventListener('keydown', (event) => {
+  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+  const target = event.target;
+  if (target instanceof Element && (target.closest('input, textarea, select, [contenteditable="true"]'))) return;
+  const search = document.querySelector('.js-search');
+  if (search && !search.closest('[hidden]')) {
+    event.preventDefault();
+    search.focus();
+    search.select?.();
+  }
+});
 
 const galleries = new Map();
 for (const root of document.querySelectorAll('.js-gallery')) {
@@ -325,6 +368,7 @@ async function copyText(text) {
     await navigator.clipboard.writeText(text);
     return;
   }
+  const previousFocus = document.activeElement;
   const textarea = document.createElement('textarea');
   textarea.value = text;
   textarea.style.position = 'fixed';
@@ -333,19 +377,43 @@ async function copyText(text) {
   textarea.select();
   const ok = document.execCommand('copy');
   textarea.remove();
+  previousFocus?.focus?.();
   if (!ok) throw new Error('copy failed');
 }
 
 const promptCache = new Map();
+const copyBusy = new WeakSet();
+const copyTimers = new WeakMap();
+let copyLiveRegion = null;
+
+function announceCopy(message) {
+  if (!copyLiveRegion) {
+    copyLiveRegion = document.createElement('div');
+    copyLiveRegion.className = 'sr-only';
+    copyLiveRegion.setAttribute('role', 'status');
+    copyLiveRegion.setAttribute('aria-live', 'polite');
+    copyLiveRegion.setAttribute('aria-atomic', 'true');
+    document.body.append(copyLiveRegion);
+  }
+  copyLiveRegion.textContent = '';
+  window.setTimeout(() => {
+    copyLiveRegion.textContent = message;
+  }, 20);
+}
 
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-copy-url]');
-  if (!button || button.disabled) return;
+  if (!button || copyBusy.has(button)) return;
 
   const url = button.dataset.copyUrl;
   const defaultLabel = button.dataset.label ?? button.textContent;
   const copiedLabel = button.dataset.copiedLabel ?? 'Copied ✓';
-  button.disabled = true;
+  const errorLabel = button.dataset.errorLabel ?? 'Copy failed, retry';
+
+  window.clearTimeout(copyTimers.get(button));
+  copyBusy.add(button);
+  button.setAttribute('aria-busy', 'true');
+  button.classList.remove('is-copied', 'is-error');
 
   try {
     let text = promptCache.get(url);
@@ -358,15 +426,21 @@ document.addEventListener('click', async (event) => {
     await copyText(text);
     button.textContent = copiedLabel;
     button.classList.add('is-copied');
+    announceCopy(copiedLabel);
   } catch {
-    button.textContent = defaultLabel;
-    window.open(url, '_blank', 'noopener');
+    button.textContent = errorLabel;
+    button.classList.add('is-error');
+    announceCopy(errorLabel);
   } finally {
-    window.setTimeout(() => {
-      button.textContent = defaultLabel;
-      button.classList.remove('is-copied');
-      button.disabled = false;
-    }, 2000);
+    copyBusy.delete(button);
+    button.removeAttribute('aria-busy');
+    copyTimers.set(
+      button,
+      window.setTimeout(() => {
+        button.textContent = defaultLabel;
+        button.classList.remove('is-copied', 'is-error');
+      }, 2200),
+    );
   }
 });
 
@@ -382,29 +456,53 @@ function unloadCardPreview(card) {
 }
 
 if (canHover) {
+  const hoverTimers = new WeakMap();
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) {
+        const card = entry.target;
+        window.clearTimeout(hoverTimers.get(card));
+        unloadCardPreview(card);
+      }
+    }
+  });
+
   for (const card of document.querySelectorAll('.template-card[data-live-preview]')) {
     const media = card.querySelector('.template-card__media');
     if (!media) continue;
-    let timer = null;
+    observer.observe(card);
 
     card.addEventListener('pointerenter', () => {
       if (card.hidden || media.querySelector('.template-card__iframe')) return;
-      timer = window.setTimeout(() => {
-        if (!media.contains(document.activeElement) && !card.matches(':hover')) return;
+      const timer = window.setTimeout(() => {
+        if (!card.matches(':hover') || !card.getClientRects().length) return;
+        const rect = card.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
         const iframe = document.createElement('iframe');
         iframe.className = 'template-card__iframe';
         iframe.src = card.dataset.livePreview;
         iframe.loading = 'eager';
         iframe.tabIndex = -1;
         iframe.setAttribute('aria-hidden', 'true');
-        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+        // allow-scripts WITHOUT allow-same-origin: opaque origin prevents the demo
+        // from reading or mutating parent gallery DOM.
+        iframe.setAttribute('sandbox', 'allow-scripts');
         media.append(iframe);
       }, 420);
+      hoverTimers.set(card, timer);
     });
 
     card.addEventListener('pointerleave', () => {
-      clearTimeout(timer);
+      window.clearTimeout(hoverTimers.get(card));
       unloadCardPreview(card);
     });
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    for (const card of document.querySelectorAll('.template-card[data-live-preview]')) {
+      window.clearTimeout(hoverTimers.get(card));
+      unloadCardPreview(card);
+    }
+  });
 }

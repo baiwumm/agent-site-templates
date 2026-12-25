@@ -52,15 +52,15 @@ updates:
 function projectBlock(item) {
   const directory = `/collections/${item.type}/${item.slug}`;
   return `
-  # ${item.type}/${item.slug}: weekly grouped minor/patch updates.
+  # ${item.type}/${item.slug}: monthly grouped minor/patch updates (staggered from weekly root tooling
+  # so 14+ project directories do not all open PRs and queue on branch protection in one morning).
   - package-ecosystem: npm
     directory: ${directory}
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(deps)"
     groups:

@@ -94,7 +94,7 @@ npm run preview
 
 - **2026-12-24 — initial build.** Topic and high-level inspiration came from a prompt shared on a
   third-party commercial template gallery (`https://vibefather.ai/t/editorial-before-after-compare-slider`,
-  CC BY-NC 4.0). Per this repository's [licensing policy](../../docs/licensing.md), that prompt is
+  CC BY-NC 4.0). Per this repository's [licensing policy](../../../docs/licensing.md), that prompt is
   **not** bundled here in original, translated or paraphrased form, and `meta.json` declares
   `source.type: "inspired-by"` with its URL rather than `original`.
 - **Independent implementation.** The studio brand (`Casa Meridiana`), all plate titles, tab labels,

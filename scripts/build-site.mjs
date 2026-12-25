@@ -12,6 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { resolveModelBrand, shortModelName } from './lib/model-brands.mjs';
 import {
@@ -68,23 +69,14 @@ const EXCLUDED_STATIC_ROOT_FILES = new Set([
   '.editorconfig',
 ]);
 
-// Deterministic fallback palettes for style tags that do not yet have a tokens.json spec.
-const FALLBACK_PALETTES = [
-  ['#f6f3ec', '#1e1b16', '#c24d2e', '#5e6b48'],
-  ['#ffffff', '#111111', '#e62314', '#f2f2f2'],
-  ['#0d1117', '#e6edf3', '#58a6ff', '#1f6feb'],
-  ['#faf7f2', '#2b2622', '#8c5a3c', '#d9cbb8'],
-  ['#111827', '#f9fafb', '#22d3ee', '#a855f7'],
-  ['#f5f5dc', '#3b2f2f', '#c8553d', '#588b8b'],
-  ['#fdf6e3', '#002b36', '#268bd2', '#cb4b16'],
-  ['#f8f9fa', '#212529', '#7048e8', '#adb5bd'],
-];
-
 class BuildError extends Error {}
 
+// main() is invoked at the very bottom after every module-level const is initialized.
 const dateFormatters = new Map();
 
-main();
+function isDirectRun() {
+  return Boolean(process.argv[1]) && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
+}
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
@@ -95,17 +87,29 @@ function main() {
     try {
       for (const slugArg of options.slugs) {
         const target = resolveItemTarget(slugArg);
-        targets.push({ type: target.type, slug: target.slug });
+        const id = itemId(target.type, target.slug);
+        if (!targets.some((entry) => entry.type === target.type && entry.slug === target.slug)) {
+          targets.push({ type: target.type, slug: target.slug, id });
+        }
       }
     } catch (error) {
       fail(error.message);
     }
   }
 
+  const fullBuild = targets === null && !options.pagesOnly;
+
   // A brand-new item has no preview until the screenshot step captures one, so a
-  // --slug build must not deadlock on the missing file (build → screenshot → validate).
+  // partial/pages-only build must not deadlock on the missing file or on README
+  // showcase/dependabot sync (full builds and CI still enforce both).
   const report = validateRepository(
-    targets ? { previewOptionalSlugs: targets.map((target) => target.slug) } : {},
+    fullBuild
+      ? {}
+      : {
+          previewOptionalSlugs: (targets ?? []).map((target) => target.id),
+          checkReadmeIndex: false,
+          checkDependabot: false,
+        },
   );
 
   if (report.errors.length > 0) {
@@ -120,42 +124,48 @@ function main() {
     console.warn(`  ! ${warning}`);
   }
 
-  let selected = report.results;
-
-  if (targets) {
-    const wanted = new Set(targets.map((target) => itemId(target.type, target.slug)));
-    selected = report.results.filter((result) => wanted.has(itemId(result.type, result.slug)));
-    if (selected.length === 0) {
-      fail('no matching items to build');
-    }
-    console.log(`Building ${selected.map((r) => itemId(r.type, r.slug)).join(', ')}; pages list only the selected items.`);
+  const wanted = targets ? new Set(targets.map((target) => target.id)) : null;
+  const selected = options.pagesOnly
+    ? []
+    : report.results.filter((result) => !wanted || wanted.has(itemId(result.type, result.slug)));
+  if (wanted && selected.length === 0) {
+    fail('no matching items to build');
   }
 
-  rmSync(OUTPUT_DIR, { recursive: true, force: true });
+  // Partial builds preserve previously built demo directories of untouched items
+  // and refresh every gallery page from the full repository metadata.
+  if (fullBuild) {
+    rmSync(OUTPUT_DIR, { recursive: true, force: true });
+  }
   mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(path.join(OUTPUT_DIR, '.nojekyll'), '');
   mkdirSync(path.join(OUTPUT_DIR, 'previews'), { recursive: true });
   mkdirSync(path.join(OUTPUT_DIR, 'prompts'), { recursive: true });
 
-  const records = [];
+  const selectedIds = new Set(selected.map((result) => itemId(result.type, result.slug)));
   const failures = [];
+  let builtCount = 0;
 
-  for (const result of selected) {
+  for (const result of report.results) {
     const { meta, type, slug, dir: itemSourceDir } = result;
     const demoDir = path.join(OUTPUT_DIR, type, slug);
 
-    console.log(`\n▸ Building collections/${type}/${slug}`);
-    mkdirSync(demoDir, { recursive: true });
+    if (selectedIds.has(itemId(type, slug))) {
+      console.log(`\n▸ Building collections/${type}/${slug}`);
+      rmSync(demoDir, { recursive: true, force: true });
+      mkdirSync(demoDir, { recursive: true });
 
-    try {
-      buildItem(itemSourceDir, demoDir, meta, type, slug);
-    } catch (error) {
-      if (!(error instanceof BuildError)) throw error;
-      failures.push(error.message);
-      continue;
+      try {
+        buildItem(itemSourceDir, demoDir, meta, type, slug);
+        builtCount += 1;
+      } catch (error) {
+        if (!(error instanceof BuildError)) throw error;
+        failures.push(error.message);
+        continue;
+      }
     }
 
-    if (type === 'styles') {
+    if (type === 'styles' && existsSync(demoDir)) {
       for (const specFile of ['DESIGN.md', 'tokens.json']) {
         const specSource = path.join(itemSourceDir, specFile);
         if (existsSync(specSource)) copyFileSync(specSource, path.join(demoDir, specFile));
@@ -178,20 +188,6 @@ function main() {
     const promptDest = path.join(OUTPUT_DIR, promptRelPath);
     mkdirSync(path.dirname(promptDest), { recursive: true });
     copyFileSync(path.join(itemSourceDir, 'prompt.md'), promptDest);
-
-    records.push({
-      ...meta,
-      type,
-      styleTag: effectiveStyleOf({ ...meta, type }),
-      livePath: `${type}/${slug}/`,
-      previewPath: previewRelPath,
-      promptPath: promptRelPath,
-      designPath: type === 'styles' ? `${type}/${slug}/DESIGN.md` : null,
-      tokensPath: type === 'styles' ? `${type}/${slug}/tokens.json` : null,
-      colors: type === 'styles' ? readTokenColors(path.join(itemSourceDir, 'tokens.json')) : [],
-      sourceUrl: `${repoUrl}/tree/${mainBranch}/collections/${type}/${slug}`,
-      promptUrl: `${repoUrl}/blob/${mainBranch}/collections/${type}/${slug}/prompt.md`,
-    });
   }
 
   if (failures.length > 0) {
@@ -202,6 +198,7 @@ function main() {
     process.exit(1);
   }
 
+  const records = report.results.map((result) => buildRecord(result));
   const items = records.sort(compareRecords);
   const latestDate = items
     .map((item) => item.updatedAt ?? item.createdAt)
@@ -323,7 +320,27 @@ function main() {
   writeSitemap(items, siteUrl, latestDate);
   writeRobots(siteUrl);
 
-  console.log(`\nBuilt ${items.length} item(s) (${ITEM_TYPES.map((t) => `${t}: ${counts[t]}`).join(', ')}) and gallery pages → _site/`);
+  console.log(`\nBuilt ${builtCount} demo(s); rendered gallery pages for all ${items.length} item(s) (${ITEM_TYPES.map((t) => `${t}: ${counts[t]}`).join(', ')}) → _site/`);
+}
+
+export function buildRecord(result) {
+  const { meta, type, slug, dir: itemSourceDir } = result;
+  const previewExt = path.extname(meta.preview).toLowerCase();
+  const previewRelPath = `previews/${type}/${slug}${previewExt}`;
+  const promptRelPath = `prompts/${type}/${slug}.md`;
+  return {
+    ...meta,
+    type,
+    styleTag: effectiveStyleOf({ ...meta, type }),
+    livePath: `${type}/${slug}/`,
+    previewPath: previewRelPath,
+    promptPath: promptRelPath,
+    designPath: type === 'styles' ? `${type}/${slug}/DESIGN.md` : null,
+    tokensPath: type === 'styles' ? `${type}/${slug}/tokens.json` : null,
+    colors: type === 'styles' ? readTokenColors(path.join(itemSourceDir, 'tokens.json')) : [],
+    sourceUrl: `${repoUrl}/tree/${mainBranch}/collections/${type}/${slug}`,
+    promptUrl: `${repoUrl}/blob/${mainBranch}/collections/${type}/${slug}/prompt.md`,
+  };
 }
 
 function renderAndWrite(pageTemplate, options) {
@@ -372,6 +389,9 @@ function renderAndWrite(pageTemplate, options) {
     NAV_MOTION_URL: `${homeUrl}motion/`,
     NAV_STYLES_URL: `${homeUrl}styles/`,
     NAV_WORKFLOW_URL: `${homeUrl}#workflow`,
+    MOBILE_TYPE_NAV: ITEM_TYPES.map(
+      (type) => `<a href="${homeUrl}${type}/"${activeType === type ? ' aria-current="page"' : ''}>${escapeHtml(locale.typeLabels[type])}</a>`,
+    ).join(''),
     ACTIVE_TEMPLATES: activeType === 'templates' ? ' aria-current="page"' : '',
     ACTIVE_COMPONENTS: activeType === 'components' ? ' aria-current="page"' : '',
     ACTIVE_MOTION: activeType === 'motion' ? ' aria-current="page"' : '',
@@ -397,7 +417,7 @@ function routeForLocale(code, activeType = null) {
 }
 
 function parseArgs(argv) {
-  const options = { slugs: [] };
+  const options = { slugs: [], pagesOnly: false };
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
@@ -407,12 +427,18 @@ function parseArgs(argv) {
       index += 1;
     } else if (argument.startsWith('--slug=')) {
       options.slugs.push(argument.slice('--slug='.length));
+    } else if (argument === '--pages-only') {
+      options.pagesOnly = true;
     } else if (argument === '--help' || argument === '-h') {
-      console.log('Usage: npm run build [-- --slug <type/slug-or-slug> [--slug ...]]');
+      console.log('Usage: npm run build [-- --slug <type/slug-or-slug> [--slug ...]] [--pages-only]');
       process.exit(0);
     } else {
-      fail(`Unknown argument: ${argument} (use --slug <type/slug>)`);
+      fail(`Unknown argument: ${argument} (use --slug <type/slug> or --pages-only)`);
     }
+  }
+
+  if (options.pagesOnly && options.slugs.length > 0) {
+    fail('pass either --pages-only or --slug, not both');
   }
 
   return options;
@@ -541,7 +567,7 @@ function renderWorkflow(locale) {
       </section>`;
 }
 
-function renderHomeMain(items, { locale, homeBase, latestDate }) {
+export function renderHomeMain(items, { locale, homeBase, latestDate }) {
   const m = locale.messages;
   const counts = Object.fromEntries(
     ITEM_TYPES.map((type) => [type, items.filter((item) => item.type === type).length]),
@@ -566,9 +592,15 @@ function renderHomeMain(items, { locale, homeBase, latestDate }) {
       const swatches = entry.swatches
         .map((color) => `<span style="background:${escapeHtml(color)}"></span>`)
         .join('');
+      const previews = entry.previews
+        .map((previewPath) => `<img src="/${escapeHtml(previewPath)}" alt="" loading="lazy" decoding="async" />`)
+        .join('');
+      const visual = swatches.length >= 3
+        ? `<div class="style-tile__swatches" aria-hidden="true">${swatches}</div>`
+        : `<div class="style-tile__previews" aria-hidden="true">${previews}</div>`;
       return `
-            <a class="style-tile" href="${homeBase}styles/?style=${encodeURIComponent(entry.slug)}">
-              <div class="style-tile__swatches">${swatches}</div>
+            <a class="style-tile" href="${homeBase}styles/?style=${encodeURIComponent(entry.slug)}#style-directory">
+              ${visual}
               <div class="style-tile__head">
                 <span class="style-tile__name">${escapeHtml(styleLabel(locale, entry.slug))}</span>
                 <span aria-hidden="true">→</span>
@@ -694,15 +726,9 @@ function renderTypeMain(type, items, { locale, homeBase, navUrl }) {
         })
       : renderEmptyState(locale);
     body = `
-      <section class="section" id="type-library" aria-labelledby="type-library-title">
+      <section class="section section--library" id="type-library" aria-labelledby="type-library-title">
         <div class="wrap">
-          <div class="section__head">
-            <div>
-              <p class="eyebrow">${escapeHtml(typeInfo.eyebrow)}</p>
-              <h2 id="type-library-title">${escapeHtml(typeInfo.libraryTitle)}</h2>
-            </div>
-            <p class="section__note">${escapeHtml(typeInfo.note)}</p>
-          </div>
+          <h2 id="type-library-title" class="sr-only">${escapeHtml(typeInfo.libraryTitle)}</h2>
           ${specsGallery}
         </div>
       </section>
@@ -725,15 +751,9 @@ function renderTypeMain(type, items, { locale, homeBase, navUrl }) {
       </section>`;
   } else {
     body = `
-      <section class="section" id="type-library" aria-labelledby="type-library-title">
+      <section class="section section--library" id="type-library" aria-labelledby="type-library-title">
         <div class="wrap">
-          <div class="section__head">
-            <div>
-              <p class="eyebrow">${escapeHtml(typeInfo.eyebrow)}</p>
-              <h2 id="type-library-title">${escapeHtml(typeInfo.libraryTitle)}</h2>
-            </div>
-            <p class="section__note">${escapeHtml(typeInfo.note)}</p>
-          </div>
+          <h2 id="type-library-title" class="sr-only">${escapeHtml(typeInfo.libraryTitle)}</h2>
           ${renderGallery(typeItems, {
             galleryId: `${type}-gallery`,
             locale,
@@ -751,6 +771,7 @@ function renderTypeMain(type, items, { locale, homeBase, navUrl }) {
             <p class="eyebrow"><a href="${homeBase}">Vibe Kit</a> / ${escapeHtml(locale.typeLabels[type])}</p>
             <h1 id="page-title">${escapeHtml(typeInfo.title)}</h1>
             <p class="page-hero__lede">${escapeHtml(typeInfo.tagline)}</p>
+            <p class="page-hero__note">${escapeHtml(typeInfo.note)}</p>
           </div>
           <div class="page-hero__count" aria-hidden="true">
             ${typeItems.length}
@@ -802,8 +823,7 @@ function renderGallery(items, { galleryId, locale, kind, filterItems = items, re
     const categoryLabel = (category) => locale.categories[category] ?? CATEGORY_LABELS[category] ?? category;
     const options = allowed
       .filter((category) => counts.has(category))
-      .map((category) => ({ value: category, label: categoryLabel(category), count: counts.get(category) }))
-      .sort((a, b) => a.label.localeCompare(b.label, locale.dateLocale));
+      .map((category) => ({ value: category, label: categoryLabel(category), count: counts.get(category) }));
 
     if (options.length > 0) {
       categoryFilterHtml = renderFilterGroup(
@@ -852,6 +872,7 @@ function renderGallery(items, { galleryId, locale, kind, filterItems = items, re
                   class="style-select__trigger js-style-select-trigger"
                   id="${uid}"
                   type="button"
+                  role="combobox"
                   aria-haspopup="listbox"
                   aria-expanded="false"
                   aria-labelledby="${uid}-label ${uid}-value"
@@ -908,7 +929,7 @@ function renderFilterGroup(options, kind, ariaLabel) {
             </div>`;
 }
 
-function renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalleryId }) {
+export function renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalleryId }) {
   const labels = locale.messages.gallery;
   const categoryLabel = item.category
     ? (locale.categories[item.category] ?? CATEGORY_LABELS[item.category] ?? item.category)
@@ -957,15 +978,16 @@ function renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalle
     .toLowerCase();
 
   const styleHref = item.styleTag
-    ? `<a class="pill pill--style" href="${escapeHtml(styleBase)}?style=${encodeURIComponent(item.styleTag)}">${escapeHtml(styleLabel(locale, item.styleTag))}</a>`
+    ? `<a class="pill pill--style" href="${escapeHtml(styleBase)}?style=${encodeURIComponent(item.styleTag)}#style-directory">${escapeHtml(styleLabel(locale, item.styleTag))}</a>`
     : '';
 
+  const relatedCount = relatedCountByStyle?.get(item.styleTag) ?? 0;
   const styleActions =
     item.type === 'styles'
       ? `<div class="style-spec-actions">
-                  <button class="card-copy" type="button" data-copy-url="/${escapeHtml(item.designPath)}" data-label="${escapeHtml(labels.copy_design)}" data-copied-label="${escapeHtml(labels.copied)}">${escapeHtml(labels.copy_design)}</button>
-                  <a href="/${escapeHtml(item.tokensPath)}" target="_blank" rel="noreferrer">${escapeHtml(labels.tokens)}</a>
-                  ${relatedGalleryId ? `<button class="card-copy" type="button" data-target-gallery="${escapeHtml(relatedGalleryId)}" data-set-style="${escapeHtml(item.styleTag)}">${escapeHtml(labels.related.replace('{count}', String(relatedCountByStyle?.get(item.styleTag) ?? 0)))} ↓</button>` : ''}
+                  <button class="card-copy" type="button" data-copy-url="/${escapeHtml(item.designPath)}" data-label="${escapeHtml(labels.copy_design)}" data-copied-label="${escapeHtml(labels.copied)}" data-error-label="${escapeHtml(labels.copy_failed)}">${escapeHtml(labels.copy_design)}</button>
+                  <a href="/${escapeHtml(item.tokensPath)}" download="tokens.json">${escapeHtml(labels.tokens)}</a>
+                  ${relatedGalleryId && relatedCount > 0 ? `<button class="card-copy" type="button" data-target-gallery="${escapeHtml(relatedGalleryId)}" data-set-style="${escapeHtml(item.styleTag)}">${escapeHtml(labels.related.replace('{count}', String(relatedCount)))} ↓</button>` : ''}
                 </div>`
       : '';
 
@@ -991,9 +1013,9 @@ function renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalle
                 <div class="template-card__tags">${tags}</div>
                 <div class="template-card__links">
                   <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(labels.live)}</a>
-                  <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.source)}</a>
-                  <a href="${escapeHtml(item.promptUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.prompt)}</a>
-                  <button class="card-copy" type="button" data-copy-url="${escapeHtml(promptFetchUrl)}" data-label="${escapeHtml(labels.copy_prompt)}" data-copied-label="${escapeHtml(labels.copied)}">${escapeHtml(labels.copy_prompt)}</button>${modelsHtml}
+                  <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.source)}<span class="sr-only"> (${escapeHtml(labels.new_window)})</span></a>
+                  <a href="${escapeHtml(item.promptUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.prompt)}<span class="sr-only"> (${escapeHtml(labels.new_window)})</span></a>
+                  <button class="card-copy" type="button" data-copy-url="${escapeHtml(promptFetchUrl)}" data-label="${escapeHtml(labels.copy_prompt)}" data-copied-label="${escapeHtml(labels.copied)}" data-error-label="${escapeHtml(labels.copy_failed)}">${escapeHtml(labels.copy_prompt)}</button>${modelsHtml}
                 </div>${styleActions}
               </div>
             </article>`;
@@ -1020,19 +1042,19 @@ function renderEmptyState(locale) {
           </div>`;
 }
 
-function summarizeStyles(items) {
-  const counts = countStyles(items);
+export function summarizeStyles(items) {
+  const nonStyles = items.filter((item) => item.type !== 'styles');
+  const counts = countStyles(nonStyles);
   const specsBySlug = new Map(items.filter((item) => item.type === 'styles').map((item) => [item.slug, item]));
 
   return [...counts.entries()]
-    .map(([slug, count], index) => {
+    .map(([slug, count]) => {
       const spec = specsBySlug.get(slug);
-      const swatches =
-        spec?.colors?.length >= 3
-          ? [...spec.colors.slice(0, 4), ...spec.colors].slice(0, 4)
-          : FALLBACK_PALETTES[hashString(slug) % FALLBACK_PALETTES.length];
-      return { slug, count, swatches };
+      const relatedItems = nonStyles.filter((item) => item.styleTag === slug);
+      const swatches = spec?.colors?.length >= 3 ? spec.colors.slice(0, 4) : [];
+      return { slug, count, swatches, previews: relatedItems.slice(0, 3).map((item) => item.previewPath) };
     })
+    .filter((entry) => entry.count > 0 && (entry.swatches.length >= 3 || entry.previews.length > 0))
     .sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug, 'en'))
     .map((entry, index) => ({ ...entry, index }));
 }
@@ -1043,14 +1065,6 @@ function countStyles(items) {
     if (item.styleTag) map.set(item.styleTag, (map.get(item.styleTag) ?? 0) + 1);
   }
   return map;
-}
-
-function hashString(value) {
-  let hash = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
-  }
-  return hash;
 }
 
 function styleLabel(locale, slug) {
@@ -1065,33 +1079,41 @@ function humanizeSlug(slug) {
   return words.map((word, index) => (index === 0 ? word[0].toUpperCase() + word.slice(1) : word)).join(' ');
 }
 
-function readTokenColors(tokensPath) {
+const CSS_COLOR_STRING_RE = /^#[0-9A-Fa-f]{3}(?:[0-9A-Fa-f]{3})?(?:[0-9A-Fa-f]{2})?$|^rgba?\(\s*[0-9.,%\s/]+\s*\)$/i;
+
+export function readTokenColors(tokensPath) {
   try {
     const parsed = JSON.parse(readFileSync(tokensPath, 'utf8'));
     const colors = [];
     const seen = new Set();
-    const visit = (value) => {
+    const visit = (value, inColor) => {
       if (colors.length >= 6) return;
-      if (typeof value === 'string' && /^#[0-9A-Fa-f]{6}$/.test(value)) {
-        const key = value.toUpperCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          colors.push(value);
+      if (typeof value === 'string') {
+        if (inColor && CSS_COLOR_STRING_RE.test(value.trim())) {
+          const color = value.trim();
+          const key = color.toUpperCase().replace(/\s+/g, '');
+          if (!seen.has(key)) {
+            seen.add(key);
+            colors.push(color);
+          }
         }
         return;
       }
       if (Array.isArray(value)) {
-        for (const child of value) visit(child);
+        for (const child of value) visit(child, inColor);
         return;
       }
       if (value && typeof value === 'object') {
-        // Prefer color-like keys first when present.
-        const entries = Object.entries(value);
+        const nextInColor = inColor || value.$type === 'color';
+        if ('$value' in value) {
+          visit(value.$value, nextInColor);
+        }
+        const entries = Object.entries(value).filter(([key]) => key !== '$value' && !key.startsWith('$'));
         entries.sort(([a], [b]) => Number(/color/i.test(b)) - Number(/color/i.test(a)));
-        for (const [, child] of entries) visit(child);
+        for (const [key, child] of entries) visit(child, nextInColor || key === 'color');
       }
     };
-    visit(parsed);
+    visit(parsed, false);
     return colors;
   } catch {
     return [];
@@ -1255,4 +1277,8 @@ function statOrNull(filePath) {
 function fail(message) {
   console.error(`\n✗ ${message}`);
   process.exit(1);
+}
+
+if (isDirectRun()) {
+  main();
 }
