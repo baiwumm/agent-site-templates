@@ -36,7 +36,13 @@ flowchart LR
    - 可独立拆走的小组件/卡片/控件工作台 → `components`（如 FAQ 手风琴、前后对比滑块、个人名片卡、色彩实验台）。
    - 强调运动、着色器、转场、文字动态而非完整页面的 → `motion`。
    - 一套视觉语言规范 + 色板/字体/组件样板 → `styles`。
-3. 参考 VibeFather 等商业站时只记 URL 作高层灵感，**绝不复制**其 prompt、DESIGN.md 或源码；`source.type` 如实声明 `inspired-by`（带 URL）或原创 `original`。
+3. **提示词 / 想法没有写明分类时（分类判定规则）**：
+   - 先按交付物形态判 `type`：完整一页或多区块网站 → `templates`；可独立拆走的单一交互单元 → `components`；以运动、着色器、转场、文字动态本身为主体 → `motion`；一套视觉规范 + 色板/令牌/组件样板 → `styles`。
+   - 边界情况：单张卡片但可独立复用 → `components/cards`；整页式名片/简历站 → `templates/portfolio`；互动小游戏 → `templates/interactive`（条目多了再按第 6 节晋升为独立 `games` 类型）。
+   - 仍不明确时，停在 Idea Issue / 冻结需求阶段向提出者确认，**不要自行猜，也不要把 `npm run add` 的默认值（`type` 默认 `templates`、`category` 默认词表第一项、`style` 默认 `minimal`）当作分类结论**。
+   - `category` 只在对应 `type` 的词表里选最贴近的一项；都不贴合时选最近项并在 PR 说明，或另开共享 PR 扩充词表（每类上限 12 个）。
+   - `style` 是自由风格标签，可自行命名，无需审批；`styles` 条目的 `style` 省略时默认取 `slug`。
+4. 参考 VibeFather 等商业站时只记 URL 作高层灵感，**绝不复制**其 prompt、DESIGN.md 或源码；`source.type` 如实声明 `inspired-by`（带 URL）或原创 `original`。
 
 ## 2. 分支和目录
 
@@ -115,11 +121,16 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 - `catalog.json`（全量含 `type`）与兼容文件 `templates.json`，`sitemap.xml` 收录全部列表页和演示页。
 - 按项目决策**不生成旧 URL 跳转页**；404 页引导用户到四个新分类入口。
 
-**以后新增第五种分类（例如 `blocks` 区块或 `backgrounds` 背景）怎么做：**
-1. 在 `scripts/lib/constants.mjs` 的 `ITEM_TYPES` 加 `'blocks'`，并在 `scripts/lib/repo.mjs` 的 `CATEGORIES_BY_TYPE` 添加其子分类（`styles` 类特殊规则如有需要在 `validateMeta`/`validateItem` 同步处理）。
-2. 在 `schema/template.schema.json` 加对应 `allOf` 条件块与 `type` enum，更新 `test/schema-consistency.test.mjs` 锁定的期望。
-3. 在 `site/locales/en.mjs` 与 `zh.mjs` 补 `typeLabels` 和 `messages.types.<type>` 文案与 `categories` 中文/英文标签；在 `site/page.html` 顶部导航与 `build-site.mjs` 的 shell tokens 加上对应导航链接（`scripts` 与 `site` 统一在共享 PR 中改）。
-4. 更新 `.github/ISSUE_TEMPLATE/template-idea.yml` 的 `id: type` 下拉选项；跑 `npm run sync` 自动生成新类型的 Dependabot 条目。
+**以后新增第五种一级分类（例如 `games` 或 `blocks`）怎么做（共享改动，单独 PR）：**
+1. 先确认体量：至少准备 2～3 个首发条目再晋升，避免上线空分类。若只是给现有类型加子分类（例如给 `templates` 加 `games`），只需改该类型的 `category` 词表（`CATEGORIES_BY_TYPE` + `CATEGORY_LABELS`）、schema 对应 `allOf` 的 enum、语言文件 `categories`、`template-idea.yml` 的 `category` 描述、`docs/template-spec.md` 分类表和测试，不必新增 `ITEM_TYPES`。
+2. `scripts/lib/constants.mjs` 的 `ITEM_TYPES` 加 `'games'`；`scripts/lib/repo.mjs` 的 `CATEGORIES_BY_TYPE` 添加其子分类词表、`CATEGORY_LABELS` 加展示名；若像 `styles` 一样有专属必填文件，在 `validateMeta` / `validateItem` 同步处理。
+3. `schema/template.schema.json`：`properties.type.enum`、`allOf` 条件块、`description`。
+4. `scripts/lib/readme-index.mjs` 的每类型计数文案表（`个模板 / 个组件 / 个动效 / 套风格`）加新类型，否则 README showcase 会渲染成 `undefined`。
+5. `site/locales/en.mjs` 与 `zh.mjs`：补 `typeLabels`、`messages.types.<type>`、`categories`、`nav.<type>`，以及写死“四类 / four types”的文案。
+6. `site/page.html` 顶部导航加对应链接占位，并在 `scripts/build-site.mjs` 的 shell tokens 补 `NAV_<TYPE>_URL` / `ACTIVE_<TYPE>`；同时检查 `build-site.mjs` 里 `kind === 'templates' || 'components' || 'motion'` 的条件，决定新类型是否启用子分类筛选、风格下拉与悬停 iframe 预览（`styles` 走 `style-index` 分支）。`site/404.html` 里写死的四个分类入口也要补上。
+7. 更新 `.github/ISSUE_TEMPLATE/template-idea.yml` 的 `id: type` 下拉与 `category` 字段说明；更新 `docs/template-spec.md` 分类表、`collections/README.md`、中英 README、`AGENTS.md`。
+8. 更新测试锁定：`test/schema-consistency.test.mjs` 里硬编码的 `['templates', 'components', 'motion']` 列表、`test/readme-index.test.mjs` 的 showcase 断言，以及 `CATEGORIES` 顺序与 locale 覆盖断言。
+9. 跑 `npm test`、`npm run sync`（自动重写 README showcase 计数与 `.github/dependabot.yml`）、`npm run validate`。
 
 ## 7. 修改、下线与域名切换
 
@@ -131,5 +142,6 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 
 - **合并后资源 404？** 演示现在在 `/<type>/<slug>/` 下，检查是否有 `/assets/...` 根绝对路径，Vite 改 `base: './'`。
 - **`validate` 报 dependabot 或 README 过期？** 跑 `npm run sync`，不要手改生成块。
+- **提示词没写分类？** 按第 1 节的分类判定规则补齐；仍不明确先问提出者，不要用 `npm run add` 的默认值代替决定。
 - **跨类型 slug 重名？** `slug` 要求全站唯一，换一个或加前缀。
 - **预览图截不到？** 先 `npm run build -- --slug <type>/<slug>` 再 `npm run screenshot -- --slug <type>/<slug>`。
