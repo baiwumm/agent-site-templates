@@ -1,13 +1,12 @@
 import { memo, useEffect, useState } from 'react';
 import type { PlateId } from '../types/compare';
-import { PlateArtwork } from './CompareArtworks';
+import { PrintArtwork } from './PrintArtworks';
 
 /**
- * Renders one side (Before or After) of the active artwork pair and crossfades
- * smoothly to a newly selected plate over 260 ms, preserving every pixel of
- * alignment with its sibling side. Memoized so split changes never re-render it.
+ * Renders one side (Before or After) of the active proof plate pair and crossfades
+ * over 260 ms while preserving exact divider position and pixel alignment.
  */
-export const CompareArtworkPair = memo(function CompareArtworkPair({
+export const ProofArtworkPair = memo(function ProofArtworkPair({
   activePlate,
   side,
 }: {
@@ -32,11 +31,11 @@ export const CompareArtworkPair = memo(function CompareArtworkPair({
     <div className="relative h-full w-full">
       {previousPlate !== null ? (
         <div className="absolute inset-0">
-          <PlateArtwork plate={previousPlate} side={side} />
+          <PrintArtwork plate={previousPlate} side={side} />
         </div>
       ) : null}
       <div key={activePlate} className="animate-plate-crossfade absolute inset-0">
-        <PlateArtwork plate={activePlate} side={side} />
+        <PrintArtwork plate={activePlate} side={side} />
       </div>
     </div>
   );

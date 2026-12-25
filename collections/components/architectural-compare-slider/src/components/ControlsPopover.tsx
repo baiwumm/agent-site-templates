@@ -14,9 +14,9 @@ interface ControlsPopoverProps {
   onResetSplit: () => void;
 }
 
-const sectionLabelClass = 'font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#78716C] whitespace-nowrap';
+const sectionLabelClass = 'font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#6E6255] whitespace-nowrap';
 const choiceBaseClass =
-  'rounded-full px-2.5 py-1.5 text-[12px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#C89B63]';
+  'rounded-[4px] px-2.5 py-1.5 text-[12px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#E4572E]';
 
 export function ControlsPopover({
   damping,
@@ -34,13 +34,13 @@ export function ControlsPopover({
       id="stage-controls-popover"
       role="dialog"
       aria-label={content.controls.title}
-      className="animate-popover-in absolute right-0 bottom-13 z-40 w-74 max-w-[calc(100vw-32px)] origin-bottom-right rounded-2xl border border-[#E1DCD0] bg-[#FAF9F5]/96 p-4 shadow-[0_22px_54px_-14px_rgba(28,25,23,0.16)] backdrop-blur-xl"
+      className="animate-popover-in absolute right-0 bottom-13 z-40 w-74 max-w-[calc(100vw-32px)] origin-bottom-right rounded-[6px] border-2 border-[#1B1713] bg-[#F4EDDC] p-4 shadow-[6px_7px_0_rgba(0,0,0,0.45)]"
     >
       <div className="mb-3.5">
-        <h2 className="font-serif text-[19px] leading-tight font-semibold text-[#1C1917]">
+        <h2 className="font-display text-[19px] leading-tight font-bold tracking-[-0.01em] text-[#1B1713]">
           {content.controls.title}
         </h2>
-        <p className="mt-0.5 text-[11.5px] text-[#78716C]">{content.controls.subtitle}</p>
+        <p className="mt-0.5 text-[11.5px] text-[#5B5146]">{content.controls.subtitle}</p>
       </div>
 
       {/* Spring damping */}
@@ -51,7 +51,7 @@ export function ControlsPopover({
         <div
           role="group"
           aria-labelledby="ctrl-damping-label"
-          className="grid grid-cols-3 gap-1 rounded-full bg-[#EFECE4] p-1"
+          className="grid grid-cols-3 gap-1 rounded-[5px] bg-[#E4D9C1] p-1"
         >
           {content.dampingModes.map((mode) => {
             const active = mode.id === damping;
@@ -63,8 +63,8 @@ export function ControlsPopover({
                 onClick={() => onDampingChange(mode.id)}
                 className={`${choiceBaseClass} px-1.5 ${
                   active
-                    ? 'bg-[#1C1917] text-[#FAF9F5] shadow-sm'
-                    : 'text-[#78716C] hover:bg-white/70 hover:text-[#1C1917]'
+                    ? 'bg-[#1B1713] text-[#F4EDDC] shadow-sm'
+                    : 'text-[#5B5146] hover:bg-[#EFE6D2] hover:text-[#1B1713]'
                 }`}
               >
                 {mode.label}
@@ -80,7 +80,7 @@ export function ControlsPopover({
         <div
           role="group"
           aria-label={content.controls.pillsLabel}
-          className="flex rounded-full bg-[#EFECE4] p-0.5"
+          className="flex rounded-[5px] bg-[#E4D9C1] p-0.5"
         >
           {[
             { label: content.controls.pillsShown, value: true },
@@ -93,10 +93,10 @@ export function ControlsPopover({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onShowPillsChange(option.value)}
-                className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#C89B63] ${
+                className={`rounded-[4px] px-2.5 py-1 text-[11.5px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#E4572E] ${
                   active
-                    ? 'bg-[#1C1917] text-[#FAF9F5] shadow-sm'
-                    : 'text-[#78716C] hover:text-[#1C1917]'
+                    ? 'bg-[#1B1713] text-[#F4EDDC] shadow-sm'
+                    : 'text-[#5B5146] hover:text-[#1B1713]'
                 }`}
               >
                 {option.label}
@@ -120,10 +120,10 @@ export function ControlsPopover({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onCanvasToneChange(tone.id)}
-                className={`flex min-h-8 items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-[12px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#C89B63] ${
+                className={`flex min-h-8 items-center justify-between rounded-[4px] px-2.5 py-1.5 text-left text-[12px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#E4572E] ${
                   active
-                    ? 'bg-[#EFECE4] font-medium text-[#1C1917]'
-                    : 'text-[#5E5752] hover:bg-[#F2EFE8] hover:text-[#1C1917]'
+                    ? 'bg-[#E4D9C1] font-medium text-[#1B1713]'
+                    : 'text-[#4A4035] hover:bg-[#EFE6D2] hover:text-[#1B1713]'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -135,9 +135,9 @@ export function ControlsPopover({
                   <span>{tone.label}</span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="font-mono text-[10.5px] text-[#78716C]">{tone.hex}</span>
+                  <span className="font-mono text-[10.5px] text-[#6E6255]">{tone.hex}</span>
                   {active ? (
-                    <span className="size-1.5 rounded-full bg-[#C89B63]" aria-hidden="true" />
+                    <span className="size-1.5 rounded-full bg-[#E4572E]" aria-hidden="true" />
                   ) : null}
                 </span>
               </button>
@@ -153,10 +153,10 @@ export function ControlsPopover({
           <button
             type="button"
             onClick={onAutoSweep}
-            className={`flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-medium outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#C89B63] active:scale-98 ${
+            className={`flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-medium outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#E4572E] active:scale-98 ${
               isSweeping
-                ? 'bg-[#C89B63]/22 text-[#1C1917] ring-1 ring-[#C89B63]/50'
-                : 'bg-[#1C1917] text-[#FAF9F5] hover:bg-[#2E2925]'
+                ? 'bg-[#E4572E]/22 text-[#1C1917] ring-1 ring-[#C89B63]/50'
+                : 'bg-[#1B1713] text-[#F4EDDC] hover:bg-[#332C24]'
             }`}
           >
             <Play size={12} strokeWidth={2.2} aria-hidden="true" />
@@ -165,7 +165,7 @@ export function ControlsPopover({
           <button
             type="button"
             onClick={onResetSplit}
-            className="flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-[#E1DCD0] bg-white/60 px-3 text-[12px] font-medium text-[#1C1917] outline-none transition-all duration-150 hover:bg-white focus-visible:ring-2 focus-visible:ring-[#C89B63] active:scale-98"
+            className="flex min-h-9 items-center justify-center gap-1.5 rounded-[5px] border border-[#C9BCA1] bg-[#EFE6D2] px-3 text-[12px] font-medium text-[#1C1917] outline-none transition-all duration-150 hover:bg-[#E4D9C1] focus-visible:ring-2 focus-visible:ring-[#E4572E] active:scale-98"
           >
             <RotateCcw size={12} strokeWidth={2.2} aria-hidden="true" />
             <span>{content.controls.resetSplit}</span>
@@ -173,17 +173,10 @@ export function ControlsPopover({
         </div>
       </div>
 
-      {/* Voluntary inspiration credit, tucked inside popover to keep canvas free of footers */}
-      <div className="mt-3.5 flex items-center justify-between border-t border-[#E1DCD0] pt-2.5 text-[10.5px] text-[#78716C]">
-        <span>{content.controls.creditPrefix}</span>
-        <a
-          href={content.controls.creditUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-medium text-[#5E5752] underline decoration-[#D6CFC2] underline-offset-4 transition-colors hover:text-[#1C1917] hover:decoration-[#1C1917] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C89B63]"
-        >
-          {content.controls.creditLabel} ↗
-        </a>
+      {/* Press stock note — replaces any external inspiration link */}
+      <div className="mt-3.5 flex items-center justify-between border-t border-dashed border-[#B9AB90] pt-2.5 font-mono text-[10px] tracking-[0.05em] text-[#5B5146] uppercase">
+        <span>{content.controls.specLabel}</span>
+        <span>{content.paperStock}</span>
       </div>
     </div>
   );

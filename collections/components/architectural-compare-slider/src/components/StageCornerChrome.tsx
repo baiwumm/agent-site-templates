@@ -111,23 +111,23 @@ export function StageCornerChrome(props: StageCornerChromeProps) {
           />
         ) : null}
 
-        <div className="flex h-9.5 items-center rounded-full border border-[#E1DCD0] bg-[#FAF9F5]/95 px-1 shadow-[0_10px_30px_-10px_rgba(28,25,23,0.18)] backdrop-blur-md">
+        <div className="flex h-9.5 items-center rounded-full border-2 border-[#161310] bg-[#241F1A]/95 px-1 shadow-[4px_5px_0_rgba(0,0,0,0.4)] backdrop-blur-md">
           <button
             type="button"
             onClick={onToggleMute}
             aria-label={muted ? content.chrome.soundOffLabel : content.chrome.soundOnLabel}
             aria-pressed={!muted}
             title={muted ? content.chrome.soundOnLabel : content.chrome.soundOnShort}
-            className="flex h-8 min-w-9 items-center justify-center rounded-full px-2 text-[#1C1917] outline-none transition-all duration-140 hover:bg-[#EFECE4] focus-visible:ring-2 focus-visible:ring-[#C89B63] active:scale-95"
+            className="flex h-8 min-w-9 items-center justify-center rounded-full px-2 text-[#F4EDDC] outline-none transition-all duration-140 hover:bg-[#3A3128] focus-visible:ring-2 focus-visible:ring-[#E4572E] active:scale-95"
           >
             {muted ? (
-              <VolumeX size={15} strokeWidth={2} className="text-[#78716C]" aria-hidden="true" />
+              <VolumeX size={15} strokeWidth={2} className="text-[#B8AA94]" aria-hidden="true" />
             ) : (
               <Volume2 size={15} strokeWidth={2} aria-hidden="true" />
             )}
           </button>
 
-          <span className="mx-0.5 h-4 w-px bg-[#E1DCD0]" aria-hidden="true" />
+          <span className="mx-0.5 h-4 w-px bg-[#4A3F33]" aria-hidden="true" />
 
           <button
             ref={controlsButtonRef}
@@ -136,17 +136,17 @@ export function StageCornerChrome(props: StageCornerChromeProps) {
             aria-expanded={controlsOpen}
             aria-controls="stage-controls-popover"
             aria-haspopup="dialog"
-            className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium outline-none transition-all duration-140 focus-visible:ring-2 focus-visible:ring-[#C89B63] active:scale-95 ${
+            className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium outline-none transition-all duration-140 focus-visible:ring-2 focus-visible:ring-[#E4572E] active:scale-95 ${
               controlsOpen
-                ? 'bg-[#1C1917] text-[#FAF9F5]'
-                : 'text-[#1C1917] hover:bg-[#EFECE4]'
+                ? 'bg-[#E4572E] text-[#1B1713]'
+                : 'text-[#F4EDDC] hover:bg-[#3A3128]'
             }`}
           >
             <SlidersHorizontal size={14} strokeWidth={2} aria-hidden="true" />
             <span>{content.chrome.controlsLabel}</span>
           </button>
 
-          <span className="mx-0.5 h-4 w-px bg-[#E1DCD0]" aria-hidden="true" />
+          <span className="mx-0.5 h-4 w-px bg-[#4A3F33]" aria-hidden="true" />
 
           <button
             ref={codeButtonRef}
@@ -154,10 +154,10 @@ export function StageCornerChrome(props: StageCornerChromeProps) {
             onClick={handleToggleCode}
             aria-expanded={codeOpen}
             aria-haspopup="dialog"
-            className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium outline-none transition-all duration-140 focus-visible:ring-2 focus-visible:ring-[#C89B63] active:scale-95 ${
+            className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium outline-none transition-all duration-140 focus-visible:ring-2 focus-visible:ring-[#E4572E] active:scale-95 ${
               codeOpen
-                ? 'bg-[#1C1917] text-[#FAF9F5]'
-                : 'text-[#1C1917] hover:bg-[#EFECE4]'
+                ? 'bg-[#E4572E] text-[#1B1713]'
+                : 'text-[#F4EDDC] hover:bg-[#3A3128]'
             }`}
           >
             <Code2 size={14} strokeWidth={2} aria-hidden="true" />

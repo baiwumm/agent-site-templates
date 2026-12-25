@@ -2,23 +2,23 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "components",
   "slug": "architectural-compare-slider",
-  "title": "Casa Meridiana — Before & After Compare Slider",
-  "description": "A gallery-stage before/after comparison frame on warm alabaster, with three code-drawn architectural artwork pairs, spring-smoothed scrubbing, keyboard control and soft Web Audio detents.",
-    "i18n": {
-      "zh": {
-        "title": "Casa Meridiana 前后对比滑块",
-        "description": "暖奶油石台座上的前后对比展示框，内置三组代码绘制的建筑插画对比，支持弹簧平滑拖动、键盘控制与轻柔的 Web Audio 刻度音效。"
-      }
-    },
+  "title": "ProofPress — Letterpress & Riso Compare Slider",
+  "description": "A printmaker proofing bench comparing ink key blocks with spot-colour overprints: three code-drawn plate pairs, spring-smoothed registration rule, brass carriage and press detent ticks.",
+  "i18n": {
+    "zh": {
+      "title": "ProofPress 版画套色打样滑块",
+      "description": "版画打样间风格的前后对比滑块：黄铜十字对位游标、顶部刻度尺、三组原创共享几何版画插画对比、油墨覆盖率条与压印刻度音效。"
+    }
+  },
   "category": "widgets",
-  "style": "editorial",
+  "style": "tactile",
   "tags": [
     "before-after",
     "compare-slider",
-    "architecture",
+    "printmaking",
+    "risograph",
     "inline-svg",
     "web-audio",
-    "editorial",
     "tailwindcss",
     "react"
   ],
@@ -35,8 +35,7 @@
     "WorkBuddy:Kimi K3.2 Flash"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/editorial-before-after-compare-slider"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",
