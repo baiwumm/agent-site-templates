@@ -668,6 +668,7 @@ h1 em {
 .template-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   border: 1px solid var(--line-strong);
   background: var(--card);
   transition:
@@ -720,6 +721,7 @@ h1 em {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
   padding: 20px 20px 18px;
 }
 
@@ -775,10 +777,13 @@ h1 em {
 
 .template-card__models {
   display: inline-flex;
+  flex: 0 1 auto;
   align-items: center;
   gap: 5px;
+  min-width: 0;
   max-width: 100%;
   margin-left: auto;
+  overflow: hidden;
   color: var(--ink);
   font-family: var(--mono);
   font-size: 0.6rem;
@@ -796,6 +801,8 @@ h1 em {
 }
 
 .template-card__model-name {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   max-width: 7.2rem;
   text-overflow: ellipsis;
@@ -819,15 +826,22 @@ h1 em {
 
 .template-card__links {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 12px 10px;
+  gap: 6px;
+  min-width: 0;
   margin-top: auto;
   padding-top: 22px;
   font-family: var(--mono);
   font-size: 0.63rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.template-card__links > a,
+.template-card__links > .card-copy {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .template-card__links a {
@@ -839,6 +853,25 @@ h1 em {
 .template-card__links a:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* In two-column and single-column layouts the model badge moves to its own
+   right-aligned row so the action links never wrap or squeeze it. */
+@media (max-width: 900px) {
+  .template-card__links {
+    flex-wrap: wrap;
+  }
+
+  .template-card__models {
+    flex: 0 0 100%;
+    justify-content: flex-end;
+    max-width: none;
+    overflow: visible;
+  }
+
+  .template-card__model-name {
+    max-width: 14rem;
+  }
 }
 
 .gallery-empty {
@@ -1136,7 +1169,7 @@ h1 em {
   }
 
   .template-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .empty-state {
