@@ -9,6 +9,9 @@ import { ITEM_TYPES, listItemDirs } from './lib/repo.mjs';
 // A change to any of these can alter every built demo, so the whole gallery is rebuilt.
 const SHARED_BUILD_PREFIXES = ['scripts/', 'site/', 'schema/', '.github/workflows/'];
 const SHARED_BUILD_FILES = new Set(['package.json', 'package-lock.json']);
+// Gallery-only inputs affect card markup (always regenerated from full metadata on
+// every build) but never any demo bundle or preview image, so they need no demo builds.
+const GALLERY_ONLY_FILES = new Set(['scripts/lib/model-brands.mjs']);
 const ITEM_PATH_RE = new RegExp(`^collections/(${ITEM_TYPES.join('|')})/([^/]+)/`);
 
 /**
@@ -22,6 +25,8 @@ export function classifyChanges(paths, { existingIds }) {
   for (const raw of paths) {
     const file = String(raw).replaceAll('\\', '/').trim();
     if (!file) continue;
+
+    if (GALLERY_ONLY_FILES.has(file)) continue;
 
     if (SHARED_BUILD_FILES.has(file) || SHARED_BUILD_PREFIXES.some((prefix) => file.startsWith(prefix))) {
       return { mode: 'all', slugs: [] };

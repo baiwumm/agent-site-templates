@@ -1,9 +1,10 @@
 // Brand logos for the initial-build models shown on gallery cards.
 // Matched by model brand (the model part after "host:"), not by host tool, so
 // e.g. Doubao:Kimi K3.2 Flash gets the Kimi mark. Every logo is an inline SVG
-// (no external image requests) and must only be registered when a template's
-// meta.models actually uses that brand — test/model-brands.test.mjs enforces both
-// directions so new sources add their logo on demand instead of pre-adding logos.
+// (no external image requests). Logos are optional: models without a registered
+// brand render a text-only short name on cards. Only register a brand when at
+// least one item's meta.models actually uses it — test/model-brands.test.mjs
+// forbids unused or pre-added logos.
 // SVG paths come from the official brand marks distributed by Simple Icons (CC0-1.0,
 // https://github.com/simple-icons/simple-icons): Z.ai (z-cdn.chatglm.cn logo),
 // DeepSeek (deepseek.com), Kimi (Moonshot AI branding guide).

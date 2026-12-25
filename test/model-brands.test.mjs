@@ -24,12 +24,11 @@ function allItemModelEntries() {
   return entries;
 }
 
-test('every model brand used by items has a registered logo', () => {
+test('item model badges always have a readable short name even without a registered logo', () => {
   for (const { id, item } of allItemModelEntries()) {
-    const brand = resolveModelBrand(item);
     assert.ok(
-      brand,
-      `collections/${id} uses model "${item}" whose brand has no logo yet: add its inline SVG entry to scripts/lib/model-brands.mjs`,
+      shortModelName(item).length > 0,
+      `collections/${id} model "${item}" must render a non-empty text fallback when no brand logo is registered`,
     );
   }
 });

@@ -929,7 +929,7 @@ function renderFilterGroup(options, kind, ariaLabel) {
             </div>`;
 }
 
-function renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalleryId }) {
+export function renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalleryId }) {
   const labels = locale.messages.gallery;
   const categoryLabel = item.category
     ? (locale.categories[item.category] ?? CATEGORY_LABELS[item.category] ?? item.category)

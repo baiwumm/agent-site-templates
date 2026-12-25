@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { buildRecord, readTokenColors, summarizeStyles } from '../scripts/build-site.mjs';
+import { buildRecord, readTokenColors, renderCard, summarizeStyles } from '../scripts/build-site.mjs';
 import { REPO_ROOT, validateRepository } from '../scripts/lib/repo.mjs';
+import { defaultLocale } from '../site/locales/index.mjs';
 
 test('buildRecord extracts real token colors for styles items', () => {
   const report = validateRepository({ checkReadmeIndex: false, checkDependabot: false });
@@ -40,4 +41,33 @@ test('readTokenColors reads DTCG $value colors and rgb/rgba only inside color gr
   assert.deepEqual(swiss, ['#FFFFFF', '#111111', '#E62314', 'rgba(230,35,20,0.08)']);
   assert.equal(warm[0], '#F6F3EC');
   assert.ok(warm.every((value) => value.startsWith('#')), 'font and motion strings must never leak into swatches');
+});
+
+test('renderCard falls back to a text-only model badge when no brand logo is registered', () => {
+  const baseItem = {
+    type: 'components',
+    slug: 'demo',
+    title: 'Demo Card',
+    description: 'Demo description',
+    category: 'cards',
+    styleTag: 'minimal',
+    livePath: 'components/demo/',
+    previewPath: 'previews/components/demo.webp',
+    promptPath: 'prompts/components/demo.md',
+    promptUrl: 'https://github.com/baiwumm/vibe-kit/blob/main/collections/components/demo/prompt.md',
+    sourceUrl: 'https://github.com/baiwumm/vibe-kit/tree/main/collections/components/demo',
+    createdAt: '2026-12-25',
+    tags: ['demo'],
+    stack: ['html'],
+  };
+  const renderWithModels = (models) =>
+    renderCard({ ...baseItem, models }, { locale: defaultLocale, styleBase: '/' });
+
+  const fallbackHtml = renderWithModels(['AcmeHost:Qwen3-Max']);
+  assert.match(fallbackHtml, /<span class="template-card__model-name">Qwen3-Max<\/span>/);
+  assert.doesNotMatch(fallbackHtml, /template-card__model-logo/);
+
+  const brandedHtml = renderWithModels(['Doubao:Kimi K3.2 Flash']);
+  assert.match(brandedHtml, /template-card__model-logo/);
+  assert.match(brandedHtml, /<span class="template-card__model-name">Kimi K3\.2 Flash<\/span>/);
 });

@@ -168,8 +168,8 @@ collections/<type>/<slug>/
 
 - 格式为 `host:model`（例如 `Doubao:Kimi K3.2 Flash`、`WorkBuddy:Kimi K3.2 Flash`）：冒号两侧不能有空格，整项首尾不能有空格，每项 3～100 字符。
 - 数量 1～8 个且不重复；纯人工构建或无法确认初版模型时**省略 `models` 字段**，不要写 `[]`。
-- 卡片底部链接行右侧展示品牌 Logo + 短模型名，并支持按模型名搜索；`catalog.json` 与 `templates.json` 也会带上该字段。
-- **品牌 Logo 按模型系列匹配、按需增量维护**：统一内联在 `scripts/lib/model-brands.mjs`。每次引入新模型品牌时补上内联 SVG，**不要提前加未用到的 Logo**；`test/model-brands.test.mjs` 强制双向一致。
+- 卡片底部链接行右侧展示短模型名（该品牌已注册徽标时带内联品牌 Logo，未注册时仅显示文字短模型名），并支持按模型名搜索；`catalog.json` 与 `templates.json` 也会带上该字段。
+- **品牌 Logo 按模型系列匹配、按需可选维护**：统一内联在 `scripts/lib/model-brands.mjs`。新条目使用未收录的模型品牌时**无需修改共享脚本**（卡片自动以纯文字短模型名展示，CI 也不会因此全量重建所有演示）；后续如需补 Logo 再添加内联 SVG 即可，但**只给仓库中实际有用到的品牌注册 Logo，不要提前加未用到的 Logo**。`test/model-brands.test.mjs` 校验徽标 SVG 结构并强制“无未使用 Logo”。
 
 ### source 与允许的许可证
 
