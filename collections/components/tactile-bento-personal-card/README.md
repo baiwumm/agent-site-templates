@@ -1,86 +1,72 @@
-# Tactile Bento Personal Card
+# Milo Sato — Field Recordist Bento Card
 
-A warm, tactile one-pager for an independent designer: a Bento grid that mixes a portrait, a live local clock, two playable product miniatures, a draggable skill playground, a short career timeline and a booking drawer — plus a real vCard download and a monochrome A4 résumé.
-
-The page is built to be kept, not skimmed. Everything on it either shows a piece of work, tells you how to reach the person, or gives you something to take away (`.vcf`, PDF, copied email).
+A field-notebook bento personal card for **Milo Sato**, a fictional field recordist and sound
+cartographer. Birch-paper canvas (`#E7E3D4`) with subtle contour lines, cream paper tiles, tape-tab
+details and deep forest-moss accents (`#3B5D43`) frame a **live synthesized nature soundscape
+mixer** built entirely on Web Audio — zero audio files.
 
 ## What it is for
 
-- Independent designers, design engineers and solo founders who need one memorable hub instead of a link tree.
-- A portfolio that also works as a printable one-page résumé.
-- A reference for client-side micro-interactions: computed colour contrast, a wall-clock timer, drag ordering, procedural UI sound.
+- A personal / creator bento card where the centerpiece is an instrument people can actually play
+  rather than static screenshots: mix rain, creek and cricket textures with faders, or recall a
+  habitat preset with one click.
+- Reference patterns for gesture-gated procedural Web Audio, an external audio store wired with
+  `useSyncExternalStore`, accessible drag-and-tap tag ordering, RFC 2426 vCard folding and an
+  A4 `@media print` field CV.
 
-It is not a CMS, a multi-route portfolio, or a scheduling service. There is no backend, no analytics and no external API.
+## Grid and components
 
-## Page structure
-
-| Section | Contents | Interactions |
+| Area | Contents | Key interactions |
 | --- | --- | --- |
-| Top bar | Handle, availability pill, sound toggle, `Print Bio PDF`, `Save vCard (.vcf)` | 56px tall and aligned to the grid; sound starts muted; print opens the browser dialog; vCard downloads locally; a toast confirms each action |
-| Row 1 — hero (7/12) | Editorial SVG portrait, name, role, manifesto, two CTAs, three stat cells | Portrait is drawn in SVG, not an image; `Book a 20-min Chat` opens the drawer; `Copy Email` writes to the clipboard with a fallback for insecure contexts |
-| Row 1 — time & map (5/12) | Obsidian contrast card, live monospace clock, mood pill, illustrated Portland street map | Clock ticks every second in `America/Los_Angeles`; `City` / `Neighborhood` zooms the SVG around the studio pin; the beacon toggles a studio card |
-| Row 2 — ChromaGrid (4/12) | Project copy, star metric, a miniature token editor | Three colour-dot buttons re-tint the specimen and recompute the WCAG contrast ratio in the card |
-| Row 2 — PulseTimer (4/12) | Project copy, user metric, a focus-timer ring | Ring starts, pauses and resets; 5/25-minute presets; remaining time is derived from a wall-clock deadline so background throttling cannot stretch it |
-| Row 2 — career (4/12) | Four-role timeline with mono years | Static, with hover emphasis on the current role |
-| Row 3 — skills (6/12) | Ten colourful chips and a `NOW` note | Drag to reorder, click to jump a chip to the front, or `Alt` + arrow keys to move it; every move plays a tick |
-| Row 3 — contact (6/12) | Cobalt card, four social links, three quick-pick intro topics | A topic opens the drawer with that subject preselected; external links open in a new tab |
-| Drawer | Name, email, topic, date, time and context fields | Slide-over with focus trapping, `Esc` to close, body scroll lock, and a `mailto:` handoff built from the form |
-| Print sheet | One-page monochrome résumé | Hidden on screen, shown only in `@media print` |
+| Utility bar (`App.tsx`) | Handle anchor, availability pill, sound-click toggle (`Sound` SFX only), `Field CV` print button and moss `vCard` button | Sound toggle persists only in memory (off by default); vCard downloads `milo-sato.vcf` |
+| Field identity card (`Portrait.tsx`) | Masking-tape tab on a cream paper tile, original SVG portrait of Milo (olive cap, monitoring headphones, ridge contours, sun) with ochre sticker, Lora name heading, bio, two actions and 3-column recording spec strip (`48k/32f`, `2× OMNI`, `184 h`) | `Plan a field session` opens the session drawer; `Copy email` copies `milo@example.com` with clipboard API + textarea fallback and toast confirmation |
+| Field Soundscape Mixer (`SoundscapeDeck.tsx` + `src/lib/soundscapes.ts`) | Deep moss recorder console (`#1E2B22`) with LCD status bar (`STANDBY` / `MONITORING`, `48 kHz · 32-BIT`, live JST station clock), `<canvas>` real-time 28-band spectrum analyzer, 3 channels (`RAIN`, `CREEK`, `CRICKET`) and `Stop all` transport | Each channel has an `aria-pressed` Play/Pause button and a 0–100 level slider; faders cross-start/stop smoothly with exponential gain taper and DynamicsCompressor protection. AudioContext is created/resumed strictly inside user gestures; unmount disposes context |
+| Synthesis engine (`src/lib/soundscapes.ts`) | `SoundscapeEngine` singleton exposing `useSyncExternalStore`-compatible `subscribe`/`getSnapshot`, `toggleChannel`, `setLevel`, `applyMix`, `stopAll`, `dispose` | Seamless-looping circular-crossfaded pink/white noise buffers (seeded LCG); rain = pink noise through HP/LP filters + 0.11 Hz LFO swell; creek = dual drifting bandpass formants with frequency/gain LFOs; crickets = 4.2 kHz pulse triplets via 120 ms lookahead scheduler with stereo panning. Master chain has compressor → analyser → destination |
+| Habitat presets (`ExpeditionPresets.tsx`) | Three location cards with generated contour-map SVG stamps (`Kiri Cedar Valley`, `Taki Moss Gorge`, `Kaori Highland`), altitude/weather metadata and short notes | `Recall mix` applies the location's 3-channel mix to the engine in one click; the matching card displays an `ON DECK` badge (`aria-pressed` reflects whether current mixer levels match) |
+| Field Notes log (`FieldLogCard.tsx`) | Four expandable take entries with ledger date stamps, duration, habitat title and expandable notes + mic rig metadata | Single-open accordion (`aria-expanded`, `aria-controls`) with smooth CSS grid-row height transition |
+| Field Resume (`App.tsx`) | Four-stage field career path with moss node markers and dashed footer rule | Matches A4 print CV experience entries |
+| Field kit tags (`SkillPlayground.tsx`) | Ten earth-tone field skill/equipment tags + `IN BAG` callout | HTML5 drag-to-reorder, tap/click to bring tag to front, `Alt + Arrow` keyboard reordering; `didDrag` guard prevents post-drop accidental click |
+| Licensing & contact card (`App.tsx`) | Moss-green card with four links (IANA-reserved `example.com` / `example.org` / `example.net` roots + `mailto:`), plus three quick topic buttons | Clicking a topic opens the session drawer pre-set to that topic |
+| Session drawer (`SessionDrawer.tsx`) | Right slide-over form (`role="dialog"`, `aria-modal`) with name, email, inquiry type, date, time and context fields | Submitting formats the inquiry locally and copies it to the clipboard, then shows an inline selectable preview + confirmation. Never auto-navigates to `mailto:`; an explicit `Open email app instead` anchor is offered. Focus trap, `inert` when closed, Escape, focus return and body scroll lock |
+| A4 print CV (`PrintSheet.tsx`) | Dedicated print-only layout with profile, featured sound libraries (`recordings`), field experience, kit skills and contact | Activated via top-bar `Field CV` button → `window.print()`; screen-only UI hidden by `@media print` |
 
 ## Stack
 
-- React 19 + TypeScript 7, built with Vite 8 (`base: './'` for sub-path hosting).
-- Tailwind CSS 4 through `@tailwindcss/vite`. The palette, radii, shadows, fonts and the 1120px container live in one `@theme` block in `src/index.css`.
-- `lucide-react` 1.x for interface icons. Brand glyphs were removed in this major, so the social cards use generic marks (git branch, at-sign, globe, envelope) rather than trademarked logos.
-- Fonts self-hosted with `@fontsource`, **Latin subsets only** (Plus Jakarta Sans 700/800, Inter 400/500/600, JetBrains Mono 400/500) — 14 font files instead of the full multi-script family.
-- No animation library: motion is CSS transitions plus a few request-free effects. Sound is hand-written Web Audio; the vCard and print sheet are hand-written.
-
-## Run it
-
-Requires Node.js 20.19+ (Vite 8 needs `^20.19.0 || >=22.12.0`) and npm.
+Vite 8, React 19, TypeScript, Tailwind CSS 4, `lucide-react` icons (bundled SVGs).
+Self-hosted Fontsource packages: **Lora** (`@fontsource/lora`, Latin 500/600/700 + 400 italic),
+**Inter** and **JetBrains Mono** — no external font or asset CDNs.
 
 ```bash
-cd templates/tactile-bento-personal-card
-npm install
-npm run dev      # local preview
-npm run build    # typecheck + production build to dist/
+npm ci
+npm run dev
+npm run build
 ```
 
-From the repository root:
+`vite.config.ts` uses `base: './'` and injects `content.meta.title` and `content.meta.description`
+into `index.html` at build time.
 
-```bash
-npm run validate  # schema + structural checks
-npm run build     # gallery + every template
-npm run preview   # serve _site/
-```
+## Licensing & build history
 
-## Content and placeholders
-
-All copy, links and contact details live in `src/content.ts`, keyed by section. The document title and description are injected into the HTML by a small Vite plugin from the same file, so the static build still has SEO metadata.
-
-- **Nora Lindholm is fictional.** The email (`hello@example.com`), website (`example.com`), handle, studio address, metrics and career history are placeholders. Replace them before using this for a real person. The social tiles point at platform home pages rather than any real profile, so no third-party account is implied.
-- Project names (`ChromaGrid`, `PulseTimer`) and their numbers are sample data.
-- The portrait and the city map are original SVGs written for this template; there are no photographic assets.
-- The booking flow does not reserve anything: it opens a pre-filled email. Treat it as a request, not a confirmation.
-
-## Build history
-
-The first draft of this template was generated with a coding agent from a prompt copied from a commercial template gallery (VibeFather). That prompt is not in this repository: its licence does not allow redistribution, and the repository's [licensing policy](../../../docs/licensing.md) forbids committing it. The implementation under `src/` was written for this template, and no source, copy, screenshot or artwork from the gallery is bundled. `prompt.md` was written afterwards from the finished implementation. For these reasons `meta.json` declares the template as `inspired-by` the gallery page rather than `original`.
-
-After the first draft, the stack was moved to the current majors in this repository: Vite 8, React 19, TypeScript 7 and Tailwind CSS 4 (CSS-first `@theme` config), plus `lucide-react` 1.x. That migration replaced the removed brand icons with generic ones and removed the old PostCSS/Tailwind config files. `prompt.md` and `preview.webp` describe this final state.
-
-## Assets and credit
-
-- Fonts: Plus Jakarta Sans, Inter and JetBrains Mono via Fontsource (SIL Open Font License 1.1).
-- Icons: Lucide (`lucide-react`, ISC). No brand asset files are bundled.
-- Portrait, city map, favicon, web-audio module, vCard writer and print stylesheet are original code for this template.
-- Inspiration credit: the [VibeFather template page](https://vibefather.ai/t/tactile-bento-personal-card) is linked in the footer; nothing from it is bundled. The link is an inspiration credit, not a licence requirement.
-- `preview.webp` is a 1440×900 screenshot of the built page, generated with `npm run screenshot -- --slug tactile-bento-personal-card`.
+- Current brand concept (`Milo Sato`, fictional field recordist), visual system, layout,
+  soundscape synthesis engine, habitat presets, field log, portrait illustration and `prompt.md`
+  are original work in this MIT repository.
+- Icons: `lucide-react` (ISC). Fonts: Lora, Inter and JetBrains Mono via Fontsource (SIL OFL 1.1).
+  All ambient audio and interface click sounds are synthesized at runtime; no audio files or
+  third-party photographs are bundled.
+- Historical record: an earlier draft (created 2026-12-19, persona `Nora Lindholm`, Portland
+  designer) used a third-party commercial gallery prompt (`tactile-bento-personal-card` from
+  VibeFather, CC BY-NC 4.0) as inspiration and disclosed both `meta.source.url` and a
+  `Template by VibeFather` footer link. On 2026-12-25 the item was rebuilt from an original brief
+  into the field-recordist notebook: Nora Lindholm identity, Portland city map, ChromaGrid and
+  PulseTimer widgets, cobalt/tangerine palette, Plus Jakarta Sans font, mailto-only booking flow
+  and VibeFather footer credit were removed. `meta.source` is now `{ "type": "original" }`.
+  External links in the demo point only to IANA-reserved example domains or `mailto:`.
 
 ## Known limits
 
-- Client-rendered: content needs JavaScript; there is no SSR or static fallback.
-- "Book a chat" hands off to the visitor's mail client; if none is configured, nothing opens. No slot is actually held.
-- The `.vcf` is a local Blob download and the print sheet uses the browser's print dialog; both are browser-dependent.
-- Dragging chips is mouse/touch only; keyboard users move them with `Alt` + arrow keys.
-- Sound is muted by default and only initialises after the visitor opts in, so the first click after enabling can be inaudible on locked-down browsers.
+- Ambient soundscapes are procedural syntheses meant as interactive textures, not field
+  recordings themselves; browser autoplay policy requires a click before audio can start.
+- Clipboard copy requires a secure context (HTTPS or localhost); when blocked, the drawer still
+  shows the full selectable brief preview for manual copying.
+- In gallery hover-preview iframes (`sandbox="allow-scripts"` without `allow-same-origin`), audio
+  still unlocks on direct user clicks inside a pinned live preview; automatic preview stays silent.

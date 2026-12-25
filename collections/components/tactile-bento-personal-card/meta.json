@@ -2,20 +2,22 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "components",
   "slug": "tactile-bento-personal-card",
-  "title": "Tactile Bento Personal Card",
-  "description": "A tactile Bento-grid personal card and mini-resume with playable project widgets, a draggable skill playground, a live local clock, vCard download and an A4 print sheet.",
-    "i18n": {
-      "zh": {
-        "title": "触感 Bento 个人名片与迷你简历卡",
-        "description": "有触感的 Bento 网格个人卡片与迷你简历，包含可交互的项目小组件、可拖拽技能区、实时本地时钟、vCard 下载与 A4 打印页。"
-      }
-    },
+  "title": "Milo Sato — Field Recordist Bento Card",
+  "description": "A field-notebook bento card for a fictional field recordist with a live Web Audio nature mixer, habitat presets, draggable field kit tags, vCard download and an A4 field CV.",
+  "i18n": {
+    "zh": {
+      "title": "Milo Sato 田野录音师手账名片",
+      "description": "田野录音师主题的纸感手账 Bento 名片：Web Audio 实时合成自然声景调音台与频谱、一键采声预设、田野日志、vCard 下载与 A4 简历打印。"
+    }
+  },
   "category": "cards",
   "style": "tactile",
   "tags": [
     "personal-site",
     "portfolio",
     "bento",
+    "web-audio",
+    "field-recording",
     "interactive",
     "light"
   ],
@@ -30,8 +32,7 @@
     "DeepSeek Harness:deepseek-v4.1-flash"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/tactile-bento-personal-card"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

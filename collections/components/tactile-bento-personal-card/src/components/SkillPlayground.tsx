@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { GripVertical, MousePointer2, Sparkles } from 'lucide-react';
+import { GripVertical, MousePointer2, Tag } from 'lucide-react';
 import { content } from '../content';
 import { playSound } from '../sound';
 
@@ -72,11 +72,11 @@ export default function SkillPlayground() {
               }
             }}
             aria-label={`${item.name}, priority ${index + 1}. Activate to prioritize.`}
-            className={`group inline-flex cursor-grab select-none items-center gap-1.5 rounded-full border px-3.5 py-2.5 font-display text-[11px] font-bold shadow-[0_2px_0_rgba(20,22,27,0.07)] transition duration-200 hover:-translate-y-0.5 hover:-rotate-1 hover:shadow-md active:cursor-grabbing active:scale-95 ${item.className} ${dragging === index ? 'scale-95 opacity-35' : 'opacity-100'}`}
+            className={`group inline-flex cursor-grab select-none items-center gap-1.5 rounded-md border px-3 py-2 font-display text-[11px] font-bold shadow-[0_2px_0_rgba(20,22,27,0.07)] transition duration-200 hover:-translate-y-0.5 hover:-rotate-1 hover:shadow-md active:cursor-grabbing active:scale-95 ${item.className} ${dragging === index ? 'scale-95 opacity-35' : 'opacity-100'}`}
           >
             <GripVertical size={12} className="opacity-35 transition group-hover:opacity-70" />
             {item.name}
-            {index === 0 && <Sparkles size={11} className="ml-0.5" />}
+            {index === 0 && <Tag size={11} className="ml-0.5 text-moss" />}
           </button>
         ))}
       </div>
@@ -85,7 +85,7 @@ export default function SkillPlayground() {
         <span>{content.skills.hint}</span>
       </div>
       <div className="mt-5 flex items-start gap-3 rounded-control border border-dashed border-stone bg-canvas/70 p-3.5">
-        <span className="rounded-full bg-tangerine px-2 py-1 font-mono text-[8px] font-medium tracking-widest text-ink">{content.skills.nowLabel}</span>
+        <span className="rounded bg-ochre px-2 py-1 font-mono text-[8px] font-bold tracking-widest text-white">{content.skills.nowLabel}</span>
         <p className="text-[11px] leading-relaxed text-ink/60">{content.skills.nowText}</p>
       </div>
     </div>
