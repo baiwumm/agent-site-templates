@@ -1014,7 +1014,7 @@ export function renderCard(item, { locale, styleBase, relatedCountByStyle, relat
   const mediaHtml = canHover
     ? `<div class="template-card__stage">
                 ${mediaLink}
-                <button class="template-card__live-toggle" type="button" data-live-toggle aria-pressed="false" title="${escapeHtml(labels.live_toggle_off_title)}" data-title-off="${escapeHtml(labels.live_toggle_off_title)}" data-title-on="${escapeHtml(labels.live_toggle_on_title)}" data-frame-title="${escapeHtml(item.title)}">${escapeHtml(labels.live_toggle)}</button>
+                <button class="template-card__live-toggle" type="button" data-live-toggle aria-pressed="false" title="${escapeHtml(labels.live_toggle_off_title)}" data-title-off="${escapeHtml(labels.live_toggle_off_title)}" data-title-on="${escapeHtml(labels.live_toggle_on_title)}" data-frame-title="${escapeHtml(cardTitle)}">${escapeHtml(labels.live_toggle)}</button>
               </div>`
     : mediaLink;
 
@@ -1037,7 +1037,7 @@ export function renderCard(item, { locale, styleBase, relatedCountByStyle, relat
                 <div class="template-card__links">
                   <a href="${escapeHtml(demoHref)}" target="_blank" rel="noreferrer">${escapeHtml(labels.live)}</a>
                   <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.source)}<span class="sr-only"> (${escapeHtml(labels.new_window)})</span></a>
-                  <button class="card-prompt-open" type="button" data-prompt-open data-prompt-url="${escapeHtml(promptFetchUrl)}" data-prompt-github="${escapeHtml(item.promptUrl)}" data-prompt-title="${escapeHtml(item.title)}" aria-haspopup="dialog">${escapeHtml(labels.prompt)}<span class="sr-only"> — ${escapeHtml(item.title)}</span></button>
+                  <button class="card-prompt-open" type="button" data-prompt-open data-prompt-url="${escapeHtml(promptFetchUrl)}" data-prompt-github="${escapeHtml(item.promptUrl)}" data-prompt-title="${escapeHtml(cardTitle)}" aria-haspopup="dialog">${escapeHtml(labels.prompt)}<span class="sr-only"> — ${escapeHtml(cardTitle)}</span></button>
                   <button class="card-copy" type="button" data-copy-url="${escapeHtml(promptFetchUrl)}" data-label="${escapeHtml(labels.copy_prompt)}" data-copied-label="${escapeHtml(labels.copied)}" data-error-label="${escapeHtml(labels.copy_failed)}">${escapeHtml(labels.copy_prompt)}</button>${modelsHtml}
                 </div>${styleActions}
               </div>
