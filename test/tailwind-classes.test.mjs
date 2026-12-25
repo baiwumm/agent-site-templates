@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { validateTemplate } from '../scripts/lib/repo.mjs';
+import path from 'node:path';
+import { validateItem } from '../scripts/lib/repo.mjs';
 import {
   findNonCanonicalClasses,
   scanTemplateClasses,
@@ -72,11 +73,11 @@ test('scanning skips dependencies, build output and non-code files', () => {
     },
   });
 
-  const issues = scanTemplateClasses(root + '/scan-skip');
+  const issues = scanTemplateClasses(path.join(root, 'collections', 'templates', 'scan-skip'));
   assert.deepEqual(issues.map((issue) => issue.found), ['max-w-[210px]']);
 });
 
-test('validateTemplate rejects non-canonical classes with a replacement hint', () => {
+test('validateItem rejects non-canonical classes with a replacement hint', () => {
   const root = makeTemplatesDir();
   writeTemplate(root, 'bad-classes', {
     files: {
@@ -85,7 +86,7 @@ test('validateTemplate rejects non-canonical classes with a replacement hint', (
     },
   });
 
-  const result = validateTemplate('bad-classes', root);
+  const result = validateItem({ slug: 'bad-classes', baseDir: root });
   const errors = result.errors.join('\n');
 
   assert.match(errors, /non-canonical Tailwind class "max-w-\[210px\]".*use "max-w-52\.5"/);
@@ -94,7 +95,7 @@ test('validateTemplate rejects non-canonical classes with a replacement hint', (
   assert.match(errors, /src\/app\.css/);
 });
 
-test('validateTemplate accepts canonical classes', () => {
+test('validateItem accepts canonical classes', () => {
   const root = makeTemplatesDir();
   writeTemplate(root, 'good-classes', {
     files: {
@@ -102,6 +103,6 @@ test('validateTemplate accepts canonical classes', () => {
     },
   });
 
-  const result = validateTemplate('good-classes', root);
+  const result = validateItem({ slug: 'good-classes', baseDir: root });
   assert.deepEqual(result.errors, []);
 });

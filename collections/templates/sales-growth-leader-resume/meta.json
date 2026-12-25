@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../schema/template.schema.json",
+  "type": "templates",
+  "slug": "sales-growth-leader-resume",
+  "title": "Sales & Growth Leader Resume — Dual-Mode Executive CV",
+  "description": "An editorial executive resume with two modes: a revenue portfolio with GTM filters, quota and ARR charts and deal-playbook drawers, and an ATS-safe single-column print layout with copy actions.",
+  "category": "portfolio",
+  "style": "editorial",
+  "tags": [
+    "resume",
+    "cv",
+    "executive",
+    "sales",
+    "print",
+    "ats"
+  ],
+  "createdAt": "2026-12-22",
+  "stack": [
+    "vite",
+    "react",
+    "typescript",
+    "tailwindcss"
+  ],
+  "models": [
+    "ZCode:GLM-5.4"
+  ],
+  "source": {
+    "type": "inspired-by",
+    "url": "https://vibefather.ai/t/sales-growth-leader-resume"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "buildOutput": "dist"
+}

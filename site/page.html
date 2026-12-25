@@ -1,14 +1,14 @@
 <!doctype html>
 <!--
-  One template, rendered twice by scripts/build-site.mjs:
-  English at / and Chinese at /zh/. UI copy lives in site/locales/.
+  Shared page shell rendered by scripts/build-site.mjs for the home page and each
+  /<type>/ list page, in English and Chinese (/zh/...). Copy lives in site/locales/.
 -->
 <html lang="{{HTML_LANG}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{T_SEO_TITLE}}</title>
-    <meta name="description" content="{{T_SEO_DESCRIPTION}}" />
+    <title>{{PAGE_TITLE}}</title>
+    <meta name="description" content="{{PAGE_DESCRIPTION}}" />
     <meta name="theme-color" content="#f1eee6" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href="{{CANONICAL_URL}}" />
@@ -16,10 +16,10 @@
     <link rel="alternate" hreflang="zh-Hans" href="{{HREFLANG_ZH}}" />
     <link rel="alternate" hreflang="x-default" href="{{HREFLANG_DEFAULT}}" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="{{T_SEO_OG_TITLE}}" />
-    <meta property="og:description" content="{{T_SEO_OG_DESCRIPTION}}" />
+    <meta property="og:title" content="{{OG_TITLE}}" />
+    <meta property="og:description" content="{{OG_DESCRIPTION}}" />
     <meta property="og:url" content="{{CANONICAL_URL}}" />
-    <meta property="og:site_name" content="Agent Site Templates" />
+    <meta property="og:site_name" content="Vibe Kit" />
     <meta property="og:image" content="{{OG_IMAGE_URL}}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -27,21 +27,21 @@
     <meta property="og:locale" content="{{T_SEO_OG_LOCALE}}" />
     <meta property="og:locale:alternate" content="{{T_SEO_OG_LOCALE_ALT}}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{{T_SEO_TWITTER_TITLE}}" />
-    <meta name="twitter:description" content="{{T_SEO_TWITTER_DESCRIPTION}}" />
+    <meta name="twitter:title" content="{{OG_TITLE}}" />
+    <meta name="twitter:description" content="{{OG_DESCRIPTION}}" />
     <meta name="twitter:image" content="{{OG_IMAGE_URL}}" />
     <link
       rel="alternate"
       type="application/json"
-      href="{{ASSET_PREFIX}}templates.json"
-      title="Template catalog"
+      href="{{CATALOG_URL}}"
+      title="Vibe Kit catalog JSON"
     />
     <link rel="icon" href="{{ASSET_PREFIX}}favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="{{ASSET_PREFIX}}styles.css" />
     <script type="module" src="{{ASSET_PREFIX}}app.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#templates">{{T_SKIP}}</a>
+    <a class="skip-link" href="#main">{{T_SKIP}}</a>
 
     <header class="site-header">
       <div class="wrap site-header__inner">
@@ -52,8 +52,11 @@
           <span class="brand__name">{{T_BRAND_NAME}}</span>
         </a>
         <nav class="site-nav" aria-label="{{T_NAV_ARIA}}">
-          <a href="#templates">{{T_NAV_TEMPLATES}}</a>
-          <a href="#workflow">{{T_NAV_WORKFLOW}}</a>
+          <a href="{{NAV_TEMPLATES_URL}}"{{ACTIVE_TEMPLATES}}>{{T_NAV_TEMPLATES}}</a>
+          <a href="{{NAV_COMPONENTS_URL}}"{{ACTIVE_COMPONENTS}}>{{T_NAV_COMPONENTS}}</a>
+          <a href="{{NAV_MOTION_URL}}"{{ACTIVE_MOTION}}>{{T_NAV_MOTION}}</a>
+          <a href="{{NAV_STYLES_URL}}"{{ACTIVE_STYLES}}>{{T_NAV_STYLES}}</a>
+          <a href="{{NAV_WORKFLOW_URL}}">{{T_NAV_WORKFLOW}}</a>
           <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">{{T_NAV_DOCS}}</a>
           <a
             class="lang-switch"
@@ -66,127 +69,8 @@
       </div>
     </header>
 
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="wrap hero__inner">
-          <div class="hero__copy">
-            <p class="eyebrow">{{T_HERO_EYEBROW}}</p>
-            <h1 id="hero-title">{{T_HERO_TITLE_HTML}}</h1>
-            <p class="hero__lede">{{T_HERO_LEDE}}</p>
-            <div class="hero__actions">
-              <a class="button" href="#templates">{{T_HERO_BROWSE}}</a>
-              <a class="arrow-link" href="#workflow">{{T_HERO_HOW}} <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-
-          <aside class="spec-card" aria-label="{{T_HERO_REPO_ARIA}}">
-            <div class="spec-card__top">
-              <span>{{T_SPEC_REPO}}</span>
-              <span class="status-dot"><span aria-hidden="true"></span>{{T_STATUS_LIVE}}</span>
-            </div>
-            <dl class="spec-card__list">
-              <div>
-                <dt>{{T_SPEC_TEMPLATES}}</dt>
-                <dd>{{TEMPLATE_COUNT}}</dd>
-              </div>
-              <div>
-                <dt>{{T_SPEC_CATEGORIES}}</dt>
-                <dd>{{CATEGORY_COUNT}}</dd>
-              </div>
-              <div>
-                <dt>{{T_SPEC_LAST_UPDATE}}</dt>
-                <dd>{{LAST_UPDATED}}</dd>
-              </div>
-              <div>
-                <dt>{{T_SPEC_LICENSE}}</dt>
-                <dd>MIT</dd>
-              </div>
-            </dl>
-            <p class="spec-card__note">{{T_SPEC_NOTE}}</p>
-            <div class="spec-card__foot">{{T_SPEC_FOOT}}</div>
-          </aside>
-        </div>
-      </section>
-
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker__track">
-          <div class="ticker__group">
-            <span>{{T_TICKER_1}}</span>
-            <span>{{T_TICKER_2}}</span>
-            <span>{{T_TICKER_3}}</span>
-            <span>{{T_TICKER_4}}</span>
-            <span>{{T_TICKER_5}}</span>
-          </div>
-          <div class="ticker__group">
-            <span>{{T_TICKER_1}}</span>
-            <span>{{T_TICKER_2}}</span>
-            <span>{{T_TICKER_3}}</span>
-            <span>{{T_TICKER_4}}</span>
-            <span>{{T_TICKER_5}}</span>
-          </div>
-        </div>
-      </div>
-
-      <section class="section" id="templates" aria-labelledby="templates-title">
-        <div class="wrap">
-          <div class="section__head">
-            <div>
-              <p class="eyebrow">{{T_GALLERY_EYEBROW}}</p>
-              <h2 id="templates-title">{{T_GALLERY_TITLE}}</h2>
-            </div>
-            <p class="section__note">{{T_GALLERY_NOTE}}</p>
-          </div>
-          {{GALLERY_CONTENT}}
-        </div>
-      </section>
-
-      <section class="section section--ink" id="workflow" aria-labelledby="workflow-title">
-        <div class="wrap">
-          <div class="section__head">
-            <div>
-              <p class="eyebrow">{{T_WORKFLOW_EYEBROW}}</p>
-              <h2 id="workflow-title">{{T_WORKFLOW_TITLE}}</h2>
-            </div>
-            <p class="section__note">{{T_WORKFLOW_NOTE}}</p>
-          </div>
-
-          <ol class="steps">
-            <li class="step">
-              <span class="step__num">01</span>
-              <div class="step__content">
-                <h3>{{T_WORKFLOW_STEPS_1_TITLE}}</h3>
-                <p>{{T_WORKFLOW_STEPS_1_BODY}}</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="step__num">02</span>
-              <div class="step__content">
-                <h3>{{T_WORKFLOW_STEPS_2_TITLE}}</h3>
-                <p>{{T_WORKFLOW_STEPS_2_BODY}}</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="step__num">03</span>
-              <div class="step__content">
-                <h3>{{T_WORKFLOW_STEPS_3_TITLE}}</h3>
-                <p>{{T_WORKFLOW_STEPS_3_BODY}}</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="step__num">04</span>
-              <div class="step__content">
-                <h3>{{T_WORKFLOW_STEPS_4_TITLE}}</h3>
-                <p>{{T_WORKFLOW_STEPS_4_BODY}}</p>
-              </div>
-            </li>
-          </ol>
-
-          <div class="workflow__actions">
-            <a class="button button--light" href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">{{T_WORKFLOW_READ}}</a>
-            <a class="arrow-link arrow-link--light" href="{{AGENT_WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">{{T_WORKFLOW_AGENT}} <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </section>
+    <main id="main">
+{{PAGE_MAIN}}
     </main>
 
     <footer class="site-footer">

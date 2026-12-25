@@ -17,7 +17,7 @@ jobs:
   verify:
     name: Verify
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -32,7 +32,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            templates/*/package-lock.json
+            collections/*/*/package-lock.json
 
       - name: Install root tooling
         run: npm ci --no-audit --no-fund
@@ -56,7 +56,7 @@ jobs:
           fi
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
 
-      # Pull requests build and re-capture only the templates they touch, then run the
+      # Pull requests build and re-capture only the items they touch, then run the
       # render checks at 1440 / 768 / 390. A push to main builds the whole gallery and
       # render-checks every demo; only then does the deploy job publish _site/.
       - name: Verify affected templates

@@ -9,7 +9,7 @@ body:
         Use this form for improvements to the repository itself — the gallery, validation and build
         scripts, documentation, CI, or contribution process.
 
-        Want a **new website template**? Use the **Template idea** form instead.
+        Want a **new template, component, motion, or style**? Use the **Item idea** form instead.
         Describe the problem before the proposal; that makes the discussion much easier.
 
   - type: dropdown
@@ -64,5 +64,5 @@ body:
           required: true
         - label: This is one request, not several bundled together.
           required: true
-        - label: This is about the repository or gallery, not a request for a new template.
+        - label: This is about the repository or gallery, not a request for a new entry.
           required: true

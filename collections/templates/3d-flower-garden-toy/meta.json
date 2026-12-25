@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../schema/template.schema.json",
+  "type": "templates",
+  "slug": "3d-flower-garden-toy",
+  "title": "3D Flower Garden Toy",
+  "description": "A calming, plantable Three.js meadow with four procedural flower families, shared wind, keyboard controls, and clean PNG postcards.",
+  "category": "interactive",
+  "style": "playful",
+  "tags": [
+    "three-js",
+    "interactive",
+    "procedural",
+    "garden",
+    "calming"
+  ],
+  "createdAt": "2026-12-22",
+  "stack": [
+    "vite",
+    "typescript",
+    "three.js",
+    "css"
+  ],
+  "models": [
+    "Kimi:kimi-k3.1-pro"
+  ],
+  "source": {
+    "type": "inspired-by",
+    "url": "https://vibefather.ai/t/3d-flower-garden-toy"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "buildOutput": "dist"
+}

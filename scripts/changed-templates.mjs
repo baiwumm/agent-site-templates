@@ -4,19 +4,20 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { listTemplateDirs } from './lib/repo.mjs';
+import { ITEM_TYPES, listItemDirs } from './lib/repo.mjs';
 
 // A change to any of these can alter every built demo, so the whole gallery is rebuilt.
 const SHARED_BUILD_PREFIXES = ['scripts/', 'site/', 'schema/', '.github/workflows/'];
 const SHARED_BUILD_FILES = new Set(['package.json', 'package-lock.json']);
+const ITEM_PATH_RE = new RegExp(`^collections/(${ITEM_TYPES.join('|')})/([^/]+)/`);
 
 /**
  * Decides what CI has to build for a list of changed paths. Returns `{ mode: 'all' }`
- * for shared changes, otherwise `{ mode: 'changed', slugs }` for the affected templates
- * that still exist (a deleted template folder has nothing left to build).
+ * for shared changes, otherwise `{ mode: 'changed', slugs }` where `slugs` holds target
+ * ids (`<type>/<slug>`) for affected items that still exist on disk.
  */
-export function classifyChanges(paths, { existingSlugs }) {
-  const slugs = new Set();
+export function classifyChanges(paths, { existingIds }) {
+  const ids = new Set();
 
   for (const raw of paths) {
     const file = String(raw).replaceAll('\\', '/').trim();
@@ -26,14 +27,16 @@ export function classifyChanges(paths, { existingSlugs }) {
       return { mode: 'all', slugs: [] };
     }
 
-    const match = /^templates\/([^/]+)\//.exec(file);
+    const match = ITEM_PATH_RE.exec(file);
+    if (!match) continue;
 
-    if (match && existingSlugs.has(match[1])) {
-      slugs.add(match[1]);
+    const targetId = `${match[1]}/${match[2]}`;
+    if (existingIds.has(targetId)) {
+      ids.add(targetId);
     }
   }
 
-  return { mode: 'changed', slugs: [...slugs].sort() };
+  return { mode: 'changed', slugs: [...ids].sort() };
 }
 
 function main() {
@@ -54,7 +57,8 @@ function main() {
   }
 
   const paths = output.split(/\r?\n/).filter(Boolean);
-  const result = classifyChanges(paths, { existingSlugs: new Set(listTemplateDirs()) });
+  const existingIds = new Set(listItemDirs().map((item) => item.id));
+  const result = classifyChanges(paths, { existingIds });
 
   console.log(result.mode === 'all' ? 'all' : result.slugs.join(' '));
 }

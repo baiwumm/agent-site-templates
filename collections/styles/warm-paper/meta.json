@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../schema/template.schema.json",
+  "type": "styles",
+  "slug": "warm-paper",
+  "title": "Warm Paper Editorial — Tactile Print & Craft System",
+  "description": "A warm editorial paper design system with archival cream surfaces, terracotta and olive accents, literary serif headings, and exportable DESIGN.md and tokens.",
+  "style": "warm-paper",
+  "tags": ["warm", "paper", "editorial", "serif", "print", "design-system"],
+  "createdAt": "2026-12-25",
+  "stack": ["html", "css", "javascript", "design-tokens"],
+  "models": ["WorkBuddy:Kimi K3.2 Flash"],
+  "source": {
+    "type": "original"
+  },
+  "license": "MIT",
+  "entry": "index.html",
+  "preview": "preview.webp"
+}

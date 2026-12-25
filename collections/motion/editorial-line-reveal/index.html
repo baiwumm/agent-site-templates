@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Typographic mask-reveal motion with staggered line timing, custom text editing, and easing presets." />
+    <meta name="theme-color" content="#f6f3ec" />
+    <title>Atelier Mask — Editorial Line Reveal Motion</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="sheet">
+      <header class="masthead">
+        <span class="masthead__brand">Atelier Mask</span>
+        <span class="masthead__meta">Kinetic typography · Motion 02</span>
+        <span class="masthead__meta" id="status-readout">Revealed</span>
+      </header>
+
+      <main class="layout">
+        <section class="stage" aria-labelledby="stage-heading">
+          <div class="stage__top">
+            <span class="mono-tag">ISSUE N° 042 — MOTION SPECIMEN</span>
+            <button id="grid-toggle" class="text-button" type="button" aria-pressed="false">Grid overlay</button>
+          </div>
+
+          <div class="stage__grid-overlay" id="grid-overlay" aria-hidden="true"></div>
+
+          <div class="stage__center">
+            <p class="kicker reveal-fade" data-reveal-item>Motion in typography</p>
+            <h2 id="stage-heading" class="sr-only">Animated headline preview</h2>
+            <div id="headline-lines" class="headline" aria-live="polite"></div>
+            <div class="rule-line" data-rule-line aria-hidden="true"></div>
+            <p class="caption reveal-fade" data-reveal-item>
+              Lines rise from behind an overflow mask with a <code>0.16, 1, 0.3, 1</code> easing curve.
+            </p>
+          </div>
+        </section>
+
+        <aside class="panel" aria-label="Motion controls">
+          <div class="panel__block">
+            <p class="panel__label">Copy preset</p>
+            <div class="preset-buttons" role="group" aria-label="Headline copy preset">
+              <button class="chip is-active" type="button" data-copy-preset="launch" aria-pressed="true">Launch</button>
+              <button class="chip" type="button" data-copy-preset="quote" aria-pressed="false">Quote</button>
+              <button class="chip" type="button" data-copy-preset="studio" aria-pressed="false">Studio</button>
+            </div>
+            <label class="field-label" for="custom-lines">Lines (one per line, max 4)</label>
+            <textarea id="custom-lines" rows="3" maxlength="180" spellcheck="false"></textarea>
+          </div>
+
+          <div class="panel__block">
+            <p class="panel__label">Timing</p>
+            <label class="range-row" for="stagger-range">
+              <span>Stagger</span>
+              <input id="stagger-range" type="range" min="0" max="180" step="10" value="80" />
+              <output id="stagger-value" for="stagger-range">80ms</output>
+            </label>
+            <label class="range-row" for="duration-range">
+              <span>Duration</span>
+              <input id="duration-range" type="range" min="350" max="1600" step="50" value="900" />
+              <output id="duration-value" for="duration-range">900ms</output>
+            </label>
+          </div>
+
+          <div class="panel__block">
+            <p class="panel__label">Curve</p>
+            <div class="preset-buttons" role="group" aria-label="Easing curve">
+              <button class="chip is-active" type="button" data-curve="silk" aria-pressed="true">Silk</button>
+              <button class="chip" type="button" data-curve="snap" aria-pressed="false">Snap</button>
+              <button class="chip" type="button" data-curve="linear-soft" aria-pressed="false">Soft</button>
+            </div>
+          </div>
+
+          <button id="replay-button" class="replay-button" type="button">
+            Replay reveal <span aria-hidden="true">↺</span>
+          </button>
+        </aside>
+      </main>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

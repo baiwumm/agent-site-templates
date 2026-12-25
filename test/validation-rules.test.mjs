@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { readImageSize } from '../scripts/lib/image-size.mjs';
-import { validateRepository, validateTemplate } from '../scripts/lib/repo.mjs';
+import { validateItem, validateRepository } from '../scripts/lib/repo.mjs';
 import { SHOWCASE_END, SHOWCASE_START, renderShowcase } from '../scripts/lib/readme-index.mjs';
 import { makeTemplatesDir, pngBytes, writeTemplate } from './helpers.mjs';
 
-function errorsFor(templatesDir, slug) {
-  return validateTemplate(slug, templatesDir).errors;
+function errorsFor(repoRoot, slug, type = 'templates') {
+  return validateItem({ type, slug, baseDir: repoRoot }).errors;
 }
 
 function box(type, payload) {
@@ -99,62 +99,62 @@ test('readImageSize returns null for unknown data', () => {
 });
 
 test('a preview that is not 1440×900 fails validation', () => {
-  const templatesDir = makeTemplatesDir();
-  writeTemplate(templatesDir, 'wrong-size', { files: { 'preview.png': pngBytes(1280, 720) } });
-  assert.match(errorsFor(templatesDir, 'wrong-size').join('\n'), /must be 1440×900 \(found 1280×720\)/);
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'wrong-size', { files: { 'preview.png': pngBytes(1280, 720) } });
+  assert.match(errorsFor(repoRoot, 'wrong-size').join('\n'), /must be 1440×900 \(found 1280×720\)/);
 });
 
 test('an unreadable preview header only warns', () => {
-  const templatesDir = makeTemplatesDir();
-  writeTemplate(templatesDir, 'unreadable-preview', {
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'unreadable-preview', {
     files: { 'preview.png': Buffer.from('this header cannot be parsed') },
   });
-  const result = validateTemplate('unreadable-preview', templatesDir);
+  const result = validateItem({ slug: 'unreadable-preview', baseDir: repoRoot });
   assert.deepEqual(result.errors, []);
   assert.match(result.warnings.join('\n'), /could not read the dimensions/);
 });
 
 test('tokens and private keys in template text fail validation without echoing the value', () => {
-  const templatesDir = makeTemplatesDir();
+  const repoRoot = makeTemplatesDir();
   const token = 'ghp_0123456789abcdefghij0123456789abcdef';
-  writeTemplate(templatesDir, 'leaky', {
+  writeTemplate(repoRoot, 'leaky', {
     files: {
       'src/leak.ts': `export const token = '${token}';\nexport const key = 'AKIAIOSFODNN7EXAMPLE';\n`,
     },
   });
 
-  const errors = errorsFor(templatesDir, 'leaky');
+  const errors = errorsFor(repoRoot, 'leaky');
   assert.match(errors.join('\n'), /possible GitHub token in src\/leak\.ts:1/);
   assert.match(errors.join('\n'), /possible AWS access key in src\/leak\.ts:2/);
   assert.ok(!errors.join('\n').includes(token), 'the finding must not repeat the secret');
 });
 
 test('local absolute paths and .env files fail validation', () => {
-  const templatesDir = makeTemplatesDir();
-  writeTemplate(templatesDir, 'absolute-paths', {
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'absolute-paths', {
     files: {
       'src/path.ts': "export const win = 'C:\\\\Users\\\\alice\\\\project';\nexport const mac = '/Users/alice/project/app';\n",
       '.env': 'SECRET_VALUE=1\n',
     },
   });
 
-  const errors = errorsFor(templatesDir, 'absolute-paths').join('\n');
+  const errors = errorsFor(repoRoot, 'absolute-paths').join('\n');
   assert.match(errors, /local Windows user path in src\/path\.ts:1/);
   assert.match(errors, /local home directory path in src\/path\.ts:2/);
   assert.match(errors, /\.env file must not be committed: \.env/);
 });
 
 test('a public URL that happens to contain /home/ is not flagged', () => {
-  const templatesDir = makeTemplatesDir();
-  writeTemplate(templatesDir, 'public-url', {
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'public-url', {
     files: { 'src/link.ts': "export const url = 'https://example.com/home/alice/docs';\n" },
   });
-  assert.deepEqual(errorsFor(templatesDir, 'public-url'), []);
+  assert.deepEqual(errorsFor(repoRoot, 'public-url'), []);
 });
 
 test('build output and lockfiles are not scanned for content', () => {
-  const templatesDir = makeTemplatesDir();
-  writeTemplate(templatesDir, 'built-noise', {
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'built-noise', {
     meta: { buildOutput: 'dist', stack: ['vite'] },
     files: {
       'package.json': '{"name":"fixture","private":true,"scripts":{"build":"true"}}\n',
@@ -162,53 +162,50 @@ test('build output and lockfiles are not scanned for content', () => {
       'dist/app.js': "const t = 'ghp_0123456789abcdefghij0123456789abcdef';\n",
     },
   });
-  assert.deepEqual(errorsFor(templatesDir, 'built-noise'), []);
+  assert.deepEqual(errorsFor(repoRoot, 'built-noise'), []);
 });
 
 test('templates with a non-MIT license need a LICENSE file', () => {
-  const templatesDir = makeTemplatesDir();
-  writeTemplate(templatesDir, 'apache-without-text', { meta: { license: 'Apache-2.0' } });
-  assert.match(errorsFor(templatesDir, 'apache-without-text').join('\n'), /must include a LICENSE file/);
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'apache-without-text', { meta: { license: 'Apache-2.0' } });
+  assert.match(errorsFor(repoRoot, 'apache-without-text').join('\n'), /must include a LICENSE file/);
 
-  writeTemplate(templatesDir, 'apache-with-text', {
+  writeTemplate(repoRoot, 'apache-with-text', {
     meta: { license: 'Apache-2.0' },
     files: { 'LICENSE': 'Apache License, Version 2.0. See https://www.apache.org/licenses/LICENSE-2.0\n' },
   });
-  assert.deepEqual(errorsFor(templatesDir, 'apache-with-text'), []);
+  assert.deepEqual(errorsFor(repoRoot, 'apache-with-text'), []);
 });
 
-test('README showcase check never requires or scans per-template table rows', () => {
+test('README showcase check never requires or scans per-item table rows', () => {
   const root = makeTemplatesDir();
-  const baseDir = path.join(root, 'templates');
-  mkdirSync(baseDir, { recursive: true });
-  writeTemplate(baseDir, 'listed-template');
+  writeTemplate(root, 'listed-template');
 
-  const records = validateRepository({ baseDir, checkReadmeIndex: false }).results.map(
+  const records = validateRepository({ baseDir: root, checkReadmeIndex: false }).results.map(
     (result) => result.meta,
   );
   const readme = (locale) =>
-    `${SHOWCASE_START}\n${renderShowcase(records, locale)}\n${SHOWCASE_END}\n\nSee [notes](templates/ghost-template/).\n`;
+    `${SHOWCASE_START}\n${renderShowcase(records, locale)}\n${SHOWCASE_END}\n\nSee [notes](collections/ghost/x/).\n`;
   writeFileSync(path.join(root, 'README.md'), readme('en'));
   writeFileSync(path.join(root, 'README.zh-CN.md'), readme('zh'));
-  assert.deepEqual(validateRepository({ baseDir, readmeDir: root, checkReadmeIndex: true }).errors, []);
+  assert.deepEqual(validateRepository({ baseDir: root, readmeDir: root, checkReadmeIndex: true }).errors, []);
 
-  // Only stale showcase counts fail; links to non-existent template folders do not.
-  writeTemplate(baseDir, 'second-template');
-  const stale = validateRepository({ baseDir, readmeDir: root, checkReadmeIndex: true });
+  writeTemplate(root, 'second-template');
+  const stale = validateRepository({ baseDir: root, readmeDir: root, checkReadmeIndex: true });
   assert.match(stale.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
 });
 
 test('models is optional and accepts initial-build host:model entries', () => {
-  const templatesDir = makeTemplatesDir();
-  writeTemplate(templatesDir, 'no-models');
-  assert.deepEqual(errorsFor(templatesDir, 'no-models'), []);
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'no-models');
+  assert.deepEqual(errorsFor(repoRoot, 'no-models'), []);
 
-  writeTemplate(templatesDir, 'single-model', {
+  writeTemplate(repoRoot, 'single-model', {
     meta: { models: ['ZCode:GLM-5.4'] },
   });
-  assert.deepEqual(errorsFor(templatesDir, 'single-model'), []);
+  assert.deepEqual(errorsFor(repoRoot, 'single-model'), []);
 
-  writeTemplate(templatesDir, 'multi-model', {
+  writeTemplate(repoRoot, 'multi-model', {
     meta: {
       models: [
         'DeepSeek Harness:loomy/deepseek-v4.1-flash-1214',
@@ -216,11 +213,11 @@ test('models is optional and accepts initial-build host:model entries', () => {
       ],
     },
   });
-  assert.deepEqual(errorsFor(templatesDir, 'multi-model'), []);
+  assert.deepEqual(errorsFor(repoRoot, 'multi-model'), []);
 });
 
 test('models rejects wrong shapes, bad host:model format, and duplicates', () => {
-  const templatesDir = makeTemplatesDir();
+  const repoRoot = makeTemplatesDir();
   const cases = [
     ['models-not-array', 'ZCode:GLM-5.4', /"models" is required and must be an array/],
     ['models-empty', [], /"models" must contain 1–8 items/],
@@ -238,8 +235,8 @@ test('models rejects wrong shapes, bad host:model format, and duplicates', () =>
   ];
 
   for (const [slug, models, expected] of cases) {
-    writeTemplate(templatesDir, slug, { meta: { models } });
-    const errors = errorsFor(templatesDir, slug).join('\n');
+    writeTemplate(repoRoot, slug, { meta: { models } });
+    const errors = errorsFor(repoRoot, slug).join('\n');
     assert.match(errors, expected, `${slug} should fail validation: ${errors}`);
   }
 });
@@ -260,17 +257,14 @@ test('setup:hooks installs a LF pre-commit hook, refuses foreign hooks, and clea
     assert.ok(installed.includes('agent-site-templates pre-commit'));
     assert.ok(installed.includes('node scripts/validate.mjs'));
 
-    // Idempotent re-install over our own hook succeeds.
     execFileSync(process.execPath, [installerPath, '--dir', customHooks], { cwd: rootDir, stdio: 'pipe' });
 
-    // A foreign pre-commit hook is never overwritten without --force.
     writeFileSync(hookPath, '#!/bin/sh\necho custom\n', 'utf8');
     assert.throws(() => {
       execFileSync(process.execPath, [installerPath, '--dir', customHooks], { cwd: rootDir, stdio: 'pipe' });
     });
     assert.equal(readFileSync(hookPath, 'utf8'), '#!/bin/sh\necho custom\n');
 
-    // Repo-tracked hook template itself stays LF with the shebang first.
     const tracked = readFileSync(path.join(rootDir, 'scripts', 'git-hooks', 'pre-commit'), 'utf8');
     assert.ok(tracked.startsWith('#!/bin/sh\n') && !tracked.includes('\r'));
   } finally {

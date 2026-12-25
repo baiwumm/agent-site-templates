@@ -1,15 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/baiwumm/agent-site-templates/main/schema/template.schema.json",
-  "title": "Agent Site Templates template metadata",
-  "description": "Metadata for templates/<slug>/meta.json.",
+  "$id": "https://raw.githubusercontent.com/baiwumm/vibe-kit/main/schema/template.schema.json",
+  "title": "Vibe Kit item metadata",
+  "description": "Metadata for collections/<type>/<slug>/meta.json, where type is templates, components, motion, or styles.",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "type",
     "slug",
     "title",
     "description",
-    "category",
+    "style",
     "tags",
     "createdAt",
     "stack",
@@ -22,6 +23,10 @@
     "$schema": {
       "type": "string",
       "minLength": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": ["templates", "components", "motion", "styles"]
     },
     "slug": {
       "type": "string",
@@ -39,16 +44,11 @@
     },
     "category": {
       "type": "string",
-      "enum": [
-        "landing-page",
-        "portfolio",
-        "saas",
-        "dashboard",
-        "ecommerce",
-        "presentation",
-        "blog",
-        "interactive"
-      ]
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "style": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "tags": {
       "type": "array",
@@ -200,6 +200,77 @@
       "type": "boolean"
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "required": ["type"],
+        "properties": { "type": { "const": "templates" } }
+      },
+      "then": {
+        "required": ["category"],
+        "properties": {
+          "category": {
+            "enum": [
+              "landing-page",
+              "portfolio",
+              "saas",
+              "dashboard",
+              "ecommerce",
+              "presentation",
+              "blog",
+              "interactive"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["type"],
+        "properties": { "type": { "const": "components" } }
+      },
+      "then": {
+        "required": ["category"],
+        "properties": {
+          "category": {
+            "enum": [
+              "cards",
+              "forms",
+              "navigation",
+              "overlays",
+              "feedback",
+              "data-display",
+              "buttons",
+              "widgets"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["type"],
+        "properties": { "type": { "const": "motion" } }
+      },
+      "then": {
+        "required": ["category"],
+        "properties": {
+          "category": {
+            "enum": [
+              "text",
+              "transition",
+              "shader",
+              "scroll",
+              "data-viz",
+              "loader",
+              "hover",
+              "intro"
+            ]
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "safePath": {
       "type": "string",
