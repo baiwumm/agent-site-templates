@@ -10,6 +10,16 @@ export default {
     motion: '动效',
     styles: '风格',
   },
+  styleLabels: {
+    aurora: '极光',
+    editorial: '编辑风',
+    isometric: '等距',
+    minimal: '极简',
+    playful: '趣味',
+    swiss: '瑞士风',
+    tactile: '触感',
+    'warm-paper': '暖纸',
+  },
   messages: {
     seo: {
       title: 'Vibe Kit — 由 AI Agent 构建的模板、组件、动效与设计风格库',

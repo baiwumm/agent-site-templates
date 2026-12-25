@@ -29,7 +29,7 @@ flowchart LR
    - `type`：`templates` / `components` / `motion` / `styles`（决定目录与 URL 第一段）。
    - `slug`：小写 kebab-case，全站唯一，确定后不要随意改。
    - `category`：该类型下的子分类（见 `docs/template-spec.md`；`styles` 可不填）。
-   - `style`：主风格标签（如 `swiss`、`minimal`、`warm-paper`；`styles` 默认等于 slug）。
+   - `style`：主风格标签（如 `swiss`、`minimal`、`warm-paper`；`styles` 默认等于 slug；新风格在 `site/locales/zh.mjs` 的 `styleLabels` 补中文展示名）。
    - 目标用户、范围、关键交互、移动端行为、素材来源与许可证。
 2. 选型建议：
    - 完整一页/多区块网站 → `templates`（保留原 8 个业务场景分类）。

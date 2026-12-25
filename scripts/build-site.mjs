@@ -570,7 +570,7 @@ function renderHomeMain(items, { locale, homeBase, latestDate }) {
             <a class="style-tile" href="${homeBase}styles/?style=${encodeURIComponent(entry.slug)}">
               <div class="style-tile__swatches">${swatches}</div>
               <div class="style-tile__head">
-                <span class="style-tile__name">${escapeHtml(humanizeSlug(entry.slug))}</span>
+                <span class="style-tile__name">${escapeHtml(styleLabel(locale, entry.slug))}</span>
                 <span aria-hidden="true">→</span>
               </div>
               <div class="style-tile__meta">${escapeHtml(m.styleExplore.count.replace('{count}', String(entry.count)))}</div>
@@ -817,8 +817,8 @@ function renderGallery(items, { galleryId, locale, kind, filterItems = items, re
   if (kind === 'style-index') {
     const styleCounts = countStyles(filterItems);
     const options = [...styleCounts.entries()]
-      .sort(([a], [b]) => humanizeSlug(a).localeCompare(humanizeSlug(b), 'en'))
-      .map(([slug, count]) => ({ value: slug, label: humanizeSlug(slug), count }));
+      .sort(([a], [b]) => styleLabel(locale, a).localeCompare(styleLabel(locale, b), locale.dateLocale))
+      .map(([slug, count]) => ({ value: slug, label: styleLabel(locale, slug), count }));
 
     categoryFilterHtml = renderFilterGroup(
       [{ value: 'all', label: labels.all, count: filterItems.length }, ...options],
@@ -829,13 +829,13 @@ function renderGallery(items, { galleryId, locale, kind, filterItems = items, re
 
   if (kind === 'home' || kind === 'templates' || kind === 'components' || kind === 'motion') {
     const styles = [...new Set(filterItems.map((item) => item.styleTag).filter(Boolean))].sort((a, b) =>
-      humanizeSlug(a).localeCompare(humanizeSlug(b), 'en'),
+      styleLabel(locale, a).localeCompare(styleLabel(locale, b), locale.dateLocale),
     );
     if (styles.length > 0) {
       const uid = `${galleryId}-style`;
       const options = [
         { value: 'all', label: labels.all_styles },
-        ...styles.map((slug) => ({ value: slug, label: humanizeSlug(slug) })),
+        ...styles.map((slug) => ({ value: slug, label: styleLabel(locale, slug) })),
       ];
       const optionHtml = options
         .map(
@@ -945,7 +945,7 @@ function renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalle
     item.type,
     locale.typeLabels[item.type],
     item.styleTag,
-    humanizeSlug(item.styleTag ?? ''),
+    styleLabel(locale, item.styleTag ?? ''),
     ...item.tags,
     ...item.stack,
     ...models,
@@ -957,7 +957,7 @@ function renderCard(item, { locale, styleBase, relatedCountByStyle, relatedGalle
     .toLowerCase();
 
   const styleHref = item.styleTag
-    ? `<a class="pill pill--style" href="${escapeHtml(styleBase)}?style=${encodeURIComponent(item.styleTag)}">${escapeHtml(humanizeSlug(item.styleTag))}</a>`
+    ? `<a class="pill pill--style" href="${escapeHtml(styleBase)}?style=${encodeURIComponent(item.styleTag)}">${escapeHtml(styleLabel(locale, item.styleTag))}</a>`
     : '';
 
   const styleActions =
@@ -1051,6 +1051,11 @@ function hashString(value) {
     hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
   }
   return hash;
+}
+
+function styleLabel(locale, slug) {
+  if (!slug) return '';
+  return locale.styleLabels?.[slug] ?? humanizeSlug(slug);
 }
 
 function humanizeSlug(slug) {

@@ -10,6 +10,16 @@ export default {
     motion: 'Motion',
     styles: 'Styles',
   },
+  styleLabels: {
+    aurora: 'Aurora',
+    editorial: 'Editorial',
+    isometric: 'Isometric',
+    minimal: 'Minimal',
+    playful: 'Playful',
+    swiss: 'Swiss',
+    tactile: 'Tactile',
+    'warm-paper': 'Warm Paper',
+  },
   messages: {
     seo: {
       title: 'Vibe Kit — Templates, components, motion & styles built with AI agents',
