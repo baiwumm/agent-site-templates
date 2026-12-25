@@ -128,7 +128,8 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 
 构建生成的 `_site` 包含：
 - 首页 `/`（中文默认）与 `/en/`（英文）：四形态入口卡、全库混合筛选（形态 Tab + 风格下拉 + 搜索）、风格色卡探索、一键复制 Prompt（按需 fetch `/prompts/<type>/<slug>.md`）。
-- 分类列表页 `/<type>/` 与 `/en/<type>/`：各类型专属子分类与风格筛选；组件和动效卡片悬停延迟 420ms 懒加载 iframe 实时预览（`pointer-events: none`，移出即销毁）。
+- 分类列表页 `/<type>/` 与 `/en/<type>/`：各类型专属子分类与风格筛选；组件和动效卡片悬停延迟 420ms 懒加载非交互 iframe 预览（`pointer-events: none`，移出即销毁），或点击左下角「实时试玩」开关锁定可交互 iframe（`pointer-events: auto`，`aria-pressed` 状态，支持键盘/触屏与 reduced-motion 环境，`Esc` 或再次点击退出，单实例锁定，滚出视口/切后台/被筛选隐藏时卸载并复位；始终 `sandbox="allow-scripts"` 且不带 `allow-same-origin`）。
+- 所有条目卡片的 `Prompt` 按钮打开右侧 `<dialog>` 预览抽屉（`/prompts/<type>/<slug>.md` 按需拉取并复用 `promptCache`；`site/prompt-markdown.js` 纯数据解析 + `textContent` DOM 渲染防 XSS；结构化阅读/原文切换、复制全文复用 `[data-copy-url]` 保焦点逻辑、下载 `.md` 与 GitHub 外链；原生 modal 焦点圈定与关闭归还焦点）。本地预览服务器与 GitHub Pages 一致返回 `Access-Control-Allow-Origin: *`，保证无 `allow-same-origin` 的沙箱 iframe 能通过 CORS 加载模块脚本和样式表。
 - `/styles/` 专属「跨形态风格索引」：每张风格卡提供复制 `DESIGN.md`、下载 `tokens.json` 和按 `data-target-gallery` 筛选同风格作品；支持 `?style=<slug>` 直达。
 - `catalog.json`（全量含 `type`）与兼容文件 `templates.json`，`sitemap.xml` 收录全部列表页和演示页。
 - 按项目决策**不生成旧 URL 跳转页**；404 页引导用户到四个新分类入口。

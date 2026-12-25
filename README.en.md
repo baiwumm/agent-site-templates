@@ -58,7 +58,8 @@ Three orthogonal metadata dimensions keep the taxonomy clean as it grows:
 
 - **Home** (`/` in Chinese, `/en/` in English): four type portals, featured & latest mixed gallery, and a style-palette explorer.
 - **Category list pages** (`/templates/`, `/components/`, `/motion/`, `/styles/`, plus `/en/...`): dedicated sub-category and style filters, search, model badges, and **one-click Copy Prompt** on every card.
-- **Live hover previews**: hovering a component or motion card loads its real demo in a lazy iframe preview.
+- **Prompt preview drawer**: clicking a card's `Prompt` button opens a right-side drawer with a formatted reading view and raw Markdown view, line/character counts, copy-all, and `prompt.md` download (`Esc` to close, focus trapped and restored on close).
+- **Hover & live-play previews**: hovering a component or motion card loads a non-interactive sandboxed iframe preview that unloads on pointer leave. Clicking the bottom-left **Live play** pill pins an interactive live preview inside the card (works with keyboard and touch, `Esc` exits, at most one pinned at a time, auto-unloads off-screen or when the tab is hidden, always `sandbox="allow-scripts"` without `allow-same-origin`).
 - **Style directory** (`/styles/`): copy `DESIGN.md`, download `tokens.json`, and filter matching templates, components, and motion across the library.
 - **Machine-readable catalog**: [`catalog.json`](https://vibe.baiwumm.com/catalog.json) (`templates.json` is kept as a compatibility alias carrying the same entries with their `type` field).
 

@@ -210,6 +210,9 @@ test('renderCard uses i18n.zh on Chinese pages, root copy on English pages, and 
   assert.match(zhHtml, /<p class="template-card__desc">中文卡片描述，用于测试双语搜索索引与展示优先级。<\/p>/);
   assert.doesNotMatch(zhHtml, /<p class="template-card__desc">English fallback/);
   assert.ok(zhHtml.includes('中文卡片描述') && zhHtml.includes('english product title'), 'data-search must contain both zh and en copy');
+  assert.match(zhHtml, /data-prompt-title="中文产品标题"/);
+  assert.match(zhHtml, /data-frame-title="中文产品标题"/);
+  assert.match(zhHtml, /data-live-toggle/);
 
   const enHtml = renderCard(baseItem, { locale: enLocale, styleBase: '/en/' });
   assert.match(enHtml, /<a [^>]*>English Product Title<\/a>/);
