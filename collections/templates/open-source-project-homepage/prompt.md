@@ -13,8 +13,18 @@ A one-page homepage for a small open-source library that answers "what is this?"
 it?" on the first screen, then lets a visitor check the proof, the people, the docs, the funding and
 the release history without leaving the page. No sign-up flow, no carousel, no video, no second page.
 
-The demo is filled with a real MIT-licensed library (`theme-switch-animation`) so the code samples
-and API names are accurate; any figure that is not publicly verifiable is labelled `(sample)`.
+The demo is filled with a fictional sample library (`veil-toggle`, `npm i veil-toggle`) so the page
+is internally consistent without pointing at any real author's package, repository or docs site.
+Its API shape is a View Transition theme-switch mask library: imports from `'veil-toggle/react'`,
+`'veil-toggle/vue'`, `'veil-toggle/svelte'`, `'veil-toggle/nuxt'` exporting `useThemeAnimation` or
+`createThemeAnimation` (Svelte action) plus `ThemeAnimationType` (`RIPPLE`, `CIRCLE`); five code tabs
+(React, Vue, Svelte, Nuxt, Next.js) show a button toggle with 750ms duration and typed output comments.
+Centralise URLs in `src/lib/brand.ts` and point `repoUrl` / `npmUrl` to `https://example.com`,
+`issuesUrl` to `https://example.org` and `docsUrl` to `https://example.net` (IANA-reserved root URLs
+only — subpaths on these hosts return 404). All eight maintainers are fictional (first entry
+`{ initials: 'AR', name: 'Alex Rowan', role: 'creator, keeps the masks honest' }`, followed by seven
+other invented names/roles) and the note above them reads "All eight maintainers are fictional
+placeholders — swap them in src/content.ts.". Star counts and weekly downloads are labelled `(sample)`.
 
 ## Reader and tone
 
@@ -96,8 +106,8 @@ the page must read and behave identically without them.
 - React 19 + TypeScript + Vite + Tailwind CSS 4 + Motion; `lucide-react` for interface icons,
   hand-drawn SVG for brand and framework marks. No official brand files.
 - Client-rendered by design: content needs JavaScript, there is no SSR.
-- The demo is served at `/<slug>` on the site root, so Vite uses `base: './'` and every local asset
-  path is relative.
+- The demo is served from `/<type>/<slug>/` on the gallery host, so Vite uses `base: './'` and every
+  local asset path is relative.
 - Assets are original or permissively licensed; nothing is copied from a reference site.
 - `npm run validate` and `npm run build` must pass at the repository root.
 

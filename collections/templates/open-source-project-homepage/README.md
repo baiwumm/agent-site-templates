@@ -2,7 +2,7 @@
 
 A light, animated homepage for a small open-source library. It is built around one idea: the install command types itself, the code sample is the hero, and every number is framed as a fact you can check.
 
-The demo fills the page with **theme-switch-animation**, a real MIT-licensed library that animates theme changes with View Transition masks. Facts in the page (export paths, option names, animation types, browser support) match that project; the star and download figures are labelled as samples.
+The demo fills the page with **veil-toggle**, a fictional sample library for animating theme changes with View Transition masks. Package name, import paths and maintainers are illustrative placeholders, so reusing the template never sends visitors to a real author's repository, docs or npm package; the star and download figures are labelled as samples.
 
 ## What it is for
 
@@ -55,12 +55,12 @@ npm run preview   # serve _site/
 
 ## Content and placeholders
 
-All copy lives in `src/content.ts`.
+All copy lives in `src/content.ts`; shared destination URLs live in `src/lib/brand.ts`.
 
 - Figures marked `(sample)` in the counters, the star chip and the footer note are placeholders. Replace them or remove them before publishing.
-- The first maintainer is the library's author (`baiwumm`); the other seven are fictional placeholders. Swap them in `src/content.ts` or delete `#humans`.
+- All eight maintainers are fictional placeholders (first slot `Alex Rowan`). Swap them in `src/content.ts` or delete `#humans`.
 - The changelog entries are illustrative semver notes.
-- Links point at the real `theme-switch-animation` repository, docs, npm page and issues. The footer
+- External links (repository, issues, docs, npm) point to IANA-reserved placeholder root URLs (`https://example.com`, `https://example.org`, `https://example.net`) instead of a real project. The footer
   link to VibeFather is an inspiration credit, not a licence requirement; see "Build history".
 
 ## Build history
@@ -79,7 +79,7 @@ reasons `meta.json` declares the template as `inspired-by` the gallery page rath
 - Icons: Lucide (`lucide-react`, ISC).
 - Framework marks: hand-drawn monochrome simplifications of the React, Vue, Svelte, Nuxt and Next.js marks (`src/components/FrameworkGlyphs.tsx`). These marks are trademarks of their respective projects; no official brand asset files are bundled.
 - The bracket mark and footer glyphs are drawn for this template; no logo files were copied.
-- Facts about the featured library come from its MIT-licensed source and docs. No code, layout, copy or artwork from that project is reproduced here.
+- The featured library (`veil-toggle`) and its maintainers are fictional demo content written for this template; all outbound project links use reserved `example.com` / `example.org` / `example.net` placeholder root domains.
 - Inspiration credit: the [VibeFather template page](https://vibefather.ai/t/open-source-project-homepage) is linked in the footer; nothing from it is bundled.
 - `preview.webp` is a 1440×900 screenshot of the built page; its numbers are the template's sample data.
 
@@ -88,5 +88,5 @@ reasons `meta.json` declares the template as `inspired-by` the gallery page rath
 - Single page, no router; anchors only.
 - The header wordmark truncates with an ellipsis on very narrow screens (≤380px) instead of shrinking the anchors.
 - The docs card is a mock contents list, not a live document tree.
-- Theme-switch animation itself is described, not demonstrated: the real library needs View Transitions support in the visiting browser.
+- Theme-switch animation itself is described, not demonstrated: `veil-toggle` is a fictional example package name, so the code samples illustrate an API shape rather than an installable library.
 - Counters and stars are static sample data; there is no API call.

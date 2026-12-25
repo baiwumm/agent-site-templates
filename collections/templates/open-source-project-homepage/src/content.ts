@@ -28,7 +28,7 @@ const blank: CodeLine = { tokens: [] }
 /* ---------------------------------------------------------------- site -- */
 
 export const site = {
-  name: 'theme-switch-animation',
+  name: 'veil-toggle',
   tagline: 'Theme switching, but as an animation',
   what: 'View Transition theme switching for React, Vue and Svelte',
   version: 'v0.8.0',
@@ -52,11 +52,11 @@ export const nav = [
 
 export const hero = {
   eyebrow: 'OPEN SOURCE · MIT · ZERO DEPENDENCIES',
-  title: 'theme-switch-animation.',
-  titleLines: ['theme-switch-', 'animation'],
+  title: 'veil-toggle.',
+  titleLines: ['veil-', 'toggle'],
   pitch:
     'Theme switching as an animation: the new theme wipes over the old one through a mask — circle, polygon, blinds, ripple, clock sweep, curtain — instead of a hard flip. Fifteen masks, one hook, four frameworks.',
-  install: 'npm i theme-switch-animation',
+  install: 'npm i veil-toggle',
   caption: 'ESM · Node 18+ · zero dependencies · Chrome 111+, Safari 18+, Firefox 144+',
   primary: { label: 'Read the docs', href: docsUrl },
   secondary: { label: '60-second tour', href: '#sample' },
@@ -67,7 +67,7 @@ export const hero = {
 export type CodeFramework = 'react' | 'vue' | 'svelte' | 'nuxt' | 'next'
 
 export const codePanel = {
-  title: 'theme-switch-animation · 60-second tour',
+  title: 'veil-toggle · 60-second tour',
   tabs: [
     { id: 'react', label: 'React' },
     { id: 'vue', label: 'Vue' },
@@ -86,7 +86,7 @@ export const codePanel = {
           f('ThemeAnimationType'),
           p(' } '),
           k('from'),
-          s(" 'theme-switch-animation/react'"),
+          s(" 'veil-toggle/react'"),
         ],
       },
       blank,
@@ -118,7 +118,7 @@ export const codePanel = {
           f('useThemeAnimation'),
           p(' } '),
           k('from'),
-          s(" 'theme-switch-animation/vue'"),
+          s(" 'veil-toggle/vue'"),
         ],
       },
       blank,
@@ -151,7 +151,7 @@ export const codePanel = {
           f('createThemeAnimation'),
           p(' } '),
           k('from'),
-          s(" 'theme-switch-animation/svelte'"),
+          s(" 'veil-toggle/svelte'"),
         ],
       },
       blank,
@@ -174,7 +174,7 @@ export const codePanel = {
     ] satisfies CodeLine[],
     nuxt: [
       { tokens: [c('// nuxt.config.ts — register the module once')] },
-      { tokens: [p('modules: ['), s("'theme-switch-animation/nuxt'"), p(']')] },
+      { tokens: [p('modules: ['), s("'veil-toggle/nuxt'"), p(']')] },
       blank,
       { tokens: [c('// app.vue — imports are generated for you')] },
       {
@@ -204,7 +204,7 @@ export const codePanel = {
           f('ThemeAnimationType'),
           p(' } '),
           k('from'),
-          s(" 'theme-switch-animation/react'"),
+          s(" 'veil-toggle/react'"),
         ],
       },
       blank,
@@ -287,7 +287,7 @@ export const counters = [
 /* ---------------------------------------------------------------- humans -- */
 
 export const humans = [
-  { initials: 'BW', name: 'baiwumm', role: 'creator, keeps the masks honest' },
+  { initials: 'AR', name: 'Alex Rowan', role: 'creator, keeps the masks honest' },
   { initials: 'JT', name: 'Jordan Tapp', role: 'types, fixes them' },
   { initials: 'MC', name: 'Mei Chen', role: 'docs maven' },
   { initials: 'RS', name: 'Ravi Shah', role: 'perf; owns the 750 ms' },
@@ -300,7 +300,7 @@ export const humans = [
 export const humansMeta = {
   eyebrow: 'MAINTAINED BY HUMANS',
   title: 'The people behind the mask.',
-  note: 'Seven of these eight maintainers are placeholders — swap them in src/content.ts.',
+  note: 'All eight maintainers are fictional placeholders — swap them in src/content.ts.',
   issues: {
     text: 'Good first issues are labelled — the docs one is genuinely fun.',
     linkLabel: 'Browse issues',
@@ -374,7 +374,7 @@ export const footer = {
     { label: 'Docs', href: docsUrl },
   ],
   note: `★ ${site.stars} (sample) · Made by humans, maintained between releases.`,
-  bottom: '© The theme-switch-animation contributors. Sample figures throughout.',
+  bottom: '© The veil-toggle contributors. Sample figures throughout.',
   credit: {
     label: 'Template by VibeFather',
     href: 'https://vibefather.ai/t/open-source-project-homepage',
