@@ -23,7 +23,7 @@ export const PREVIEW_BYTES = pngBytes();
 export const SUBSTANTIAL_TEXT =
   'A fixture file with enough text to pass the substantive-content check in the validator.';
 
-export const SUBSTANTIAL_DESIGN = `# Fixture design system\n\n${SUBSTANTIAL_TEXT} ${SUBSTANTIAL_TEXT} ${SUBSTANTIAL_TEXT}\n`;
+export const SUBSTANTIAL_DESIGN = `# Fixture design system\n\nColors: #FFFFFF #111111.\n\n${SUBSTANTIAL_TEXT} ${SUBSTANTIAL_TEXT} ${SUBSTANTIAL_TEXT}\n`;
 
 export function makeTemplatesDir() {
   return mkdtempSync(path.join(tmpdir(), 'vibe-kit-test-'));
@@ -90,7 +90,7 @@ export function writeTemplate(baseDir, slug, { type = 'templates', meta = {}, fi
     'preview.png': PREVIEW_BYTES,
     'index.html': '<!doctype html><title>Fixture</title>\n',
     ...(resolvedType === 'styles'
-      ? { 'DESIGN.md': SUBSTANTIAL_DESIGN, 'tokens.json': '{"color":{"paper":"#FFFFFF","ink":"#111111"}}\n' }
+      ? { 'DESIGN.md': SUBSTANTIAL_DESIGN, 'tokens.json': '{"color":{"$type":"color","paper":{"$value":"#FFFFFF"},"ink":{"$value":"#111111"}}}\n' }
       : {}),
     ...files,
   };

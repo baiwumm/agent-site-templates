@@ -76,7 +76,7 @@ All of it lives in `src/lib/color/` and is plain TypeScript.
 
 The first draft of this template was generated with a coding agent from a prompt copied from a
 commercial template gallery (VibeFather). That prompt is not in this repository: its licence does
-not allow redistribution, and the repository's [licensing policy](../../docs/licensing.md) forbids
+not allow redistribution, and the repository's [licensing policy](../../../docs/licensing.md) forbids
 committing it. The implementation under `src/` was written for this template; the brand, all copy,
 the five presets and the specimen content were authored fresh for this repository instead of
 reusing the gallery's demo content, and no source, copy, screenshot or artwork from the gallery is

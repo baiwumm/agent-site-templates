@@ -119,7 +119,7 @@ position (root, bulb, berry) and recoloured from each crop definition.
 
 - **2026-12-23 — initial build.** The first draft was generated from a third-party
   VibeFather template prompt (`https://vibefather.ai/t/cozy-isometric-farm-game`). That
-  prompt is not committed here; per the repository's [licensing policy](../../docs/licensing.md)
+  prompt is not committed here; per the repository's [licensing policy](../../../docs/licensing.md)
   `meta.json` declares `source.type: "inspired-by"` with the gallery URL, and
   `prompt.md` is an original brief written from the finished implementation and its
   acceptance checks rather than a copy or paraphrase of the source prompt.

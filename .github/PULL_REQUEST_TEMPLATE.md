@@ -45,7 +45,9 @@ Closes #
 - [ ] Project item: `package.json` with `build`, committed `package-lock.json`, output in `buildOutput`
 - [ ] Asset paths are relative and work under `/<type>/<slug>/` (Vite: `base: './'`)
 - [ ] Tailwind classes use canonical numeric spacing, slash opacity, and `rotate`/`scale`/`z` forms where an exact utility exists
-- [ ] Preview was generated with `npm run screenshot -- --slug <type>/<slug>` (1440×900, under 2 MB), not cropped or copied from a reference site
+- [ ] Preview was generated with `npm run screenshot -- --slug <type>/<slug>` (1440×900; target under 1 MB, hard limit 2 MB), not cropped or copied from a reference site, and passes `npm run screenshot -- --slug <type>/<slug> --check --verify-preview`
+- [ ] `styles` `tokens.json` uses DTCG `{ "$value": ... }` leaves and its color values match `DESIGN.md`
+- [ ] README / prompt.md have no unfilled `TODO` scaffold text; `prompt.md` uses portable absolute links (not `../../docs/...`)
 - [ ] README showcase and `.github/dependabot.yml` are up to date (`npm run sync`)
 - [ ] Existing item: the slug and demo URL are unchanged
 

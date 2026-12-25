@@ -10,7 +10,7 @@ const TEXT_EXTENSIONS = new Set([
   '.txt', '.vue', '.xml', '.yaml', '.yml',
 ]);
 
-const MAX_SCAN_BYTES = 512 * 1024;
+const MAX_SCAN_BYTES = 2 * 1024 * 1024;
 const SKIPPED_FILE_NAMES = new Set(['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml']);
 
 const CONTENT_RULES = [
@@ -72,13 +72,14 @@ export function scanTemplateContent(templateDir, { skipRoots = new Set() } = {})
 
       let content;
       try {
-        if (statSync(fullPath).size > MAX_SCAN_BYTES) continue;
+        if (statSync(fullPath).size > MAX_SCAN_BYTES) {
+          findings.push(`${relative}: text file exceeds the 2 MB scan limit; reduce or split it`);
+          continue;
+        }
         content = readFileSync(fullPath, 'utf8');
       } catch {
         continue;
       }
-
-      if (content.includes('\uFFFD')) continue;
 
       const lines = content.split(/\r?\n/);
       lines.forEach((line, index) => {

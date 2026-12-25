@@ -65,7 +65,7 @@ All copy, links and contact details live in `src/content.ts`, keyed by section. 
 
 ## Build history
 
-The first draft of this template was generated with a coding agent from a prompt copied from a commercial template gallery (VibeFather). That prompt is not in this repository: its licence does not allow redistribution, and the repository's [licensing policy](../../docs/licensing.md) forbids committing it. The implementation under `src/` was written for this template, and no source, copy, screenshot or artwork from the gallery is bundled. `prompt.md` was written afterwards from the finished implementation. For these reasons `meta.json` declares the template as `inspired-by` the gallery page rather than `original`.
+The first draft of this template was generated with a coding agent from a prompt copied from a commercial template gallery (VibeFather). That prompt is not in this repository: its licence does not allow redistribution, and the repository's [licensing policy](../../../docs/licensing.md) forbids committing it. The implementation under `src/` was written for this template, and no source, copy, screenshot or artwork from the gallery is bundled. `prompt.md` was written afterwards from the finished implementation. For these reasons `meta.json` declares the template as `inspired-by` the gallery page rather than `original`.
 
 After the first draft, the stack was moved to the current majors in this repository: Vite 8, React 19, TypeScript 7 and Tailwind CSS 4 (CSS-first `@theme` config), plus `lucide-react` 1.x. That migration replaced the removed brand icons with generic ones and removed the old PostCSS/Tailwind config files. `prompt.md` and `preview.webp` describe this final state.
 

@@ -10,7 +10,6 @@
     "slug",
     "title",
     "description",
-    "style",
     "tags",
     "createdAt",
     "stack",
@@ -207,7 +206,7 @@
         "properties": { "type": { "const": "templates" } }
       },
       "then": {
-        "required": ["category"],
+        "required": ["category", "style"],
         "properties": {
           "category": {
             "enum": [
@@ -230,7 +229,7 @@
         "properties": { "type": { "const": "components" } }
       },
       "then": {
-        "required": ["category"],
+        "required": ["category", "style"],
         "properties": {
           "category": {
             "enum": [
@@ -253,7 +252,7 @@
         "properties": { "type": { "const": "motion" } }
       },
       "then": {
-        "required": ["category"],
+        "required": ["category", "style"],
         "properties": {
           "category": {
             "enum": [
@@ -280,7 +279,7 @@
     "previewPath": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\\.(?:webp|png|jpg|jpeg|avif)$"
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\\.(?:webp|png|jpg|jpeg)$"
     }
   }
 }

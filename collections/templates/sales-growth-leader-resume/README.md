@@ -106,7 +106,7 @@ the static HTML by a small Vite plugin from the same file.
 The first draft of this template was generated with a coding agent from a prompt copied from a
 commercial template gallery (VibeFather), together with reference screenshots of a build made
 from that prompt. The prompt is not in this repository: its licence does not allow
-redistribution, and the repository's [licensing policy](../../docs/licensing.md) forbids
+redistribution, and the repository's [licensing policy](../../../docs/licensing.md) forbids
 committing it. The screenshots were used only to check proportions and typography; no text,
 identity or artwork from them is reproduced. The candidate, the employers, the advisory
 companies, the school, every figure and every line of copy were authored fresh for this

@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 
-// One command for the whole template pipeline: scaffold meta.json, sync the README
-// showcase, build, capture the preview, validate, ask the three human-only questions, then
-// open the pull request. Steps are idempotent — rerun after fixing anything and it
-// resumes where it stopped.
-
-//   npm run add -- <slug> [--no-pr] [--assisted-by <host:model>] [--models <host:model,...>]
+// Two-stage friendly item pipeline:
+// - First run on a fresh slug (or --scaffold-only) creates a clean <type>/<slug> branch
+//   and scaffold files, then stops cleanly so you can implement the demo.
+// - Rerun once source + docs exist to sync, build, screenshot, validate, test, review,
+//   commit, push, and open the PR. --no-pr stops right after checks without review/git writes.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -22,6 +21,7 @@ import {
   RESERVED_SLUGS,
   SLUG_RE,
   SUGGESTED_STYLES,
+  itemId,
   validateRepository,
 } from './lib/repo.mjs';
 import { syncReadmeIndex } from './lib/readme-index.mjs';
@@ -42,15 +42,19 @@ async function main() {
 
   try {
     preflight(options);
-    await initTemplate(ask, options);
+    ensureBranch(options);
+    const meta = await initTemplate(ask, options);
+    const ready = hasImplementedSource(options, meta);
+    if (options.scaffoldOnly || !ready) {
+      summarizeScaffold(options, ready);
+      return;
+    }
     syncIndex(options);
     const target = `${options.type}/${options.slug}`;
     runNpm(['run', 'build', '--', '--slug', target], 'build');
     runNpm(['run', 'screenshot', '--', '--slug', target], 'screenshot');
-    // Rebuild so the fresh preview lands in _site/previews and the local gallery is complete.
-    runNpm(['run', 'build', '--', '--slug', target], 'rebuild');
     const report = check(options);
-    const answers = await review(ask, options);
+    const answers = options.noPr ? { viewed: false, promptFinal: false, promptSource: 'not opened (no-pr)' } : await review(ask, options);
     summarize(options, report);
     await openPullRequest(ask, options, answers);
     done(options);
@@ -59,11 +63,19 @@ async function main() {
   }
 }
 
+function summarizeScaffold(options, sourceReady) {
+  console.log(`\n✓ ${options.scaffoldOnly ? '--scaffold-only' : 'Initial scaffold'} finished on branch ${branchNameFor(options)}.`);
+  if (!sourceReady) {
+    console.log(`  Demo source is not implemented yet (entry expected: ${options.type}/${options.slug} entry file).`);
+  }
+  console.log('  Next steps:');
+  console.log(`  1. Implement the demo inside collections/${options.type}/${options.slug}/ and replace all README/prompt TODO sections${options.type === 'styles' ? ' (plus DESIGN.md / tokens.json)' : ''}.`);
+  console.log(`  2. Rerun \`npm run add -- ${options.type}/${options.slug}\` (with --no-pr to prepare files without committing).`);
+}
+
 /**
- * Answers questions from the terminal via readline, or — when stdin is piped (scripts,
- * agents) — from the full input read up front. readline/promises drops lines that arrive
- * while no question is pending, which silently kills piped runs; buffering avoids that.
- * Missing lines answer with the empty string, which every prompt treats as its default.
+ * Non-TTY stdin is read once up front. Explicit blank lines in piped input still
+ * select prompt defaults; reaching end-of-input throws instead of looping forever.
  */
 function makeAsker(rl) {
   if (process.stdin.isTTY) {
@@ -75,17 +87,22 @@ function makeAsker(rl) {
 
   return async (question) => {
     if (lines === null) {
+      let raw = '';
       try {
-        lines = readFileSync(0, 'utf8').split(/\r?\n/);
+        raw = readFileSync(0, 'utf8').replace(/\r?\n$/, '');
       } catch {
-        lines = [];
+        raw = '';
       }
+      lines = raw === '' ? [] : raw.split(/\r?\n/);
     }
 
     process.stdout.write(question);
-    const answer = lines[index] ?? '';
-    index += 1;
-    return answer;
+    if (index >= lines.length) {
+      throw new Error(
+        `non-interactive stdin ended at prompt "${question.trim()}". Pass --title/--description/--category/--style flags or pipe explicit answer lines (use blank lines for defaults).`,
+      );
+    }
+    return lines[index++];
   };
 }
 
@@ -98,32 +115,64 @@ function branchNameFor(options) {
 }
 
 function parseArgs(argv) {
-  const options = { type: null, slug: null, noPr: false, assistedBy: null, models: null };
+  const options = {
+    type: null,
+    slug: null,
+    noPr: false,
+    scaffoldOnly: false,
+    assistedBy: null,
+    models: null,
+    title: null,
+    description: null,
+    category: null,
+    style: null,
+  };
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
+    const takeValue = (flag) => {
+      if (argument === flag && argv[index + 1]) {
+        index += 1;
+        return argv[index];
+      }
+      if (argument.startsWith(`${flag}=`)) return argument.slice(flag.length + 1);
+      return null;
+    };
+    const flagValue =
+      takeValue('--type') ??
+      takeValue('--assisted-by') ??
+      takeValue('--title') ??
+      takeValue('--description') ??
+      takeValue('--category') ??
+      takeValue('--style') ??
+      (argument.startsWith('--models=') || (argument === '--models' && argv[index + 1])
+        ? takeValue('--models')
+        : undefined);
 
     if (argument === '--no-pr') {
       options.noPr = true;
-    } else if (argument === '--type' && argv[index + 1]) {
-      options.type = argv[index + 1];
-      index += 1;
-    } else if (argument.startsWith('--type=')) {
-      options.type = argument.slice('--type='.length);
-    } else if (argument === '--assisted-by' && argv[index + 1]) {
-      options.assistedBy = argv[index + 1];
-      index += 1;
-    } else if (argument.startsWith('--assisted-by=')) {
-      options.assistedBy = argument.slice('--assisted-by='.length);
-    } else if (argument === '--models' && argv[index + 1]) {
-      options.models = parseModelsList(argv[index + 1]);
-      index += 1;
-    } else if (argument.startsWith('--models=')) {
-      options.models = parseModelsList(argument.slice('--models='.length));
+    } else if (argument === '--scaffold-only') {
+      options.scaffoldOnly = true;
+    } else if (argument === '--type' || argument.startsWith('--type=')) {
+      options.type = flagValue;
+    } else if (argument === '--assisted-by' || argument.startsWith('--assisted-by=')) {
+      options.assistedBy = flagValue;
+    } else if (argument === '--models' || argument.startsWith('--models=')) {
+      options.models = parseModelsList(flagValue);
+    } else if (argument === '--title' || argument.startsWith('--title=')) {
+      options.title = flagValue;
+    } else if (argument === '--description' || argument.startsWith('--description=')) {
+      options.description = flagValue;
+    } else if (argument === '--category' || argument.startsWith('--category=')) {
+      options.category = flagValue;
+    } else if (argument === '--style' || argument.startsWith('--style=')) {
+      options.style = flagValue;
     } else if (argument === '--help' || argument === '-h') {
       console.log(
-        'Usage: npm run add -- <type>/<slug> [--no-pr] [--assisted-by <host:model>] [--models <host:model,...>]',
+        'Usage: npm run add -- <type>/<slug> [--scaffold-only] [--no-pr] [--title T] [--description D] [--category C] [--style S] [--assisted-by <host:model>] [--models <host:model,...>]',
       );
+      console.log('  --scaffold-only  create branch and scaffold files, then stop cleanly for implementation');
+      console.log('  --no-pr          run sync/build/screenshot/validate/test without interactive review, commit, or PR');
       process.exit(0);
     } else if (!options.slug) {
       if (argument.includes('/')) {
@@ -160,6 +209,22 @@ function parseArgs(argv) {
     throw new Error('--models expects 1–8 unique "host:model" entries (no spaces around the colon)');
   }
 
+  if (options.title !== null && (options.title.trim().length < 2 || options.title.trim().length > 80)) {
+    throw new Error('--title must be 2–80 characters');
+  }
+  if (options.description !== null && (options.description.trim().length < 20 || options.description.trim().length > 240)) {
+    throw new Error('--description must be 20–240 characters');
+  }
+  if (options.category !== null) {
+    if (options.type === 'styles') throw new Error('--category is not used for styles items');
+    if (!CATEGORIES_BY_TYPE[options.type].includes(options.category)) {
+      throw new Error(`--category for ${options.type} must be one of: ${CATEGORIES_BY_TYPE[options.type].join(', ')}`);
+    }
+  }
+  if (options.style !== null && !SLUG_RE.test(options.style)) {
+    throw new Error('--style must be a lowercase kebab-case slug');
+  }
+
   return options;
 }
 
@@ -181,7 +246,43 @@ function preflight(options) {
     );
   }
 
-  console.log(`▸ collections/${options.type}/${options.slug} (branch: ${branch})`);
+  // Refuse to sweep unrelated work into README/dependabot sync or the item branch.
+  const dirtyLines = git(['status', '--porcelain', '--untracked-files=all'])
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((line) => {
+      const raw = line.slice(3);
+      const renamed = raw.includes(' -> ') ? raw.split(' -> ')[1] : raw;
+      return renamed.replace(/^"|"$/g, '');
+    });
+  const itemPrefix = `collections/${options.type}/${options.slug}/`;
+  const allowedShared = new Set(['README.md', 'README.en.md', '.github/dependabot.yml']);
+  const unrelated = dirtyLines.filter((file) => !file.startsWith(itemPrefix) && !allowedShared.has(file));
+  if (unrelated.length > 0) {
+    throw new Error(
+      `working tree has unrelated uncommitted changes (commit or stash them first):\n  - ${unrelated.slice(0, 10).join('\n  - ')}`,
+    );
+  }
+
+  console.log(`▸ collections/${options.type}/${options.slug} (current branch: ${branch})`);
+}
+
+function ensureBranch(options) {
+  const branch = branchNameFor(options);
+  const current = git(['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+  if (current === branch) return;
+
+  // We are on main with a clean tree: branch before writing any files.
+  const hasOriginMain = spawnSync('git', ['rev-parse', '--verify', 'refs/remotes/origin/main'], { cwd: REPO_ROOT, stdio: 'pipe' }).status === 0;
+  if (hasOriginMain) {
+    const behind = spawnSync('git', ['merge-base', '--is-ancestor', 'origin/main', 'HEAD'], { cwd: REPO_ROOT });
+    if (behind.status === 1) {
+      console.warn('  ! local main is behind local origin/main; consider git pull --ff-only origin main before branching');
+    }
+  }
+
+  const existing = git(['branch', '--list', branch]).trim();
+  git(existing ? ['switch', branch] : ['switch', '-c', branch], `could not switch to ${branch}`);
 }
 
 // ---------------------------------------------------------------- 1. init
@@ -212,24 +313,35 @@ async function initTemplate(ask, options) {
 
   meta.type = options.type;
   meta.slug = options.slug;
-  meta.title ??= await askDefault(ask, 'Title', titleCase(options.slug));
-  meta.description ??= await askDescription(ask);
+  meta.title ??= options.title ?? (await askDefault(ask, 'Title', titleCase(options.slug)));
+  meta.description ??= options.description ?? (await askDescription(ask));
   if (options.type !== 'styles') {
-    meta.category ??= await askCategory(ask, options.type);
+    meta.category ??= options.category ?? (await askCategory(ask, options.type));
   }
-  meta.style ??= await askStyle(ask, options.type === 'styles' ? options.slug : null);
+  meta.style ??= options.style ?? (await askStyle(ask, options.type === 'styles' ? options.slug : null));
   meta.tags ??= [meta.category ?? meta.type];
-  meta.stack ??= inferStack(templateDir, isProject);
+  const stackWasPlaceholderGuess = Array.isArray(meta.stack) && meta.stack.length === 1 && meta.stack[0] === 'html';
+  if (!meta.stack || (stackWasPlaceholderGuess && (isProject || existsSync(path.join(templateDir, 'index.html'))))) {
+    meta.stack = inferStack(templateDir, isProject);
+  }
   if (!meta.models) {
     const fromAssisted = options.assistedBy?.trim();
     const fallbackModels =
       options.models ?? (fromAssisted && isValidModelItem(fromAssisted) ? [fromAssisted] : []);
-    meta.models = await askInitialModels(ask, fallbackModels);
+    if (options.models !== null) {
+      meta.models = options.models;
+    } else {
+      meta.models = await askInitialModels(ask, fallbackModels);
+    }
     if (meta.models.length === 0) delete meta.models;
   }
   meta.createdAt ??= TODAY;
   meta.license ??= 'MIT';
-  meta.entry ??= isProject ? 'index.html' : guessStaticEntry(templateDir);
+  if (!meta.entry || (!isProject && meta.entry === 'index.html' && !existsSync(path.join(templateDir, 'index.html')))) {
+    const guessed = guessStaticEntry(templateDir);
+    if (isProject || existsSync(path.join(templateDir, guessed))) meta.entry = guessed;
+    else meta.entry ??= 'index.html';
+  }
   meta.preview ??= 'preview.webp';
   if (isProject && !meta.buildOutput) meta.buildOutput = 'dist';
   if (!meta.source) meta.source = await askSource(ask);
@@ -270,8 +382,7 @@ async function initTemplate(ask, options) {
   }
 
   if (meta.type === 'styles') {
-    if (!existsSync(path.join(templateDir, 'DESIGN.md'))) {
-      writeFileSync(
+    if (!existsSync(path.join(templateDir, 'DESIGN.md'))) {      writeFileSync(
         path.join(templateDir, 'DESIGN.md'),
         `# Design system — ${meta.title}\n\n` +
           `> Replace this scaffold with your original design language specification before opening a PR.\n\n` +
@@ -286,10 +397,20 @@ async function initTemplate(ask, options) {
     if (!existsSync(path.join(templateDir, 'tokens.json'))) {
       writeFileSync(
         path.join(templateDir, 'tokens.json'),
-        `${JSON.stringify({ color: { paper: '#FFFFFF', ink: '#15120F', accent: '#C7371D' }, font: { sans: 'system-ui, sans-serif' }, radius: { base: '0px' }, spacing: { unit: '8px' } }, null, 2)}\n`,
+        `${JSON.stringify({ color: { '$type': 'color', paper: { '$value': '#FFFFFF' }, ink: { '$value': '#15120F' }, accent: { '$value': '#C7371D' } }, font: { sans: { '$value': 'system-ui, sans-serif' } }, radius: { base: { '$value': '0px' } }, spacing: { unit: { '$value': '8px' } } }, null, 2)}\n`,
       );
     }
   }
+
+  return meta;
+}
+
+function hasImplementedSource(options, meta) {
+  const dir = itemSourceDir(options);
+  if (isProjectTemplate(dir)) {
+    return existsSync(path.join(dir, 'index.html')) || existsSync(path.join(dir, 'src'));
+  }
+  return Boolean(meta.entry) && statOrNull(path.join(dir, meta.entry))?.isFile();
 }
 
 function isProjectTemplate(templateDir) {
@@ -366,7 +487,7 @@ function syncIndex(options) {
   const report = validateRepository({
     checkReadmeIndex: false,
     checkDependabot: false,
-    previewOptionalSlugs: [options.slug],
+    previewOptionalSlugs: [itemId(options.type, options.slug)],
   });
 
   if (report.errors.length > 0) {
@@ -404,6 +525,7 @@ function check(options) {
 
   console.log(`  ✓ ${report.count} item(s) valid`);
 
+  runNpm(['test'], 'unit tests');
   runNpm(
     ['run', 'screenshot', '--', '--slug', `${options.type}/${options.slug}`, '--check'],
     'render check',
@@ -415,10 +537,14 @@ function check(options) {
 // ---------------------------------------------------------------- 3. review
 
 async function review(ask, options) {
-  console.log('\n▸ Review — three things only a person can confirm');
+  console.log('\n▸ Review — confirmations only a person can make');
   console.log(`  1. Open http://127.0.0.1:4173/${options.type}/${options.slug}/ (run "npm run preview" in another terminal).`);
 
-  const viewed = await askYesNo(ask, '  Have you reviewed the demo in a browser?', false);
+  const viewed = await askYesNo(
+    ask,
+    '  Have you reviewed the demo in a browser at 1440 / 768 / 390 px (including keyboard focus and main interactions)?',
+    false,
+  );
   if (!viewed) {
     throw new Error('review the demo first, then rerun this command — nothing has been committed yet');
   }
@@ -434,7 +560,14 @@ async function review(ask, options) {
     );
   }
 
-  return { viewed: true, promptFinal: true };
+  const promptSource = (
+    await ask('  Prompt source (e.g. self-written brief, reconstructed after acceptance, or source URL): ')
+  ).trim();
+  if (!promptSource) {
+    throw new Error('prompt source description is required (do not guess or leave blank)');
+  }
+
+  return { viewed: true, promptFinal: true, promptSource };
 }
 
 // ---------------------------------------------------------------- 4. PR
@@ -511,17 +644,10 @@ async function openPullRequest(ask, options, answers) {
 
 function commitBody(options, answers, meta) {
   const sourceType = meta.source?.type ?? 'original';
-  const promptSource =
-    sourceType === 'inspired-by'
-      ? 'third-party prompt draft; prompt.md rewritten from the final build'
-      : sourceType === 'adapted'
-        ? 'adapted from a permissively licensed source'
-        : 'self-written brief';
-
   return [
     `- Source type: ${sourceType}${meta.source?.url ? ` (${meta.source.url})` : ''}`,
-    `- Prompt source: ${promptSource}`,
-    `- Demo reviewed in a browser: ${answers.viewed ? 'yes' : 'no'}`,
+    `- Prompt source: ${answers.promptSource}`,
+    `- Demo reviewed at 1440/768/390 px and by keyboard: ${answers.viewed ? 'yes' : 'no'}`,
     `- prompt.md finalized against the accepted build: ${answers.promptFinal ? 'yes' : 'no'}`,
     '',
   ];
@@ -552,27 +678,27 @@ Adds the \`${options.type}/${options.slug}\` entry: ${meta.description}
 - **Style:** ${meta.style}
 - **Demo after merge:** https://vibe.baiwumm.com/${options.type}/${options.slug}/
 - **Source type:** ${sourceLine}
-- **Prompt source:** ${answers.promptFinal ? 'final brief, regenerated from the accepted build' : 'TODO — confirm before merge'}
+- **Prompt source:** ${answers.promptSource}
 - **Initial build models (\`meta.models\`):** ${meta.models?.join(', ') || 'not specified'}
 
-- [x] \`meta.json\`, \`README.md\`, \`prompt.md\`, source, and \`preview.<ext>\` are all present${options.type === 'styles' ? ' (plus DESIGN.md and tokens.json)' : ''}
+- [x] \`meta.json\`, \`README.md\`, \`prompt.md\`, source, and \`preview.<ext>\` are all present and pass \`npm run validate\`${options.type === 'styles' ? ' (plus DESIGN.md and tokens.json)' : ''}
 - [x] Preview generated with \`npm run screenshot -- --slug ${options.type}/${options.slug}\` (1440×900)
 - [x] README showcase and \`dependabot.yml\` synced via \`npm run sync\`
-- [x] Demo reviewed in a browser at 1440 px before opening this PR
-- [ ] Asset paths are relative and work under \`/${options.type}/${options.slug}/\`
-- [ ] Sections, interactions, and responsiveness match \`prompt.md\`
+- [x] Demo reviewed in a browser at 1440 / 768 / 390 px and with keyboard navigation
+- [x] Asset paths load under \`/${options.type}/${options.slug}/\` (render check passed)
+- [ ] Sections, interactions, and responsiveness match \`prompt.md\` (maintainer review)
 
 ## Verification
 
+Actual commands run by \`npm run add\` (all exited 0):
+
 \`\`\`text
-$ npm run validate
-✓ collections/${options.type}/${options.slug}
-
+$ npm run sync
 $ npm run build -- --slug ${options.type}/${options.slug}
-exit 0
-
 $ npm run screenshot -- --slug ${options.type}/${options.slug}
-exit 0 (wrote ${meta.preview}, 1440×900)
+$ npm run validate
+$ npm test
+$ npm run screenshot -- --slug ${options.type}/${options.slug} --check
 \`\`\`
 
 ## AI assistance
@@ -590,17 +716,19 @@ exit 0 (wrote ${meta.preview}, 1440×900)
 
 async function resolveTrailers(ask, options) {
   if (!existsSync(SKILL_NORMALIZE)) {
-    console.warn('  ! ai-commit-trailer skill not found; committing without AI trailers');
-    return '';
+    throw new Error(`ai-commit-trailer normalize script not found at ${SKILL_NORMALIZE}; refusing to bypass trailer gate`);
   }
 
   if (options.assistedBy) {
     const separator = options.assistedBy.indexOf(':');
     const host = separator > 0 ? options.assistedBy.slice(0, separator) : options.assistedBy;
     const model = separator > 0 ? options.assistedBy.slice(separator + 1) : '';
+    if (!model || !isValidModelItem(`${host}:${model}`)) {
+      throw new Error('--assisted-by expects <host:model> with non-empty host and model');
+    }
     const resolved = spawnSync(
       'node',
-      [SKILL_NORMALIZE, 'resolve', host, ...(model ? ['--model', model] : [])],
+      [SKILL_NORMALIZE, 'resolve', host, '--model', model],
       { stdio: 'pipe', encoding: 'utf8' },
     );
 
@@ -613,16 +741,17 @@ async function resolveTrailers(ask, options) {
 
   const detected = spawnSync('node', [SKILL_NORMALIZE, 'detect'], { stdio: 'pipe', encoding: 'utf8' });
 
+  if (detected.status === 1) {
+    return ''; // Explicit human-only terminal session: no AI trailers.
+  }
   if (detected.status !== 0) {
-    return ''; // Human-only session: no trailers, and the check passes without them.
+    throw new Error('agent detection was ambiguous (multiple sessions); pass --assisted-by <host:model> explicitly');
   }
 
   const host = String(detected.stdout).match(/Co-authored-by: ([^<]+)</)?.[1]?.trim() ?? 'this agent';
-  const model = (await ask(`  Assisted-by model for ${host} (host:model or just model, Enter to skip): `)).trim();
-
+  const model = (await ask(`  Assisted-by model for ${host} (host:model or model): `)).trim();
   if (!model) {
-    console.warn('  ! no model given; committing without AI trailers');
-    return '';
+    throw new Error('model is required for an AI-assisted session (pass --assisted-by <host:model> or answer the prompt)');
   }
 
   const value = model.includes(':') ? model : `${host}:${model}`;
@@ -632,19 +761,21 @@ async function resolveTrailers(ask, options) {
   });
 
   if (withModel.status !== 0) {
-    console.warn(`  ! detect --model failed (${String(withModel.stderr).trim()}); committing without trailers`);
-    return '';
+    throw new Error(`detect --model failed: ${String(withModel.stderr).trim()}`);
   }
 
-  return String(withModel.stdout).trim();
+  const trailers = String(withModel.stdout).trim();
+  if (!trailers) throw new Error('trailer resolution produced an empty result for an AI-assisted session');
+  return trailers;
 }
 
 // ---------------------------------------------------------------- output
 
 function summarize(options, report) {
+  const meta = JSON.parse(readFileSync(path.join(itemSourceDir(options), 'meta.json'), 'utf8'));
   console.log('\n▸ Summary');
   console.log(`  item:      collections/${options.type}/${options.slug}/`);
-  console.log(`  preview:   collections/${options.type}/${options.slug}/preview.webp (1440×900)`);
+  console.log(`  preview:   collections/${options.type}/${options.slug}/${meta.preview} (1440×900)`);
   console.log(`  showcase:  README.md + README.en.md + .github/dependabot.yml synced`);
   console.log(`  validate:  ✓ ${report.count} item(s), 0 errors`);
 }
@@ -742,10 +873,19 @@ async function askInitialModels(ask, fallback) {
   const defaultLabel = fallback.length > 0 ? ` [${fallback.join(', ')}]` : ' (optional, Enter to skip)';
 
   for (;;) {
-    const answer = (await ask(`  Initial build models${defaultLabel}: `)).trim();
+    let answer = '';
+    try {
+      answer = (await ask(`  Initial build models${defaultLabel}: `)).trim();
+    } catch (error) {
+      if (!process.stdin.isTTY && /non-interactive stdin ended/.test(error.message)) return fallback;
+      throw error;
+    }
     const items = answer ? parseModelsList(answer) : fallback;
 
     if (items.length === 0 || validModelsList(items)) return items;
+    if (!process.stdin.isTTY) {
+      throw new Error('Initial build models must be 1–8 unique "host:model" entries');
+    }
 
     console.log('    use 1–8 unique "host:model" entries (e.g. Doubao:Kimi K3.2 Flash), separated by commas');
   }
@@ -756,6 +896,9 @@ async function askDescription(ask) {
     const answer = (await ask('  Description (20–240 chars): ')).trim();
 
     if (answer.length >= 20 && answer.length <= 240) return answer;
+    if (!process.stdin.isTTY) {
+      throw new Error(`--description (or piped Description answer) must be 20–240 characters, got ${answer.length}`);
+    }
 
     console.log(`    ${answer.length} characters — needs 20–240`);
   }
@@ -826,6 +969,7 @@ async function askSource(ask) {
   for (;;) {
     url = (await ask('  Source URL (https://…): ')).trim();
     if (/^https?:\/\/\S+$/.test(url)) break;
+    if (!process.stdin.isTTY) throw new Error('Source URL must be a valid http(s) URL');
     console.log('    a http(s) URL is required');
   }
 

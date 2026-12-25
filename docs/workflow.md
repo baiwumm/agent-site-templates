@@ -21,7 +21,7 @@ flowchart LR
 - 一个条目 = `collections/<type>/<slug>/` 一个目录 = 一条 `<type>/<slug>` 分支 = 一个 PR。
 - `meta.json` 是元数据唯一来源；不要手写 Gallery 卡片，不要直接改 `_site/`。
 - 演示部署在 `https://vibe.baiwumm.com/<type>/<slug>/`，构建产物必须能在两层子路径下工作（相对路径）。
-- AI 参与要在 PR 与提交 trailer 中说明；不得创建 release、tag，或改动 `LICENSE`、`CODE_OF_CONDUCT.md`、`SECURITY.md`。
+- AI 参与要在 PR 与提交 trailer 中说明；不得创建 release、tag，或改动 `LICENSE`、`CODE_OF_CONDUCT.md` 及 `SECURITY.md` 政策正文（`SECURITY.md` 链接/联系方式仅维护者可更新）。
 
 ## 1. 选题与分类
 
@@ -68,28 +68,38 @@ collections/<type>/<slug>/
 
 ## 3. 构建与流水线
 
-推荐入口：
+推荐入口（两阶段友好，幂等可重入）：
 
 ```bash
+# 第一次（空目录/尚未写源码）：自动从干净的 main 创建 <type>/<slug> 分支，写好骨架后干净退出（exit 0）
 npm run add -- <type>/<slug>
+# 也可显式只写骨架：npm run add -- <type>/<slug> --scaffold-only
+
+# 在 collections/<type>/<slug>/ 内实现源码并填完 README/prompt（styles 再填 DESIGN.md/tokens.json）后重跑：
+npm run add -- <type>/<slug>            # sync → 局部 build → screenshot → validate → test → render check → 人工确认 → 提交、推送、建 PR
+npm run add -- <type>/<slug> --no-pr    # 跑完上述自动检查后立即结束：不做交互确认、不提交、不开 PR
 ```
 
-它会：补全 `meta.json`（询问该 `type` 的 `category`、`style`、初版 `models` 和来源；为 `styles` 生成 DESIGN.md/tokens 骨架）→ 运行 `npm run sync` 同步 README 门面区块与 `.github/dependabot.yml` → 构建 → 截预览图 → 复构建 → 校验与三档宽度渲染检查 → 确认人工审查问题 → 建 `<type>/<slug>` 分支、按 `feat(<type>): add <slug>` 提交并开 PR。幂等可重入，加 `--no-pr` 只准备文件。
+它会：先校验当前分支只能是 `main` 或目标 `<type>/<slug>` 且**工作区没有无关未提交改动**（避免把私人修改卷进 PR），在 `main` 上先切好目标分支 → 补全 `meta.json`（或预填 `--title`、`--description`、`--category`、`--style`、`--models`；为 `styles` 生成 DTCG 骨架）→ 实现源码与文档齐全后运行 `npm run sync` → `npm run build -- --slug` → `npm run screenshot -- --slug`（截图同时更新 `_site` 封面，无需二次构建）→ `npm run validate` + `npm test` + 三档宽度渲染检查 → 确认浏览器三档宽度/键盘审查、`prompt.md` 定稿与真实的 Prompt 来源 → 按 `feat(<type>): add <slug>` 提交并开 PR。
 
-手工分步命令（`--slug` 可传 `<type>/<slug>` 或全局唯一的裸 `<slug>`，也可重复传多个）：
+非交互/Agent 调用：管道 stdin 一旦耗尽会立即报错退出（绝不无限循环追问）；请通过命令行参数传值或显式管道提供每一行答案（空行表示采用默认值）。缺 AI 模型名或 skill 文件时会直接报错拒绝提交，不会静默漏掉 AI trailer。
+
+手工分步命令（`--slug` 可传 `<type>/<slug>` 或全局唯一的裸 `<slug>`，也可重复传多个；**顺序必须先 `sync` 再 build/screenshot，最后 `validate`**）：
 
 ```bash
 npm install                                          # 首次，安装截图工具 playwright-core
+npm run sync                                         # 先同步 README showcase 与 dependabot.yml
 npm run build -- --slug <type>/<slug>
-npm run screenshot -- --slug <type>/<slug>
-npm run sync                                         # 同步 README showcase 与 dependabot.yml
+npm run screenshot -- --slug <type>/<slug>           # 同时更新条目预览和 _site/previews，无需重跑 build
+npm run validate
+npm run screenshot -- --slug <type>/<slug> --check --verify-preview
 ```
 
 实现约定：
 
 - 默认优先静态 HTML/CSS/JS（免 `npm ci` 构建快）；确需 React/Vite 等再引入工程构建。
 - `meta.json` 的 `type` 必须与所在 `collections/<type>/` 一致，`style` 用于跨类型风格聚合，`category` 按类型词表选。
-- 子路径部署：Vite 设 `base: './'`，禁止 `/assets/...` 根绝对路径。
+- 子路径部署：Vite 设 `base: './'`，禁止 `/assets/...` 根绝对路径，也不要加载任何外部域名资源（渲染检查会拦截非本机请求）。
 - 语义化 HTML、键盘焦点可见、三档宽度（1440/768/390）无横向溢出、尊重 `prefers-reduced-motion`。
 - 不引入外链字体、统计脚本、追踪、密钥或 `.env`。
 - 验收完成后按最终成品重写 `prompt.md`，风格类同步核对 `DESIGN.md` 与 `tokens.json` 一致。
@@ -97,20 +107,22 @@ npm run sync                                         # 同步 README showcase �
 ## 4. 自检与质量门槛
 
 ```bash
-npm run validate   # meta.json、type/category/style 规则、DESIGN/tokens、预览尺寸、密钥扫描、README 与 dependabot 同步
-npm test           # 脚本测试（改 scripts/ 或 schema/ 必跑）
-npm run build      # 全量构建 18+ 条目与全部双语页面
+npm run validate   # meta.json、type/category/style、DTCG tokens 与 DESIGN 色值一致、预览尺寸与可读性、密钥扫描、无占位 TODO、README/dependabot 同步
+npm test           # 脚本测试、schema 一致性、Markdown 死链与仓库卫生检查
+npm run build      # 全量构建全部条目与全部双语页面（严格校验同步状态）
+npm run screenshot -- --all --check --verify-preview   # 只读检查所有演示三档宽度、无外部请求且已提交预览不过期
+npm run check:gallery  # 浏览器检查画廊页面、移动导航、复制/筛选/下拉交互和 iframe 沙箱隔离（不写文件）
 npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4173/<type>/
 ```
 
-`npm run build` 和 `npm run screenshot` 都支持重复传多个 `--slug` 做局部快速内循环，但提交前必须跑通一次完整 `npm run build`。
+`npm run build` 和 `npm run screenshot` 都支持重复传多个 `--slug` 做局部快速内循环：`build --slug` 只重建指定演示并保留 `_site` 中其他已构建演示，但页面和 `catalog.json` 仍按全量条目生成。提交前必须跑通一次完整 `npm run sync` 与完整 `npm run build`。
 
 ## 5. 提交 PR
 
 - 分支：`<type>/<slug>`；commit scope 用 `templates` / `components` / `motion` / `styles`，例如 `feat(motion): add liquid-ripple-hover`。
 - AI 参与提交必须按 `ai-commit-trailer` 写 `Co-authored-by` 与 `Assisted-by`，先过 `normalize.mjs check --require-assisted-by`（exit 0）。
 - `npm run sync` 后提交 `README.md`（中文默认）、`README.en.md`（英文）和（如项目型目录有变化）`.github/dependabot.yml`。
-- CI 用 `scripts/changed-templates.mjs` 识别 `collections/<type>/<slug>/` 下的改动并输出 `<type>/<slug>` 列表，只构建/截图/渲染检查受影响的条目；共享脚本、`site/`、`schema/`、workflow 改动及 `main` 推送会全量构建并检查所有演示。通过后 deploy 任务发布 `_site/` 到 GitHub Pages。
+- CI 先跑 `npm test`、非 bot PR 提交 trailer `normalize.mjs check --range ... --require-assisted-by`、`npm run validate`（严格同步检查），然后用 `scripts/changed-templates.mjs`（按 `merge-base` 三点语义）识别 `collections/<type>/<slug>/` 改动：有受影响条目时**一次命令传入所有 `--slug` 局部构建**并执行 `screenshot --check --verify-preview`（只读校验已提交预览新鲜度，CI 绝不重写仓库预览图）；纯文档或仅删除条目的 PR 执行 `build --pages-only`；所有 PR 最后都跑 `npm run check:gallery` 检查画廊页面与浏览器交互。`main` 推送会全量构建并检查全部演示与预览新鲜度，通过后 deploy 任务才发布 `_site/` 到 GitHub Pages。
 
 ## 6. 站点产物与扩展新分类
 
@@ -127,7 +139,7 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 3. `schema/template.schema.json`：`properties.type.enum`、`allOf` 条件块、`description`。
 4. `scripts/lib/readme-index.mjs` 的每类型计数文案表（`个模板 / 个组件 / 个动效 / 套风格`）加新类型，否则 README showcase 会渲染成 `undefined`。
 5. `site/locales/en.mjs` 与 `zh.mjs`：补 `typeLabels`、`messages.types.<type>`、`categories`、`nav.<type>`，以及写死“四类 / four types”的文案。
-6. `site/page.html` 顶部导航加对应链接占位，并在 `scripts/build-site.mjs` 的 shell tokens 补 `NAV_<TYPE>_URL` / `ACTIVE_<TYPE>`；同时检查 `build-site.mjs` 里 `kind === 'templates' || 'components' || 'motion'` 的条件，决定新类型是否启用子分类筛选、风格下拉与悬停 iframe 预览（`styles` 走 `style-index` 分支）。`site/404.html` 里写死的四个分类入口也要补上。
+6. `site/page.html` 顶部桌面导航加对应链接占位，并在 `scripts/build-site.mjs` 的 shell tokens 补 `NAV_<TYPE>_URL` / `ACTIVE_<TYPE>`（移动端 `mobile-type-nav` 由 `ITEM_TYPES` 自动生成，无需手改 `page.html`）；同时检查 `build-site.mjs` 里 `kind === 'templates' || 'components' || 'motion'` 的条件，决定新类型是否启用子分类筛选、风格下拉与悬停 iframe 预览（`styles` 走 `style-index` 分支）。`site/404.html` 里写死的分类入口（含 `.mobile-type-nav` 和 `.error-page__actions`）也要补上。
 7. 更新 `.github/ISSUE_TEMPLATE/template-idea.yml` 的 `id: type` 下拉与 `category` 字段说明；更新 `docs/template-spec.md` 分类表、`collections/README.md`、中英 README、`AGENTS.md`。
 8. 更新测试锁定：`test/schema-consistency.test.mjs` 里硬编码的 `['templates', 'components', 'motion']` 列表、`test/readme-index.test.mjs` 的 showcase 断言，以及 `CATEGORIES` 顺序与 locale 覆盖断言。
 9. 跑 `npm test`、`npm run sync`（自动重写 README showcase 计数与 `.github/dependabot.yml`）、`npm run validate`。

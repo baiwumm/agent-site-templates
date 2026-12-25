@@ -48,9 +48,13 @@ function main() {
   }
 
   let output;
+  let mergeBase;
 
   try {
-    output = execFileSync('git', ['diff', '--name-only', base, 'HEAD'], { encoding: 'utf8' });
+    mergeBase = execFileSync('git', ['merge-base', base, 'HEAD'], { encoding: 'utf8' }).trim() || base;
+    // Three-dot semantics (merge-base..HEAD) so commits that only landed on main are
+    // not misclassified as changes belonging to this PR.
+    output = execFileSync('git', ['diff', '--name-only', mergeBase, 'HEAD'], { encoding: 'utf8' });
   } catch (error) {
     console.error(`Could not diff against ${base}: ${String(error.message).split('\n')[0]}`);
     process.exit(1);

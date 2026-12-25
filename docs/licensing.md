@@ -45,9 +45,13 @@
 | --- | --- | --- |
 | 没有现成提示词，自己直接设计/编写（或与 Agent 直接迭代） | `original` | 不填 `source.url`。验收完成后按最终实现和验收标准补写一份可复现的 `prompt.md`，并在模板 `README.md` 的 Build history 中注明「无原始提示词，构建后补写」 |
 | 自己在其他平台（AI 工具、笔记、对话等）写下的提示词 | `original` | 不填 `source.url`。把实际使用的提示词整理进 `prompt.md` 并按最终验收结果校准；工具或平台写在 PR 的 AI 说明中，必要时记入模板 README |
-| 把别人的 prompt（含商业模板站免费或付费 prompt）交给 Agent 生成初稿，代码自己实现 | `inspired-by` + 来源 URL | 原 prompt 及其翻译、复述**不能**进入仓库，`prompt.md` 不能是它的复述或翻译；验收后从最终成品和验收标准出发用自己的话重写 `prompt.md`；在模板 `README.md` 中如实记录构建历史。这类模板不能声明为 `original`；要做到 `original`，必须只依据新写的原创 brief 重建实现 |
-| 使用他人的提示词，但拿不到可核验的来源 URL 或授权 | 不能声明为 `inspired-by`（缺少 `source.url`），也不应声明为 `original` | 先补齐来源 URL；或者彻底丢弃第三方提示词内容，只依据新写的原创 brief 重做，再按 `original` 声明并在模板 README 如实记录历史。两者都做不到就不合并 |
-| 明确允许再分发和修改的第三方提示词（如 MIT、CC0、CC-BY），保留原文或在其基础上改编 | `adapted` + 来源 URL + 来源许可证 | 来源许可证必须在允许列表中，并提供 `CREDITS.md`；`prompt.md` 同样按最终验收结果校准。不能确认授权时按上一行或第三方 prompt 行处理 |
+| 许可允许再分发的第三方 prompt（如 MIT、CC0、CC-BY 或明确允许衍生代码分发的授权），仅取其方向生成初稿、代码独立实现 | `inspired-by` + 来源 URL | 原 prompt、翻译与改写稿不得进入仓库；验收后从最终成品和验收标准出发用自己的话重写 `prompt.md`；在 `README.md` `Build history` 如实记录初稿 prompt 来源 |
+| 明确允许再分发和修改的第三方提示词（如 MIT、CC0、CC-BY），保留原文或在其基础上改编 | `adapted` + 来源 URL + 来源许可证 | 来源许可证必须在允许列表中，并提供 `CREDITS.md`；`prompt.md` 同样按最终验收结果校准。不能确认授权时按下一行处理 |
+| 使用 CC BY-NC、付费限制或许可不清晰的第三方 prompt，或拿不到可核验来源 URL 的第三方 prompt | 不合并 | 新条目必须彻底丢弃第三方 prompt 文本，改用原创 brief（`original`）或只做页面级视觉参考后自行重写并声明 `inspired-by` |
+
+**商业站 / CC BY-NC 提示词与截图的限制（与下节一致）：** CC BY-NC、付费授权限制或禁止再分发的第三方 prompt（含 VibeFather 免费 prompt）**不能**作为新条目的生成输入。新条目只能：① 丢弃其文本后自己写原创 brief（`original`）；或 ② 只参考公开页面的高层视觉方向，自行重写布局、文案、交互后声明 `inspired-by`（带页面 URL）。参考站截图同样不能作为生成输入或素材提交。
+
+> **存量披露条目的过渡说明：** 仓库中早期已合并、且已在各自 README `Build history` 如实披露“初稿由 VibeFather prompt 生成”的存量条目，按历史事实保留记录（不把历史粉饰成纯原创），由维护者按上述新规则逐步以纯原创 brief 重构；这不构成对源 prompt 文本可自由再分发的认可。新条目一律不得沿用“用受限第三方 prompt 生成初稿”的做法，演示页脚也不再把商业平台署名外链作为默认惯例。
 
 **验收后重新生成 `prompt.md`：** 先有初稿提示词、之后微调 UI 或交互是允许的，但验收完成后必须根据最终验收标准和实际成品重新生成 `prompt.md`，让它描述验收通过的版本，而不是早期草稿。具体要求和自检项见 [template-spec.md](template-spec.md) 的 `prompt.md` 一节。
 
@@ -64,7 +68,7 @@ VibeFather（https://vibefather.ai/）等平台同时提供免费和付费模板
 
 - **不收录** VibeFather 的 prompt、DESIGN.md、Build Kit、demo 源码、预览图或品牌素材
 - **不把** CC BY-NC 内容放入 MIT 仓库（NC 与本仓库的再分发方式不兼容，而且本仓库本身就是模板合集）
-- 只把它们当作高层研究 / 灵感来源；如果参考了某个页面，用 `source.type: "inspired-by"` 记录 URL，并完全重写 brief、布局、文案、交互、素材和代码
+- 只把公开页面当作高层视觉研究 / 灵感来源（新条目禁止把其 prompt 文本或参考截图交给模型生成初稿）；用 `source.type: "inspired-by"` 记录页面 URL 时，必须自行重写布局、文案、交互、素材和代码，并在 `README.md` 如实记录参考关系
 - 其他商业模板站、主题市场、付费资源库同理：先阅读其条款；不能确认授权就不收录
 
 相关页面：

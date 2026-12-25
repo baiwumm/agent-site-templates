@@ -14,7 +14,7 @@ import {
   validateRepository,
 } from '../scripts/lib/repo.mjs';
 import { SHOWCASE_END, SHOWCASE_START, renderShowcase } from '../scripts/lib/readme-index.mjs';
-import { makeTemplatesDir, projectFiles, writeTemplate } from './helpers.mjs';
+import { makeTemplatesDir, pngBytes, projectFiles, writeTemplate } from './helpers.mjs';
 
 function errorsFor(repoRoot, slug, type = 'templates') {
   return validateItem({ type, slug, baseDir: repoRoot }).errors;
@@ -195,10 +195,12 @@ test('the preview must exist, be under 2 MB, and warn above 1 MB', () => {
   writeTemplate(repoRoot, 'no-preview', { omit: ['preview.png'] });
   assert.match(errorsFor(repoRoot, 'no-preview').join('\n'), /preview image not found/);
 
-  writeTemplate(repoRoot, 'huge-preview', { files: { 'preview.png': Buffer.alloc(2 * 1024 * 1024 + 1) } });
+  const png = pngBytes(1440, 900);
+  const paddedPng = (bytes) => Buffer.concat([png, Buffer.alloc(bytes - png.length)]);
+  writeTemplate(repoRoot, 'huge-preview', { files: { 'preview.png': paddedPng(2 * 1024 * 1024 + 1) } });
   assert.match(errorsFor(repoRoot, 'huge-preview').join('\n'), /maximum is 2\.00 MB/);
 
-  writeTemplate(repoRoot, 'big-preview', { files: { 'preview.png': Buffer.alloc(1024 * 1024 + 1) } });
+  writeTemplate(repoRoot, 'big-preview', { files: { 'preview.png': paddedPng(1024 * 1024 + 1) } });
   const result = validateItem({ slug: 'big-preview', baseDir: repoRoot });
   assert.deepEqual(result.errors, []);
   assert.match(result.warnings.join('\n'), /consider compressing/);
@@ -227,12 +229,12 @@ test('project templates need a lockfile and a build script', () => {
   );
 });
 
-test('buildOutput on a static template only warns', () => {
+test('buildOutput on a static template fails validation', () => {
   const repoRoot = makeTemplatesDir();
   writeTemplate(repoRoot, 'static-build-output', { meta: { buildOutput: 'dist' } });
   const result = validateItem({ slug: 'static-build-output', baseDir: repoRoot });
-  assert.deepEqual(result.errors, []);
-  assert.match(result.warnings.join('\n'), /only used for items with a package\.json/);
+  assert.match(result.errors.join('\n'), /"buildOutput" is only allowed for project items/);
+  assert.deepEqual(result.warnings, []);
 });
 
 test('updatedAt must be a valid date that is not before createdAt', () => {

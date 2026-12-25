@@ -1,7 +1,8 @@
 #!/bin/sh
-# agent-site-templates pre-commit: repository validation before commit.
-# Checks every collections/<type>/<slug>/meta.json (including models host:model format rules),
-# README showcase and dependabot.yml freshness, and schema rules. Installed by `npm run setup:hooks`.
+# Vibe Kit pre-commit (stable managed marker: agent-site-templates pre-commit).
+# Validates item metadata, tokens, previews, secrets, README showcase and dependabot
+# freshness. Note: validate.mjs reads the working tree, so stage all item and sync edits
+# before committing. CI independently enforces the committed snapshot.
 # Managed marker: agent-site-templates pre-commit
 cd "$(git rev-parse --show-toplevel)" || exit 1
 exec node scripts/validate.mjs

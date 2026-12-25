@@ -104,14 +104,14 @@ test('a preview that is not 1440×900 fails validation', () => {
   assert.match(errorsFor(repoRoot, 'wrong-size').join('\n'), /must be 1440×900 \(found 1280×720\)/);
 });
 
-test('an unreadable preview header only warns', () => {
+test('an unreadable preview header fails validation', () => {
   const repoRoot = makeTemplatesDir();
   writeTemplate(repoRoot, 'unreadable-preview', {
     files: { 'preview.png': Buffer.from('this header cannot be parsed') },
   });
   const result = validateItem({ slug: 'unreadable-preview', baseDir: repoRoot });
-  assert.deepEqual(result.errors, []);
-  assert.match(result.warnings.join('\n'), /could not read the dimensions/);
+  assert.match(result.errors.join('\n'), /could not read the dimensions/);
+  assert.deepEqual(result.warnings, []);
 });
 
 test('tokens and private keys in template text fail validation without echoing the value', () => {
@@ -165,16 +165,83 @@ test('build output and lockfiles are not scanned for content', () => {
   assert.deepEqual(errorsFor(repoRoot, 'built-noise'), []);
 });
 
-test('templates with a non-MIT license need a LICENSE file', () => {
+test('templates with a non-MIT license need a substantive LICENSE file', () => {
   const repoRoot = makeTemplatesDir();
   writeTemplate(repoRoot, 'apache-without-text', { meta: { license: 'Apache-2.0' } });
   assert.match(errorsFor(repoRoot, 'apache-without-text').join('\n'), /must include a LICENSE file/);
 
+  writeTemplate(repoRoot, 'apache-tiny-text', {
+    meta: { license: 'Apache-2.0' },
+    files: { LICENSE: 'Apache License, Version 2.0.\n' },
+  });
+  assert.match(errorsFor(repoRoot, 'apache-tiny-text').join('\n'), /must include a LICENSE file/);
+
   writeTemplate(repoRoot, 'apache-with-text', {
     meta: { license: 'Apache-2.0' },
-    files: { 'LICENSE': 'Apache License, Version 2.0. See https://www.apache.org/licenses/LICENSE-2.0\n' },
+    files: { 'LICENSE': `Apache License, Version 2.0. See https://www.apache.org/licenses/LICENSE-2.0\n${'Licensed under the Apache License terms and conditions. '.repeat(6)}` },
   });
   assert.deepEqual(errorsFor(repoRoot, 'apache-with-text'), []);
+});
+
+test('paths with URL-breaking characters and placeholder scaffolds fail validation', () => {
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'bad-entry-hash', { meta: { entry: 'foo#bar.html' }, files: { 'foo#bar.html': '<p>x</p>' } });
+  assert.match(errorsFor(repoRoot, 'bad-entry-hash').join('\n'), /"entry" must be a safe relative path/);
+
+  writeTemplate(repoRoot, 'bad-preview-space', { meta: { preview: 'my preview.png' }, files: { 'my preview.png': pngBytes() } });
+  assert.match(errorsFor(repoRoot, 'bad-preview-space').join('\n'), /"preview" must be a safe relative path/);
+
+  writeTemplate(repoRoot, 'placeholder-readme', {
+    files: { 'README.md': `# Title\n\n> TODO: replace this scaffold. ${'filler '.repeat(20)}\n` },
+  });
+  assert.match(errorsFor(repoRoot, 'placeholder-readme').join('\n'), /unfilled scaffold placeholders/);
+});
+
+test('secret scanning cannot be bypassed with invalid UTF-8 bytes or file padding', () => {
+  const repoRoot = makeTemplatesDir();
+  const token = 'ghp_0123456789abcdefghij0123456789abcdef';
+  const leaky = Buffer.concat([
+    Buffer.from([0xff, 0xfe]),
+    Buffer.from(`\nexport const token = '${token}';\n`, 'utf8'),
+  ]);
+  writeTemplate(repoRoot, 'fffd-bypass', { files: { 'src/leak.ts': leaky } });
+  assert.match(errorsFor(repoRoot, 'fffd-bypass').join('\n'), /possible GitHub token in src\/leak\.ts/);
+
+  const huge = `${'a'.repeat(2 * 1024 * 1024)}\nconst t = '${token}';\n`;
+  writeTemplate(repoRoot, 'size-bypass', { files: { 'src/huge.ts': huge } });
+  assert.match(errorsFor(repoRoot, 'size-bypass').join('\n'), /exceeds the 2 MB scan limit/);
+});
+
+test('styles tokens enforce DTCG $value leaves and DESIGN.md color parity', () => {
+  const repoRoot = makeTemplatesDir();
+  writeTemplate(repoRoot, 'flat-leaf', {
+    type: 'styles',
+    files: { 'tokens.json': JSON.stringify({ color: { '$type': 'color', paper: '#FFFFFF' } }) },
+  });
+  assert.match(errorsFor(repoRoot, 'flat-leaf', 'styles').join('\n'), /DTCG token object with "\$value"/);
+
+  writeTemplate(repoRoot, 'custom-dollar-key', {
+    type: 'styles',
+    files: { 'tokens.json': JSON.stringify({ $schema_note: 'bad', color: { $type: 'color', paper: { $value: '#FFFFFF' } } }) },
+  });
+  assert.match(errorsFor(repoRoot, 'custom-dollar-key', 'styles').join('\n'), /unknown token property "\$schema_note"/);
+
+  writeTemplate(repoRoot, 'undeclared-color', {
+    type: 'styles',
+    files: { 'tokens.json': JSON.stringify({ color: { $type: 'color', brand: { $value: '#123456' } } }) },
+  });
+  assert.match(errorsFor(repoRoot, 'undeclared-color', 'styles').join('\n'), /is not declared in DESIGN\.md/);
+
+  writeTemplate(repoRoot, 'styles-no-style-ok', {
+    type: 'styles',
+    meta: (() => { const m = {}; return m; })(),
+  });
+  // Delete optional style on a styles item: validator allows defaulting to slug.
+  const metaPath = path.join(repoRoot, 'collections/styles/styles-no-style-ok/meta.json');
+  const raw = JSON.parse(readFileSync(metaPath, 'utf8'));
+  delete raw.style;
+  writeFileSync(metaPath, JSON.stringify(raw));
+  assert.deepEqual(errorsFor(repoRoot, 'styles-no-style-ok', 'styles'), []);
 });
 
 test('README showcase check never requires or scans per-item table rows', () => {

@@ -11,7 +11,7 @@ reports are taken seriously.
 
 Use GitHub private vulnerability reporting:
 
-https://github.com/baiwumm/agent-site-templates/security/advisories/new
+https://github.com/baiwumm/vibe-kit/security/advisories/new
 
 If you cannot use that form, email **me@baiwumm.com** with the same details and say that private
 reporting was unavailable.
@@ -111,7 +111,7 @@ Stick to these boundaries and the maintainer will not pursue action for the rese
 
 - **不要**开公开 issue、discussion 或 PR 披露漏洞细节。
 - 优先使用 GitHub 私密报告：
-  https://github.com/baiwumm/agent-site-templates/security/advisories/new
+  https://github.com/baiwumm/vibe-kit/security/advisories/new
 - 无法使用该入口时，发送邮件至 **me@baiwumm.com**，并说明私密报告入口不可用。
 
 报告中请写清：受影响的组件（Gallery、校验/构建脚本、CI 工作流、某个模板 slug）、测试时的提交或日期、

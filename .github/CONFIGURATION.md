@@ -7,9 +7,9 @@ for contributors who need to know where a rule comes from.
 
 | Path | Purpose |
 | --- | --- |
-| `workflows/ci.yml` | One gated pipeline ("Verify and deploy"): `npm test`, `npm run validate`, then build and render-check — pull requests cover only the `<type>/<slug>` items they touch (`scripts/changed-templates.mjs` matching `collections/<type>/<slug>/`), pushes to `main` build everything and render-check every demo at 1440/768/390 before the dependent deploy job publishes `_site/` to GitHub Pages. Verify holds a read-only token; deploy rights live only in the deploy job. Node dependency caching reads `package-lock.json` and `collections/*/*/package-lock.json`; Verify timeout is 45 minutes to leave headroom as the catalog grows. |
+| `workflows/ci.yml` | One gated pipeline ("Verify and deploy"): `npm test`, commit trailer format check on PRs, `npm run validate`, then build and verify — pull requests build changed `<type>/<slug>` items in a single multi-`--slug` build (docs-only or removal-only PRs use `--pages-only`) and run read-only `screenshot --check --verify-preview` (never overwriting committed previews, flagging stale previews over 1% strong-pixel diff and any external network requests) plus `npm run check:gallery` browser checks on gallery pages and interactions. Pushes to `main` build everything and render-check all demos and previews before the dependent deploy job publishes `_site/` to GitHub Pages. Verify holds a read-only token; deploy rights live only in the deploy job. Verify timeout is 45 minutes. |
 | `workflows/automerge.yml` | Enables auto-merge (squash) on Dependabot pull requests so dependency updates land as soon as Verify passes. Never touches human or agent PRs — those merge manually by policy. |
-| `dependabot.yml` | Weekly grouped updates for root npm (`/`), GitHub Actions, and one explicit entry per project item folder `/collections/<type>/<slug>`. Dependabot does **not** support wildcard `directory` values, so the project blocks are generated from the item folder scan by `npm run sync` and checked by `npm run validate`. |
+| `dependabot.yml` | Weekly grouped updates for root npm (`/`) and GitHub Actions; **monthly** grouped minor/patch updates (limit 2 per directory, staggered from the Monday root burst to avoid branch-protection rebase queues) for each project item folder `/collections/<type>/<slug>/` with `package.json`. Project blocks are generated from the item folder scan by `npm run sync` and checked by `npm run validate`. |
 | `ISSUE_TEMPLATE/template-idea.yml` | Form for proposing an item idea (`type` dropdown: templates/components/motion/styles, plus category/style, scope, visual direction, and assets). Filename kept for link stability. |
 | `ISSUE_TEMPLATE/bug-report.yml` | Form for reproducible problems in gallery pages, a `/<type>/<slug>/` demo, scripts, Pages, or docs. |
 | `ISSUE_TEMPLATE/feature-request.yml` | Form for improvements to the gallery, pipeline, docs, CI, or contribution process. |
@@ -27,6 +27,15 @@ The following live in GitHub repository settings and are not committed. Re-check
 - **Settings → Code security.** Dependabot alerts, security updates, and private vulnerability reporting enabled so `SECURITY.md` links work.
 - **Settings → Social preview.** Upload a 1280×640 image so shared links are not blank.
 - **Labels.** Issue forms apply `bug`, `enhancement`, `template`, and `idea` (kept stable across the broader item taxonomy).
+
+## Branch protection and merge settings (`main`)
+
+Configured in **Settings → Rules → Rulesets / Branches** and **Settings → General → Pull Requests**. These settings are required for Dependabot auto-merge to wait for CI — without the required `Verify` check, auto-merge can land a PR before verification finishes:
+
+- **Require a pull request before merging** enabled, with `Require branches to be up to date before merging` (`strict: true`). Solo-maintainer policy keeps required approving reviews at `0`; increase to `1` and enable code-owner review if outside collaborators gain merge rights.
+- **Require status checks to pass before merging** with the exact job name `Verify` (context `Verify`).
+- **Do not allow bypassing the above settings** (`enforce_admins: true`), **Allow force pushes** off, **Allow deletions** off.
+- **Allow auto-merge** on (`allow_auto_merge: true`), **Allow squash merging** on (`allow_squash_merge: true`), **Automatically delete head branches** on (`delete_branch_on_merge: true`). Auto-merge applies to Dependabot only (`workflows/automerge.yml`); human/agent PRs are merged manually.
 
 ## Adding a workflow
 

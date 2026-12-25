@@ -11,7 +11,7 @@ collections/<type>/<slug>/
 ├─ meta.json          必填，元数据（type 必须等于 <type>）
 ├─ README.md          必填，条目说明
 ├─ prompt.md          必填，可复现最终验收版本的 brief
-├─ preview.webp       必填，预览图（也支持 png / jpg / jpeg / avif）
+├─ preview.webp       必填，预览图（支持 .webp / .png / .jpg / .jpeg，由截图脚本生成）
 ├─ DESIGN.md          styles 类型必填（原创设计规范，>= 200 字符）
 ├─ tokens.json        styles 类型必填（JSON 对象格式的设计令牌）
 ├─ CREDITS.md         当 source.type 为 "adapted" 时必填
@@ -100,11 +100,20 @@ collections/<type>/<slug>/
 | `source` | object | 是 | 来源声明，见下方 |
 | `license` | string | 是 | 只能是允许的许可证列表中的值 |
 | `entry` | string | 是 | 演示入口相对路径；静态条目相对条目目录，项目型相对 `buildOutput` |
-| `preview` | string | 是 | 预览图相对路径，扩展名 `.webp` / `.png` / `.jpg` / `.jpeg` / `.avif` |
+| `preview` | string | 是 | 预览图相对路径，扩展名 `.webp` / `.png` / `.jpg` / `.jpeg`（`.avif` 不作为条目预览格式，截图脚本不写 avif） |
 | `buildOutput` | string | 否 | 项目型条目的构建输出目录，默认 `dist`；静态条目不要填写 |
 | `featured` | boolean | 否 | `true` 时排序优先并显示精选角标；默认 `false` |
 
-未知字段会导致校验失败。`entry`、`preview`、`buildOutput` 不允许绝对路径、反斜杠、空路径段、`.` 或 `..`。
+未知字段会导致校验失败。`entry`、`preview`、`buildOutput` 只允许字母数字与 `._-` 路径段（与 schema `safePath` 一致，不能含空格、`#`、`?`、中文等会破坏 URL 的字符），不允许绝对路径、反斜杠、空路径段、`.` 或 `..`。
+
+### `styles` 的 `tokens.json` 结构
+
+`tokens.json` 必须是 JSON 对象，并采用统一的 DTCG 风格结构，保证跨风格规范可用同一个解析器消费：
+
+- 叶子令牌必须写成 `{ "$value": ... }` 对象（例如 `"paper": { "$value": "#FFFFFF" }`），不能直接写裸字符串（`"paper": "#FFFFFF"` 会报错）。
+- `color` 组在组级声明 `"$type": "color"`（组内所有 `$value` 为 CSS 颜色字符串，支持 `#hex`、`rgb()`、`rgba()`）。
+- 只允许 `$type`、`$value`、`$description`、`$extensions`、`$deprecated` 这几个标准 `$` 前缀属性；自定义 `$schema_note` 之类的键会被拒绝。
+- `color` 下每个令牌的 `$value` 都必须出现在同目录 `DESIGN.md` 的颜色定义中（忽略大小写与空白差异后匹配），`validate` 强制检查，防止令牌与规范漂移。`tokens` 与 `DESIGN.md` 的键命名保持同一风格（现有规范使用 `snake_case` 与 YAML frontmatter 对应）。
 
 ### 维度说明：`type` vs `category` vs `style`
 
@@ -190,7 +199,7 @@ collections/<type>/<slug>/
 
 ## 预览图
 
-- 1440×900（16:10），截取自己构建的演示首屏（含组件舞台或风格样板首屏），推荐 WebP，1 MB 以内（1～2 MB 警告，超过 2 MB 报错）。
+- 1440×900（16:10），截取自己构建的演示首屏（含组件舞台或风格样板首屏），推荐 WebP（目标 1 MB 以内：1～2 MB 警告，超过 2 MB 报错；CI `--verify-preview` 也会检查已提交预览是否与当前构建一致）。
 - 用脚本生成，不要手工截图或裁剪：
 
   ```bash
@@ -200,12 +209,14 @@ collections/<type>/<slug>/
   # 也支持一次多个 --slug，或全量构建后 npm run screenshot -- --all
   ```
 
-  脚本打开 `http://127.0.0.1:<port>/<type>/<slug>/<entry>`（带尾斜杠保证相对资源解析正确），视口 1440×900、强制减少动态效果；页面报错、控制台 error 或资源加载失败都会直接失败。
+  脚本打开 `http://127.0.0.1:<port>/<type>/<slug>/<entry>`（带尾斜杠保证相对资源解析正确），视口 1440×900、强制减少动态效果；页面报错、控制台 error、资源加载失败、任何外部域名网络请求（非 `127.0.0.1`/`localhost`）或横向溢出都会直接失败。截图成功后会同时写入条目目录的 `preview` 和 `_site/previews/<type>/<slug>.<ext>`，因此**无需重新构建**即可在画廊卡片看到新封面。
+
+  只读验收（不写任何文件）可加上 `--check --verify-preview`：除了 1440/768/390 三档渲染检查外，还会把已提交的预览图与当前构建新截的 1440×900 画面做像素对比，高强度色差像素（通道差 >24）占比超过 **1%** 时判定预览过期（阈值兼容实时画布/字体的轻微抗锯齿噪点，不做脆弱的字节相等比较）。
 
 ## README.md 与 prompt.md
 
-- `README.md` 至少说明：定位与适用范围、结构与关键交互、本地运行/构建方式、素材与字体/图标来源、已知限制。
-- `prompt.md` 描述**最终验收版本**的目标、受众、结构、视觉方向、关键交互、约束与验收标准；UI 或交互微调后必须按成品重新生成并在条目 README 记录。`styles` 的 `prompt.md` 也应包含交付 `DESIGN.md` 与 `tokens.json` 的要求。
+- `README.md` 至少说明：定位与适用范围、结构与关键交互、本地运行/构建方式、素材与字体/图标来源、已知限制。不能保留脚手架里的 `TODO` 占位小节（`validate` 会拒绝未替换的占位标记）。
+- `prompt.md` 描述**最终验收版本**的目标、受众、结构、视觉方向、关键交互、约束与验收标准；UI 或交互微调后必须按成品重新生成并在条目 README 记录。`prompt.md` 会被直接复制到仓库外的工具里使用，因此不要写 `../../docs/...` 这类仓库相对链接，改用完整 GitHub 链接或直接内联规则。`styles` 的 `prompt.md` 也应包含交付 `DESIGN.md` 与 `tokens.json` 的要求。
 
 ## 生成文件
 
@@ -220,4 +231,6 @@ collections/<type>/<slug>/
 - `_site/templates.json`：兼容别名（内容与 `catalog.json` 一致并额外带 `templates` 字段指向全量 `items`）
 - `_site/sitemap.xml`、`_site/robots.txt`、`_site/404.html`、`favicon.svg`、`og*.png` 等静态资源
 
-`--slug`（可重复多次）只构建指定条目并清空重建 `_site`，页面只列出这些条目，适合本地内循环；提交前仍需完整 `npm run build` 和 `npm run sync`。
+- **默认（不带参数）**：全量构建，清空重建 `_site`，对全部条目严格校验（含 README showcase 与 dependabot 同步、已提交预览尺寸）后输出完整演示与页面。
+- **`--slug`（可重复多次）**：只重建指定条目的演示目录（删除该条目的旧演示目录再构建），**保留 `_site` 中其他条目已构建的演示**；同时所有画廊页面、`catalog.json`、预览图副本和 prompt 文本始终按全量条目生成。局部构建允许 README showcase / dependabot 暂未 `sync` 或新条目尚无预览，方便内循环；未在本次或之前本地构建过的其他条目，其演示链接在局部 `_site` 中暂不可用。提交前仍需跑一次完整 `npm run build`。
+- **`--pages-only`**：不运行任何条目的 `npm ci` / `npm run build`，只按全量 `meta.json` 生成画廊页面、`catalog.json`、预览与 prompt 静态文件，供 CI 在纯文档/仅删除条目 PR 上快速验收画廊本身（可配合 `npm run check:gallery`）。
