@@ -2,7 +2,7 @@ export default {
   code: 'zh',
   htmlLang: 'zh-Hans',
   dateLocale: 'zh-CN',
-  route: 'zh/',
+  route: '',
   ogImage: 'og-zh.png',
   typeLabels: {
     templates: '模板',

@@ -56,8 +56,8 @@ Three orthogonal metadata dimensions keep the taxonomy clean as it grows:
 
 ## How the site works
 
-- **Home** (`/` and `/zh/`): four type portals, featured & latest mixed gallery, and a style-palette explorer.
-- **Category list pages** (`/templates/`, `/components/`, `/motion/`, `/styles/`, plus `/zh/...`): dedicated sub-category and style filters, search, model badges, and **one-click Copy Prompt** on every card.
+- **Home** (`/` in Chinese, `/en/` in English; legacy `/zh/` redirects to `/`): four type portals, featured & latest mixed gallery, and a style-palette explorer.
+- **Category list pages** (`/templates/`, `/components/`, `/motion/`, `/styles/`, plus `/en/...`): dedicated sub-category and style filters, search, model badges, and **one-click Copy Prompt** on every card.
 - **Live hover previews**: hovering a component or motion card loads its real demo in a lazy iframe preview.
 - **Style directory** (`/styles/`): copy `DESIGN.md`, download `tokens.json`, and filter matching templates, components, and motion across the library.
 - **Machine-readable catalog**: [`catalog.json`](https://vibe.baiwumm.com/catalog.json) (`templates.json` is kept as a compatibility alias carrying the same entries with their `type` field).

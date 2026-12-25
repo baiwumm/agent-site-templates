@@ -13,11 +13,17 @@ import {
   REPO_ROOT,
   SOURCE_TYPES,
 } from '../scripts/lib/repo.mjs';
-import { locales } from '../site/locales/index.mjs';
+import { defaultLocale, locales } from '../site/locales/index.mjs';
 
 const schema = JSON.parse(
   readFileSync(path.join(REPO_ROOT, 'schema', 'template.schema.json'), 'utf8'),
 );
+
+test('Chinese is the default locale at the site root and English lives under /en/', () => {
+  assert.equal(defaultLocale.code, 'zh');
+  assert.equal(defaultLocale.route, '');
+  assert.equal(locales.find((locale) => locale.code === 'en')?.route, 'en/');
+});
 
 // The schema is what editors show while meta.json is typed; the validator is what CI
 // enforces. Nothing executes the schema, so this test is what keeps the two honest.

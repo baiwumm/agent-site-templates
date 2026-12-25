@@ -26,7 +26,7 @@ import {
   resolveItemTarget,
   validateRepository,
 } from './lib/repo.mjs';
-import { locales } from '../site/locales/index.mjs';
+import { defaultLocale, locales } from '../site/locales/index.mjs';
 
 const DEFAULT_REPO_URL = 'https://github.com/baiwumm/vibe-kit.git';
 const DEFAULT_SITE_URL = 'https://vibe.baiwumm.com/';
@@ -209,7 +209,8 @@ function main() {
 
   const commonTokens = {
     SITE_URL: escapeHtml(siteUrl),
-    SITE_URL_ZH: escapeHtml(new URL('zh/', siteUrl).href),
+    SITE_URL_ZH: escapeHtml(new URL(routeForLocale('zh'), siteUrl).href),
+    SITE_URL_EN: escapeHtml(new URL(routeForLocale('en'), siteUrl).href),
     REPO_URL: escapeHtml(repoUrl),
     WORKFLOW_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/docs/workflow.md`),
     AGENT_WORKFLOW_URL: escapeHtml(`${repoUrl}/blob/${mainBranch}/docs/agent-workflow.md`),
@@ -222,7 +223,7 @@ function main() {
 
   for (const locale of locales) {
     const otherLocale = locales.find((candidate) => candidate !== locale) ?? locale;
-    const homeBase = `/${locale.route}`; // '/' or '/zh/'
+    const homeBase = `/${locale.route}`; // '/' for the default locale, '/en/' otherwise
 
     // Home page
     renderAndWrite(pageTemplate, {
@@ -259,6 +260,8 @@ function main() {
       });
     }
   }
+
+  writeLegacyLocaleRedirects(siteUrl);
 
   const notFoundPath = path.join(SITE_DIR, '404.html');
   if (existsSync(notFoundPath)) {
@@ -344,13 +347,8 @@ function renderAndWrite(pageTemplate, options) {
   const segments = pageRoute.split('/').filter(Boolean);
   const assetPrefix = segments.length === 0 ? './' : '../'.repeat(segments.length);
   const localeRoute = locale.route;
-  const enRoute = activeType ? `${activeType}/` : '';
-  const zhRoute = activeType ? `zh/${activeType}/` : 'zh/';
-  const switchRoute = otherLocale.route
-    ? `${otherLocale.route}${activeType ? `${activeType}/` : ''}`
-    : activeType
-      ? `${activeType}/`
-      : '';
+  const typeSuffix = activeType ? `${activeType}/` : '';
+  const switchRoute = `${otherLocale.route}${typeSuffix}`;
   const homeUrl = `/${localeRoute}`;
 
   const tokens = {
@@ -365,9 +363,9 @@ function renderAndWrite(pageTemplate, options) {
     HOME_URL: homeUrl,
     CATALOG_URL: '/catalog.json',
     CANONICAL_URL: escapeHtml(new URL(pageRoute, siteUrl).href),
-    HREFLANG_EN: escapeHtml(new URL(enRoute, siteUrl).href),
-    HREFLANG_ZH: escapeHtml(new URL(zhRoute, siteUrl).href),
-    HREFLANG_DEFAULT: escapeHtml(new URL(enRoute, siteUrl).href),
+    HREFLANG_EN: escapeHtml(new URL(routeForLocale('en', activeType), siteUrl).href),
+    HREFLANG_ZH: escapeHtml(new URL(routeForLocale('zh', activeType), siteUrl).href),
+    HREFLANG_DEFAULT: escapeHtml(new URL(`${defaultLocale.route}${typeSuffix}`, siteUrl).href),
     LANG_SWITCH_URL: escapeHtml(new URL(switchRoute, siteUrl).href),
     LANG_SWITCH_LANG: escapeHtml(otherLocale.htmlLang),
     OG_IMAGE_URL: escapeHtml(new URL(locale.ogImage, siteUrl).href),
@@ -392,6 +390,43 @@ function renderAndWrite(pageTemplate, options) {
   const outPath = path.join(outDir, pageRoute, 'index.html');
   mkdirSync(path.dirname(outPath), { recursive: true });
   writeFileSync(outPath, html);
+}
+
+function routeForLocale(code, activeType = null) {
+  const locale = locales.find((candidate) => candidate.code === code);
+  if (!locale) fail(`Unknown locale "${code}"`);
+  return `${locale.route}${activeType ? `${activeType}/` : ''}`;
+}
+
+// `/zh/` was the Chinese route before Chinese became the default at `/`. Keep those
+// URLs working with tiny noindex redirect pages that preserve query strings and hashes.
+function writeLegacyLocaleRedirects(baseUrl) {
+  const legacy = [
+    { from: 'zh/', to: '/' },
+    ...ITEM_TYPES.map((type) => ({ from: `zh/${type}/`, to: `/${type}/` })),
+  ];
+
+  for (const { from, to } of legacy) {
+    const target = new URL(to, baseUrl).href;
+    const html = `<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <title>页面已迁移 — Vibe Kit</title>
+    <link rel="canonical" href="${escapeHtml(target)}" />
+    <meta http-equiv="refresh" content="0; url=${escapeHtml(to)}" />
+    <meta name="robots" content="noindex" />
+    <script>location.replace(${JSON.stringify(to)} + location.search + location.hash);</script>
+  </head>
+  <body>
+    <p>页面已迁移到 <a href="${escapeHtml(to)}">${escapeHtml(target)}</a>。</p>
+  </body>
+</html>
+`;
+    const outPath = path.join(OUTPUT_DIR, from, 'index.html');
+    mkdirSync(path.dirname(outPath), { recursive: true });
+    writeFileSync(outPath, html);
+  }
 }
 
 function parseArgs(argv) {
@@ -831,14 +866,40 @@ function renderGallery(items, { galleryId, locale, kind, filterItems = items, re
     );
     if (styles.length > 0) {
       const uid = `${galleryId}-style`;
+      const options = [
+        { value: 'all', label: labels.all_styles },
+        ...styles.map((slug) => ({ value: slug, label: humanizeSlug(slug) })),
+      ];
+      const optionHtml = options
+        .map(
+          (option, index) => `<li class="style-select__option${index === 0 ? ' is-selected' : ''}" id="${uid}-opt-${index}" role="option" data-value="${escapeHtml(option.value)}" aria-selected="${index === 0}">
+                    <span class="style-select__option-label">${escapeHtml(option.label)}</span>
+                  </li>`,
+        )
+        .join('\n                  ');
       styleFilterHtml = `
-            <label class="style-select-wrap" for="${uid}">
-              <span>${escapeHtml(labels.style_label)}</span>
-              <select class="style-select js-style-select" id="${uid}">
-                <option value="all">${escapeHtml(labels.all_styles)}</option>
-                ${styles.map((slug) => `<option value="${escapeHtml(slug)}">${escapeHtml(humanizeSlug(slug))}</option>`).join('')}
-              </select>
-            </label>`;
+            <div class="style-select-wrap">
+              <span class="style-select__label" id="${uid}-label">${escapeHtml(labels.style_label)}</span>
+              <div class="style-select" data-style-select>
+                <button
+                  class="style-select__trigger js-style-select-trigger"
+                  id="${uid}"
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-labelledby="${uid}-label ${uid}-value"
+                  aria-controls="${uid}-menu"
+                >
+                  <span class="style-select__value" id="${uid}-value">${escapeHtml(labels.all_styles)}</span>
+                  <svg class="style-select__chevron" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" focusable="false">
+                    <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                </button>
+                <ul class="style-select__menu" id="${uid}-menu" role="listbox" aria-labelledby="${uid}-label" hidden>
+                  ${optionHtml}
+                </ul>
+              </div>
+            </div>`;
     }
   }
 

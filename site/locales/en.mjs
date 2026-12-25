@@ -2,7 +2,7 @@ export default {
   code: 'en',
   htmlLang: 'en',
   dateLocale: 'en',
-  route: '',
+  route: 'en/',
   ogImage: 'og.png',
   typeLabels: {
     templates: 'Templates',
