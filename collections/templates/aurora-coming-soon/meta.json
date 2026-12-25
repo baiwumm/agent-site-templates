@@ -4,6 +4,12 @@
   "slug": "aurora-coming-soon",
   "title": "Aurora Coming Soon — Ferrywheel Launch Page",
   "description": "A single-screen dark coming-soon page for a fictional product: drifting CSS aurora, live countdown, local-only email capture, three feature chips and a quiet micro-footer.",
+    "i18n": {
+      "zh": {
+        "title": "Aurora 上线预告页（Ferrywheel）",
+        "description": "虚构产品的单屏深色上线预告页：流动的 CSS 极光背景、实时倒计时、纯本地邮箱收集演示、三个特性标签与克制的微型页脚。"
+      }
+    },
   "category": "landing-page",
   "style": "aurora",
   "tags": [

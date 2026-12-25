@@ -163,3 +163,23 @@ test('models stays optional in the schema with limits matching the validator', (
   );
   assert.equal(modelsSchema.items.minLength, 3);
 });
+
+test('i18n stays optional in the schema and its zh text limits match the validator', () => {
+  assert.ok(!schema.required.includes('i18n'), 'i18n must stay optional');
+  const i18nSchema = schema.properties.i18n;
+  assert.equal(i18nSchema.type, 'object');
+  assert.equal(i18nSchema.additionalProperties, false);
+  assert.deepEqual(i18nSchema.required, ['zh']);
+
+  const zhSchema = i18nSchema.properties.zh;
+  assert.equal(zhSchema.additionalProperties, false);
+  assert.deepEqual(zhSchema.required, ['title', 'description']);
+  assert.deepEqual(
+    { type: zhSchema.properties.title.type, minLength: zhSchema.properties.title.minLength, maxLength: zhSchema.properties.title.maxLength },
+    { type: schema.properties.title.type, minLength: schema.properties.title.minLength, maxLength: schema.properties.title.maxLength },
+  );
+  assert.deepEqual(
+    { type: zhSchema.properties.description.type, minLength: zhSchema.properties.description.minLength, maxLength: zhSchema.properties.description.maxLength },
+    { type: schema.properties.description.type, minLength: schema.properties.description.minLength, maxLength: schema.properties.description.maxLength },
+  );
+});

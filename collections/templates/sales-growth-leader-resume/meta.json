@@ -4,6 +4,12 @@
   "slug": "sales-growth-leader-resume",
   "title": "Sales & Growth Leader Resume — Dual-Mode Executive CV",
   "description": "An editorial executive resume with two modes: a revenue portfolio with GTM filters, quota and ARR charts and deal-playbook drawers, and an ATS-safe single-column print layout with copy actions.",
+    "i18n": {
+      "zh": {
+        "title": "销售与增长负责人简历 — 双模式高管履历",
+        "description": "编辑风高管简历，提供两种模式：带 GTM 筛选、配额与 ARR 图表及打法抽屉的业绩作品集视图，以及适合 ATS 解析的单栏打印版与一键复制。"
+      }
+    },
   "category": "portfolio",
   "style": "editorial",
   "tags": [

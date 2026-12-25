@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { buildRecord, readTokenColors, renderCard, summarizeStyles } from '../scripts/build-site.mjs';
 import { REPO_ROOT, validateRepository } from '../scripts/lib/repo.mjs';
-import { defaultLocale } from '../site/locales/index.mjs';
+import { defaultLocale, locales } from '../site/locales/index.mjs';
 
 test('buildRecord extracts real token colors for styles items', () => {
   const report = validateRepository({ checkReadmeIndex: false, checkDependabot: false });
@@ -163,4 +163,45 @@ test('smoothColorHistogram conserves mass and only leaks into adjacent bins', as
   b[62] = 1000; // b index shifted by 1 (32-level drift)
   assert.equal(colorHistogramDistance(a, a), 0);
   assert.ok(colorHistogramDistance(a, b) < 0.51);
+});
+
+test('renderCard uses i18n.zh on Chinese pages, root copy on English pages, and indexes both for search', () => {
+  const enLocale = locales.find((locale) => locale.code === 'en');
+  const baseItem = {
+    type: 'components',
+    slug: 'demo',
+    title: 'English Product Title',
+    description: 'English fallback description for the card.',
+    i18n: {
+      zh: {
+        title: '中文产品标题',
+        description: '中文卡片描述，用于测试双语搜索索引与展示优先级。',
+      },
+    },
+    category: 'cards',
+    styleTag: 'minimal',
+    livePath: 'components/demo/',
+    previewPath: 'previews/components/demo.webp',
+    promptPath: 'prompts/components/demo.md',
+    promptUrl: 'https://github.com/baiwumm/vibe-kit/blob/main/collections/components/demo/prompt.md',
+    sourceUrl: 'https://github.com/baiwumm/vibe-kit/tree/main/collections/components/demo',
+    createdAt: '2026-12-25',
+    tags: ['demo'],
+    stack: ['html'],
+  };
+
+  const zhHtml = renderCard(baseItem, { locale: defaultLocale, styleBase: '/' });
+  assert.match(zhHtml, /<a [^>]*>中文产品标题<\/a>/);
+  assert.match(zhHtml, /<p class="template-card__desc">中文卡片描述，用于测试双语搜索索引与展示优先级。<\/p>/);
+  assert.doesNotMatch(zhHtml, /<p class="template-card__desc">English fallback/);
+  assert.ok(zhHtml.includes('中文卡片描述') && zhHtml.includes('english product title'), 'data-search must contain both zh and en copy');
+
+  const enHtml = renderCard(baseItem, { locale: enLocale, styleBase: '/en/' });
+  assert.match(enHtml, /<a [^>]*>English Product Title<\/a>/);
+  assert.match(enHtml, /<p class="template-card__desc">English fallback description for the card\.<\/p>/);
+  assert.ok(enHtml.includes('中文卡片描述'), 'English cards must also remain searchable by Chinese keywords');
+
+  const { i18n, ...withoutI18n } = baseItem;
+  const fallbackZhHtml = renderCard(withoutI18n, { locale: defaultLocale, styleBase: '/' });
+  assert.match(fallbackZhHtml, /<p class="template-card__desc">English fallback description for the card\.<\/p>/);
 });

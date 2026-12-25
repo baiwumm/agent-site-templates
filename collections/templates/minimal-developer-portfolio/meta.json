@@ -4,6 +4,12 @@
   "slug": "minimal-developer-portfolio",
   "title": "Minimal Developer Portfolio",
   "description": "A genuinely minimal one-page developer portfolio: intro with a blinking caret, four project rows, a night-desk illustration, three writing entries, open-source repo cards, a now line, and a persistent light/dark toggle.",
+    "i18n": {
+      "zh": {
+        "title": "极简开发者作品集主页",
+        "description": "真正克制的单页开发者作品集：闪烁光标引导的自我介绍、四个项目行、夜间书桌插画、三篇写作索引、开源仓库卡片、近况栏与记忆亮暗主题的开关。"
+      }
+    },
   "category": "portfolio",
   "style": "minimal",
   "tags": [

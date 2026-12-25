@@ -4,6 +4,12 @@
   "slug": "cozy-isometric-farm-game",
   "title": "Mossy Acres — Cozy Isometric Farm Game",
   "description": "A calm, code-drawn isometric farming game: till, plant, water and harvest a 6×6 field across player-controlled days, with a seed shop, keyboard support and local saving.",
+    "i18n": {
+      "zh": {
+        "title": "Mossy Acres 治愈系等距农场小游戏",
+        "description": "安静、纯代码绘制的等距视角农场游戏：在 6×6 地块上随天数推进翻土、播种、浇水与收获，附种子商店、键盘支持与本地存档。"
+      }
+    },
   "category": "interactive",
   "style": "isometric",
   "tags": [

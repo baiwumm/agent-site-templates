@@ -4,6 +4,12 @@
   "slug": "swiss",
   "title": "Swiss International Style — Grid & Grotesque System",
   "description": "A strict Swiss International Style specimen with a 12-column grid overlay, Helvetica-class grotesque type, signal red accent, and exportable DESIGN.md and tokens.",
+    "i18n": {
+      "zh": {
+        "title": "瑞士国际主义风格 — 网格与无衬线体系",
+        "description": "严谨的瑞士国际主义风格规范样板：12 栏网格叠加层、Helvetica 系无衬线字体、信号红强调色，支持导出 DESIGN.md 与可复用令牌文件。"
+      }
+    },
   "style": "swiss",
   "tags": ["swiss", "grid", "typography", "minimal", "design-system", "tokens"],
   "createdAt": "2026-12-25",

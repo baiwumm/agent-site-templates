@@ -4,6 +4,12 @@
   "slug": "3d-flower-garden-toy",
   "title": "3D Flower Garden Toy",
   "description": "A calming, plantable Three.js meadow with four procedural flower families, shared wind, keyboard controls, and clean PNG postcards.",
+    "i18n": {
+      "zh": {
+        "title": "3D 花园种植小玩具",
+        "description": "一片安静可种植的 Three.js 草甸，包含四类程序化花朵、共享微风系统、键盘操作与一键导出干净的 PNG 明信片。"
+      }
+    },
   "category": "interactive",
   "style": "playful",
   "tags": [

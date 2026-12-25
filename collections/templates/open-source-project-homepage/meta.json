@@ -4,6 +4,12 @@
   "slug": "open-source-project-homepage",
   "title": "Open Source Project Homepage",
   "description": "An animated open-source project landing page: typed install strip, framework-tabbed code samples, feature grid, maintainer avatars, docs and sponsor cards, and a changelog accordion.",
+    "i18n": {
+      "zh": {
+        "title": "开源项目主页模板",
+        "description": "带动效的开源项目落地页：自动打字的安装命令条、按框架切换的代码示例、特性网格、维护者头像、文档与赞助卡片，以及更新日志手风琴。"
+      }
+    },
   "category": "landing-page",
   "style": "minimal",
   "tags": [

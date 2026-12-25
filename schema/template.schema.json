@@ -41,6 +41,30 @@
       "minLength": 20,
       "maxLength": 240
     },
+    "i18n": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zh"],
+      "properties": {
+        "zh": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "description"],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80
+            },
+            "description": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 240
+            }
+          }
+        }
+      }
+    },
     "category": {
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"

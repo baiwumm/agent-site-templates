@@ -4,6 +4,12 @@
   "slug": "warm-paper",
   "title": "Warm Paper Editorial — Tactile Print & Craft System",
   "description": "A warm editorial paper design system with archival cream surfaces, terracotta and olive accents, literary serif headings, and exportable DESIGN.md and tokens.",
+    "i18n": {
+      "zh": {
+        "title": "暖纸编辑风 — 纸感印刷与手作设计体系",
+        "description": "温润的编辑纸质设计体系：档案米色纸面、陶土与橄榄绿点缀、文学感衬线标题，支持导出 DESIGN.md 与配套设计令牌文件。"
+      }
+    },
   "style": "warm-paper",
   "tags": ["warm", "paper", "editorial", "serif", "print", "design-system"],
   "createdAt": "2026-12-25",

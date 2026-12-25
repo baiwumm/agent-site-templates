@@ -90,6 +90,7 @@ collections/<type>/<slug>/
 | `slug` | string | 是 | 小写 kebab-case，等于目录名，全站全局唯一 |
 | `title` | string | 是 | 2～80 字符 |
 | `description` | string | 是 | 20～240 字符，说明用途和关键特征 |
+| `i18n` | object | 否 | 本地化卡片文案，目前仅支持 `i18n.zh: { title, description }`；中文站卡片优先展示，根 `title`/`description` 作英文与默认兜底（见下方 `i18n` 说明） |
 | `category` | string | 除 `styles` 外必填 | 只能从该 `type` 对应的子分类表中选一个；`styles` 可选填（填了需为 kebab-case） |
 | `style` | string | 除 `styles` 外必填 | 主风格标签（小写 kebab-case，如 `swiss`、`minimal`、`warm-paper`）；`styles` 省略时构建自动取 `slug` |
 | `tags` | string[] | 是 | 1～8 个，不能重复，必须是小写 kebab-case |
@@ -170,6 +171,25 @@ collections/<type>/<slug>/
 - 数量 1～8 个且不重复；纯人工构建或无法确认初版模型时**省略 `models` 字段**，不要写 `[]`。
 - 卡片底部链接行右侧展示短模型名（该品牌已注册徽标时带内联品牌 Logo，未注册时仅显示文字短模型名），并支持按模型名搜索；`catalog.json` 与 `templates.json` 也会带上该字段。
 - **品牌 Logo 按模型系列匹配、按需可选维护**：统一内联在 `scripts/lib/model-brands.mjs`。新条目使用未收录的模型品牌时**无需修改共享脚本**（卡片自动以纯文字短模型名展示，CI 也不会因此全量重建所有演示）；后续如需补 Logo 再添加内联 SVG 即可，但**只给仓库中实际有用到的品牌注册 Logo，不要提前加未用到的 Logo**。`test/model-brands.test.mjs` 校验徽标 SVG 结构并强制“无未使用 Logo”。
+
+### i18n
+
+`i18n` 为卡片提供中文本地化标题与描述，**可选**；根 `title` 与 `description` 始终是英文文案和默认兜底：
+
+```json
+"i18n": {
+  "zh": {
+    "title": "Aurora 上线预告页（Ferrywheel）",
+    "description": "虚构产品的单屏深色上线预告页：流动的 CSS 极光背景、实时倒计时、纯本地邮箱收集演示、三个特性标签与克制的微型页脚。"
+  }
+}
+```
+
+- 目前 `i18n` 仅允许 `zh` 一个键（`additionalProperties: false`，不支持再填 `en` 或 `fr`——英文直接用根字段）；`i18n.zh` 内 `title` 与 `description` **都必填**且不接受其他字段。
+- 长度与 trim 规则和根字段完全一致：`title` 2～80 字符、`description` 20～240 字符，首尾不能有空格。描述应是对根 `description` 的忠实中文表述，不要写入与条目不符的夸张宣传。
+- **展示规则**：中文站（`/`）卡片标题、描述与封面 `alt` 优先取 `i18n.zh`，未填 `i18n` 时回退根字段；英文站（`/en/`）始终使用根 `title`/`description`。
+- **搜索与导出**：卡片 `data-search` 同时收录中英文标题和描述（中文站也能用英文产品名搜到，英文站也能用中文关键词搜到）；`catalog.json` 与 `templates.json` 在条目填写 `i18n` 时原样带出。
+- 只新增或修改 `meta.i18n` 不会改变演示本身的内容，因此**不需要**为此重新生成 `preview.webp`（画廊页面在 `build` 时按最新 `meta.json` 重渲染）。
 
 ### source 与允许的许可证
 
