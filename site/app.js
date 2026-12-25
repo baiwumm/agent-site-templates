@@ -24,13 +24,178 @@ if (tickerTrack && tickerGroup) {
   window.addEventListener('resize', scheduleTickerFill);
 }
 
+// Custom accessible style select (button trigger + listbox) replacing the native <select>.
+function initStyleSelect(rootEl, onChange) {
+  const trigger = rootEl.querySelector('.style-select__trigger');
+  const valueEl = rootEl.querySelector('.style-select__value');
+  const menu = rootEl.querySelector('.style-select__menu');
+  const options = [...rootEl.querySelectorAll('[role="option"]')];
+  const values = options.map((option) => option.dataset.value);
+  let value = values[0] ?? 'all';
+  let activeIndex = 0;
+  let typeahead = '';
+  let typeaheadTimer = 0;
+
+  const isOpen = () => !menu.hidden;
+  const optionLabel = (option) =>
+    option.querySelector('.style-select__option-label')?.textContent ?? option.textContent.trim();
+
+  const render = () => {
+    const selectedIndex = Math.max(0, values.indexOf(value));
+    valueEl.textContent = optionLabel(options[selectedIndex]);
+    options.forEach((option, index) => {
+      const selected = index === selectedIndex;
+      option.classList.toggle('is-selected', selected);
+      option.classList.toggle('is-active', isOpen() && index === activeIndex);
+      option.setAttribute('aria-selected', String(selected));
+    });
+    rootEl.classList.toggle('is-open', isOpen());
+    trigger.setAttribute('aria-expanded', String(isOpen()));
+    if (isOpen() && options[activeIndex]) {
+      trigger.setAttribute('aria-activedescendant', options[activeIndex].id);
+    } else {
+      trigger.removeAttribute('aria-activedescendant');
+    }
+  };
+
+  const scrollActiveIntoView = () => options[activeIndex]?.scrollIntoView({ block: 'nearest' });
+
+  const open = () => {
+    if (isOpen()) return;
+    activeIndex = Math.max(0, values.indexOf(value));
+    menu.hidden = false;
+    render();
+    scrollActiveIntoView();
+  };
+
+  const close = ({ refocus = false } = {}) => {
+    if (!isOpen()) return;
+    menu.hidden = true;
+    render();
+    if (refocus) trigger.focus();
+  };
+
+  const setValue = (next) => {
+    if (!values.includes(next)) return;
+    value = next;
+    activeIndex = Math.max(0, values.indexOf(value));
+    render();
+  };
+
+  const choose = (index) => {
+    const option = options[index];
+    if (!option) return;
+    const next = option.dataset.value;
+    const changed = next !== value;
+    value = next;
+    activeIndex = index;
+    render();
+    close({ refocus: true });
+    if (changed) onChange(value);
+  };
+
+  trigger.addEventListener('click', () => {
+    if (isOpen()) close();
+    else open();
+  });
+
+  trigger.addEventListener('keydown', (event) => {
+    const { key } = event;
+
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      event.preventDefault();
+      if (!isOpen()) {
+        open();
+        return;
+      }
+      const delta = key === 'ArrowDown' ? 1 : -1;
+      activeIndex = (activeIndex + delta + options.length) % options.length;
+      render();
+      scrollActiveIntoView();
+      return;
+    }
+
+    if (key === 'Home' || key === 'End') {
+      if (!isOpen()) return;
+      event.preventDefault();
+      activeIndex = key === 'Home' ? 0 : options.length - 1;
+      render();
+      scrollActiveIntoView();
+      return;
+    }
+
+    if (key === 'Enter' || key === ' ') {
+      event.preventDefault();
+      if (isOpen()) choose(activeIndex);
+      else open();
+      return;
+    }
+
+    if (key === 'Escape') {
+      if (isOpen()) {
+        event.preventDefault();
+        close({ refocus: true });
+      }
+      return;
+    }
+
+    if (key === 'Tab') {
+      close();
+      return;
+    }
+
+    if (key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      typeahead += key.toLowerCase();
+      window.clearTimeout(typeaheadTimer);
+      typeaheadTimer = window.setTimeout(() => {
+        typeahead = '';
+      }, 600);
+      const start = isOpen() ? activeIndex : Math.max(0, values.indexOf(value));
+      let match = -1;
+      for (let offset = 0; offset < options.length; offset += 1) {
+        const index = (start + offset) % options.length;
+        if (optionLabel(options[index]).toLowerCase().startsWith(typeahead)) {
+          match = index;
+          break;
+        }
+      }
+      if (match >= 0) {
+        if (isOpen()) {
+          activeIndex = match;
+          render();
+          scrollActiveIntoView();
+        } else {
+          choose(match);
+        }
+      }
+    }
+  });
+
+  menu.addEventListener('click', (event) => {
+    const option = event.target.closest('[role="option"]');
+    if (!option) return;
+    choose(options.indexOf(option));
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    if (isOpen() && !rootEl.contains(event.target)) close();
+  });
+
+  render();
+
+  return {
+    setValue,
+    hasValue: (candidate) => values.includes(candidate),
+  };
+}
+
 // Multi-instance gallery filtering (home, category pages, and the cross-type style index
 // each have their own .js-gallery container).
 function initGallery(root) {
   const cards = [...root.querySelectorAll('.template-card')];
   const filterButtons = [...root.querySelectorAll('.filter[data-filter]')];
   const searchInput = root.querySelector('.js-search');
-  const styleSelect = root.querySelector('.js-style-select');
+  const styleSelectEl = root.querySelector('[data-style-select]');
   const status = root.querySelector('.gallery-status');
   const emptyMessage = root.querySelector('.gallery-empty');
   const clearButton = root.querySelector('.js-clear-filters');
@@ -38,6 +203,12 @@ function initGallery(root) {
   const state = { type: 'all', category: 'all', style: 'all', query: '' };
   const total = cards.length;
   const statusTemplate = status?.dataset.statusTemplate ?? 'Showing {visible} of {total}';
+  const styleSelect = styleSelectEl
+    ? initStyleSelect(styleSelectEl, (value) => {
+        state.style = value;
+        update();
+      })
+    : null;
 
   const syncButtons = () => {
     for (const button of filterButtons) {
@@ -47,7 +218,7 @@ function initGallery(root) {
       button.classList.toggle('is-active', isActive);
       button.setAttribute('aria-pressed', String(isActive));
     }
-    if (styleSelect) styleSelect.value = state.style;
+    if (styleSelect) styleSelect.setValue(state.style);
     if (searchInput && searchInput.value !== state.query) searchInput.value = state.query;
   };
 
@@ -93,11 +264,6 @@ function initGallery(root) {
     applyFilters();
   });
 
-  styleSelect?.addEventListener('change', (event) => {
-    state.style = event.target.value;
-    update();
-  });
-
   clearButton?.addEventListener('click', () => {
     state.type = 'all';
     state.category = 'all';
@@ -118,7 +284,7 @@ function initGallery(root) {
   }
   const styleParam = params.get('style');
   if (styleParam) {
-    if (styleSelect && [...styleSelect.options].some((option) => option.value === styleParam)) {
+    if (styleSelect?.hasValue(styleParam)) {
       state.style = styleParam;
     } else if (filterButtons.some((b) => b.dataset.filterKind === 'style' && b.dataset.filter === styleParam)) {
       state.style = styleParam;

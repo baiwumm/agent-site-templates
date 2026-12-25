@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hans">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Page not found — Vibe Kit / 页面不存在</title>
+    <title>页面不存在 — Vibe Kit</title>
     <meta
       name="description"
-      content="That URL does not exist. Browse Vibe Kit templates, components, motion, and styles instead. 这个地址不存在，请浏览 Vibe Kit。"
+      content="这个地址不存在。请浏览 Vibe Kit 的模板、组件、动效与设计风格。"
     />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#f1eee6" />
@@ -15,23 +15,23 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to main content / 跳到主要内容</a>
+    <a class="skip-link" href="#main">跳到主要内容</a>
 
     <header class="site-header">
       <div class="wrap site-header__inner">
-        <a class="brand" href="/" aria-label="Vibe Kit — home">
+        <a class="brand" href="/" aria-label="Vibe Kit — 首页">
           <span class="brand__mark" aria-hidden="true">
             <img src="/favicon.svg" alt="" width="34" height="34" />
           </span>
           <span class="brand__name">Vibe Kit</span>
         </a>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="/templates/">Templates</a>
-          <a href="/components/">Components</a>
-          <a href="/motion/">Motion</a>
-          <a href="/styles/">Styles</a>
-          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Docs</a>
-          <a class="lang-switch" href="/zh/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="/templates/">模板</a>
+          <a href="/components/">组件</a>
+          <a href="/motion/">动效</a>
+          <a href="/styles/">风格</a>
+          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">文档</a>
+          <a class="lang-switch" href="/en/" hreflang="en" lang="en">English</a>
           <a class="button button--small" href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </nav>
       </div>
@@ -42,19 +42,19 @@
         <div class="wrap">
           <p class="eyebrow">Error 404 · 页面不存在</p>
           <h1 class="error-page__title" id="error-title">
-            This page went missing.
-            <span class="error-page__zh" lang="zh-Hans">这个页面不见了。</span>
+            这个页面不见了。
+            <span class="error-page__alt" lang="en">This page went missing.</span>
           </h1>
           <p class="error-page__lede">
-            Demos now live under /templates/, /components/, /motion/, and /styles/. Head back to Vibe Kit to find what you need.
-            <span class="error-page__zh" lang="zh-Hans">演示地址已迁移到 /templates/、/components/、/motion/、/styles/ 分组下，点击下方分类重新进入。</span>
+            演示地址已迁移到 /templates/、/components/、/motion/、/styles/ 分组下，点击下方分类重新进入。
+            <span class="error-page__alt" lang="en">Demos live under /templates/, /components/, /motion/, and /styles/. Head back to Vibe Kit to find what you need.</span>
           </p>
           <div class="error-page__actions">
-            <a class="button" href="/">Back to Vibe Kit</a>
-            <a class="arrow-link" href="/templates/">Templates <span aria-hidden="true">→</span></a>
-            <a class="arrow-link" href="/components/">Components <span aria-hidden="true">→</span></a>
-            <a class="arrow-link" href="/motion/">Motion <span aria-hidden="true">→</span></a>
-            <a class="arrow-link" href="/styles/">Styles <span aria-hidden="true">→</span></a>
+            <a class="button" href="/">返回 Vibe Kit 首页</a>
+            <a class="arrow-link" href="/templates/">模板 <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/components/">组件 <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/motion/">动效 <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/styles/">风格 <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </section>
@@ -64,15 +64,15 @@
       <div class="wrap site-footer__inner">
         <div>
           <p class="footer__eyebrow">Vibe Kit</p>
-          <p class="footer__line">Built with agents.<br /><em>Curated by humans.</em></p>
+          <p class="footer__line">由 Agent 构建。<br /><em>由人策展。</em></p>
         </div>
         <div class="footer__links">
           <a href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">Workflow</a>
-          <a href="{{LICENSE_URL}}" target="_blank" rel="noopener noreferrer">MIT License</a>
-          <a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href="{{WORKFLOW_URL}}" target="_blank" rel="noopener noreferrer">流程</a>
+          <a href="{{LICENSE_URL}}" target="_blank" rel="noopener noreferrer">MIT 许可证</a>
+          <a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">问题反馈</a>
         </div>
-        <p class="footer__meta">© {{YEAR}} Vibe Kit · Entry licenses are declared per item.</p>
+        <p class="footer__meta">© {{YEAR}} Vibe Kit · 各条目许可证由条目自行声明。</p>
       </div>
     </footer>
   </body>

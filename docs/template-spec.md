@@ -27,11 +27,12 @@ collections/<type>/<slug>/
 
 ## 线上 URL 与仓库目录的对应关系
 
-| 内容 | 线上地址（英文 / 中文） | 生成位置 |
+| 内容 | 线上地址（中文默认 / 英文） | 生成位置 |
 | --- | --- | --- |
-| 首页 | `https://vibe.baiwumm.com/`、`https://vibe.baiwumm.com/zh/` | `_site/index.html`、`_site/zh/index.html` |
-| 分类列表页 | `https://vibe.baiwumm.com/<type>/`、`.../zh/<type>/` | `_site/<type>/index.html`、`_site/zh/<type>/index.html` |
+| 首页 | `https://vibe.baiwumm.com/`、`https://vibe.baiwumm.com/en/` | `_site/index.html`、`_site/en/index.html` |
+| 分类列表页 | `https://vibe.baiwumm.com/<type>/`、`.../en/<type>/` | `_site/<type>/index.html`、`_site/en/<type>/index.html` |
 | 条目全屏演示 | `https://vibe.baiwumm.com/<type>/<slug>/` | `_site/<type>/<slug>/` |
+| 旧中文路径别名 | `/zh/`、`/zh/<type>/` 跳转到 `/`、`/<type>/` | `_site/zh/index.html`、`_site/zh/<type>/index.html` |
 
 一期 `/<type>/<slug>/` 直接是全屏演示，不做额外详情页包装；旧的根路径 `/<slug>` 不生成跳转页。`styles` 条目的 `DESIGN.md` 与 `tokens.json` 也会发布到 `/styles/<slug>/DESIGN.md` 和 `/styles/<slug>/tokens.json`，供风格列表页直接复制/下载，并在 `/styles/` 下方横向聚合具有相同 `style` 标签的模板、组件与动效。
 
@@ -211,8 +212,8 @@ collections/<type>/<slug>/
 
 `npm run build` 生成（全部在 `_site/`，不要手改或提交）：
 
-- `_site/index.html`、`_site/zh/index.html`：主站首页（四形态入口、精选/最新混合流、风格色卡探索、流程说明）
-- `_site/<type>/index.html`、`_site/zh/<type>/index.html`：四个分类列表页（支持 `?style=<slug>` 等查询参数）
+- `_site/index.html`、`_site/en/index.html`：主站首页（中文默认在根路径，英文在 `/en/`；四形态入口、精选/最新混合流、风格色卡探索、流程说明）
+- `_site/<type>/index.html`、`_site/en/<type>/index.html`：四个分类列表页（支持 `?style=<slug>` 等查询参数）；`_site/zh/` 下为旧中文地址的跳转页
 - `_site/<type>/<slug>/`：各条目全屏演示（`styles` 目录下含 `DESIGN.md` 与 `tokens.json`）
 - `_site/previews/<type>/<slug>.<ext>`：卡片封面预览图
 - `_site/prompts/<type>/<slug>.md`：供卡片「复制 Prompt」按钮按需 `fetch` 的纯文本
