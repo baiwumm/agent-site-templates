@@ -261,8 +261,6 @@ function main() {
     }
   }
 
-  writeLegacyLocaleRedirects(siteUrl);
-
   const notFoundPath = path.join(SITE_DIR, '404.html');
   if (existsSync(notFoundPath)) {
     const notFoundHtml = applyTokens(readFileSync(notFoundPath, 'utf8'), commonTokens);
@@ -396,37 +394,6 @@ function routeForLocale(code, activeType = null) {
   const locale = locales.find((candidate) => candidate.code === code);
   if (!locale) fail(`Unknown locale "${code}"`);
   return `${locale.route}${activeType ? `${activeType}/` : ''}`;
-}
-
-// `/zh/` was the Chinese route before Chinese became the default at `/`. Keep those
-// URLs working with tiny noindex redirect pages that preserve query strings and hashes.
-function writeLegacyLocaleRedirects(baseUrl) {
-  const legacy = [
-    { from: 'zh/', to: '/' },
-    ...ITEM_TYPES.map((type) => ({ from: `zh/${type}/`, to: `/${type}/` })),
-  ];
-
-  for (const { from, to } of legacy) {
-    const target = new URL(to, baseUrl).href;
-    const html = `<!doctype html>
-<html lang="zh-Hans">
-  <head>
-    <meta charset="utf-8" />
-    <title>页面已迁移 — Vibe Kit</title>
-    <link rel="canonical" href="${escapeHtml(target)}" />
-    <meta http-equiv="refresh" content="0; url=${escapeHtml(to)}" />
-    <meta name="robots" content="noindex" />
-    <script>location.replace(${JSON.stringify(to)} + location.search + location.hash);</script>
-  </head>
-  <body>
-    <p>页面已迁移到 <a href="${escapeHtml(to)}">${escapeHtml(target)}</a>。</p>
-  </body>
-</html>
-`;
-    const outPath = path.join(OUTPUT_DIR, from, 'index.html');
-    mkdirSync(path.dirname(outPath), { recursive: true });
-    writeFileSync(outPath, html);
-  }
 }
 
 function parseArgs(argv) {

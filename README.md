@@ -56,7 +56,7 @@ Three orthogonal metadata dimensions keep the taxonomy clean as it grows:
 
 ## How the site works
 
-- **Home** (`/` in Chinese, `/en/` in English; legacy `/zh/` redirects to `/`): four type portals, featured & latest mixed gallery, and a style-palette explorer.
+- **Home** (`/` in Chinese, `/en/` in English): four type portals, featured & latest mixed gallery, and a style-palette explorer.
 - **Category list pages** (`/templates/`, `/components/`, `/motion/`, `/styles/`, plus `/en/...`): dedicated sub-category and style filters, search, model badges, and **one-click Copy Prompt** on every card.
 - **Live hover previews**: hovering a component or motion card loads its real demo in a lazy iframe preview.
 - **Style directory** (`/styles/`): copy `DESIGN.md`, download `tokens.json`, and filter matching templates, components, and motion across the library.

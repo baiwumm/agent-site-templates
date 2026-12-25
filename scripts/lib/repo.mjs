@@ -135,8 +135,6 @@ export const RESERVED_SLUGS = Object.freeze(
     'prompts',
     'assets',
     'catalog',
-    // Legacy Chinese route alias; /zh/ and /zh/<type>/ redirect to the default Chinese pages.
-    'zh',
     ...locales.map((locale) => locale.route.replace(/\/$/, '')).filter(Boolean),
   ]),
 );

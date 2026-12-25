@@ -115,8 +115,8 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 ## 6. 站点产物与扩展新分类
 
 构建生成的 `_site` 包含：
-- 首页 `/`（中文默认）与 `/en/`（英文）：四形态入口卡、全库混合筛选（形态 Tab + 风格下拉 + 搜索）、风格色卡探索、一键复制 Prompt（按需 fetch `/prompts/<type>/<slug>.md`）；旧 `/zh/` 生成跳转页到 `/`。
-- 分类列表页 `/<type>/` 与 `/en/<type>/`（旧 `/zh/<type>/` 跳转到 `/<type>/`）：各类型专属子分类与风格筛选；组件和动效卡片悬停延迟 420ms 懒加载 iframe 实时预览（`pointer-events: none`，移出即销毁）。
+- 首页 `/`（中文默认）与 `/en/`（英文）：四形态入口卡、全库混合筛选（形态 Tab + 风格下拉 + 搜索）、风格色卡探索、一键复制 Prompt（按需 fetch `/prompts/<type>/<slug>.md`）。
+- 分类列表页 `/<type>/` 与 `/en/<type>/`：各类型专属子分类与风格筛选；组件和动效卡片悬停延迟 420ms 懒加载 iframe 实时预览（`pointer-events: none`，移出即销毁）。
 - `/styles/` 专属「跨形态风格索引」：每张风格卡提供复制 `DESIGN.md`、下载 `tokens.json` 和按 `data-target-gallery` 筛选同风格作品；支持 `?style=<slug>` 直达。
 - `catalog.json`（全量含 `type`）与兼容文件 `templates.json`，`sitemap.xml` 收录全部列表页和演示页。
 - 按项目决策**不生成旧 URL 跳转页**；404 页引导用户到四个新分类入口。

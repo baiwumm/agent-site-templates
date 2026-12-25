@@ -122,7 +122,7 @@ AI assistance is expected and disclosed, not hidden. You are responsible for rea
 ## 中文摘要
 
 - 四类条目统一放在 `collections/<type>/<slug>/`（`templates` / `components` / `motion` / `styles`），保持根目录干净；一个条目 = 一条 `<type>/<slug>` 分支 = 一个 PR。
-- 演示地址 `https://vibe.baiwumm.com/<type>/<slug>/`，列表页 `/<type>/`（中文默认在根路径，英文在 `/en/<type>/`，旧 `/zh/<type>/` 跳转到 `/<type>/`）；资产一律相对路径（Vite `base: './'`），不做旧条目 URL 跳转页。
+- 演示地址 `https://vibe.baiwumm.com/<type>/<slug>/`，列表页 `/<type>/`（中文默认在根路径，英文在 `/en/<type>/`）；资产一律相对路径（Vite `base: './'`），不做旧 URL 跳转页。
 - `meta.type` 必须等于目录类型；`category` 按类型词表选（`styles` 可省）；`style` 是跨类型风格标签；`styles` 必须有原创 `DESIGN.md` 与 `tokens.json`。
 - 提交前跑通 `npm run sync`、`npm test`、`npm run validate`、完整 `npm run build`，并用 `npm run screenshot -- --slug <type>/<slug>` 生成 1440×900 预览图（1 MB 以内）。
 - AI 提交必须带规范 `Co-authored-by` 与 `Assisted-by: <host:model>` 并通过 `normalize.mjs check --require-assisted-by`；不得修改 `LICENSE`、`CODE_OF_CONDUCT.md`、`SECURITY.md`。

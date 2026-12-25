@@ -312,7 +312,6 @@ test('validator constants stay in step with the schema and the site', () => {
   assert.ok(RESERVED_SLUGS.has('prompts'));
   assert.ok(RESERVED_SLUGS.has('assets'));
   assert.ok(RESERVED_SLUGS.has('en'), 'the English gallery route must be reserved');
-  assert.ok(RESERVED_SLUGS.has('zh'), 'the legacy Chinese redirect route must be reserved');
   assert.ok(!RESERVED_SLUGS.has('index.html'), 'names with dots cannot be slugs');
 
   for (const field of ['type', 'slug', 'title', 'description', 'category', 'style', 'tags', 'createdAt', 'updatedAt', 'stack', 'models', 'source', 'license', 'entry', 'preview', 'buildOutput', 'featured']) {
