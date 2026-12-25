@@ -1,148 +1,132 @@
 <p align="center">
-  <strong>English</strong> &middot; <a href="./README.zh-CN.md">简体中文</a>
+  <strong>简体中文</strong> &middot; <a href="./README.en.md">English</a>
 </p>
 
 <h1 align="center">Vibe Kit</h1>
 
 <p align="center">
-  Original UI templates, components, motion effects, and design styles — built with AI coding agents.<br />
-  Every entry ships with the brief that produced it, the source code, structured metadata, and a live demo.
+  由 AI 编码 Agent 构建的原创 UI 资产库：网站模板、UI 组件、动效特效与设计风格。<br />
+  每个条目同时提供可复现的 brief（Prompt）、源码、结构化元数据与在线演示。
 </p>
 
 <p align="center">
   <a href="https://github.com/baiwumm/vibe-kit/actions/workflows/ci.yml"><img src="https://github.com/baiwumm/vibe-kit/actions/workflows/ci.yml/badge.svg?branch=main&style=flat-square" alt="Verify and deploy" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-15120f?style=flat-square" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D20.19-15120f?style=flat-square" alt="Node.js 20.19 or newer" />
-  <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-15120f?style=flat-square" alt="Pull requests welcome" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-15120f?style=flat-square" alt="MIT 许可证" /></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20.19-15120f?style=flat-square" alt="Node.js 20.19 或更高版本" />
+  <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-15120f?style=flat-square" alt="欢迎提交 PR" /></a>
 </p>
 
 <p align="center">
-  🌐 <a href="https://vibe.baiwumm.com/">Vibe Kit Gallery</a> &middot;
-  🧭 <a href="docs/workflow.md">Workflow</a> &middot;
-  📐 <a href="docs/template-spec.md">Spec</a> &middot;
-  ⚖️ <a href="docs/licensing.md">Licensing</a> &middot;
-  🤖 <a href="AGENTS.md">Agent rules</a> &middot;
+  🌐 <a href="https://vibe.baiwumm.com/">Vibe Kit 首页</a> &middot;
+  🧭 <a href="docs/workflow.md">生产流程</a> &middot;
+  📐 <a href="docs/template-spec.md">条目规范</a> &middot;
+  ⚖️ <a href="docs/licensing.md">许可政策</a> &middot;
+  🤖 <a href="AGENTS.md">Agent 规则</a> &middot;
   💬 <a href="https://github.com/baiwumm/vibe-kit/issues/new/choose">Issues</a>
 </p>
 
 <!-- template-showcase:start -->
 <p align="center">
   <a href="https://vibe.baiwumm.com/">
-    <img src="docs/assets/site-hero.png" width="720" alt="The Vibe Kit gallery homepage" />
+    <img src="docs/assets/site-hero.png" width="720" alt="Vibe Kit 首页截图" />
   </a>
   <br />
   <sub>
-    10 templates · 4 components · 2 motion · 2 styles, live on GitHub Pages
+    10 个模板 · 4 个组件 · 2 个动效 · 2 套风格，演示跑在 GitHub Pages 上
   </sub>
 </p>
 <!-- template-showcase:end -->
 
-## Why Vibe Kit
+## 为什么是 Vibe Kit
 
-Most libraries publish one kind of thing: either full site templates, or isolated snippets. Vibe Kit organizes four complementary forms of UI work in one place and publishes **both halves of how each was built** — the reproducible brief (`prompt.md`) and the finished source, plus a live demo and structured metadata.
+从只做整站模板起步后，实际产出里还有独立组件、动效特效和视觉风格规范。Vibe Kit 把四种形态统一收进一个仓库和一张目录里，继续保留差异化优势：**同时发布「怎么做的」（复刻 Prompt）和「做出来的」（源码与实时演示）**。
 
-| Type (`type`) | Folder | Live URL | What it is |
+| 类型 `type` | 仓库目录 | 线上地址 | 内容 |
 | --- | --- | --- | --- |
-| `templates` | `collections/templates/<slug>/` | `/templates/<slug>/` | Complete multi-section websites and interactive pages |
-| `components` | `collections/components/<slug>/` | `/components/<slug>/` | Self-contained interactive cards, controls, and widgets |
-| `motion` | `collections/motion/<slug>/` | `/motion/<slug>/` | WebGL shaders, kinetic typography, transitions, and visual effects |
-| `styles` | `collections/styles/<slug>/` | `/styles/<slug>/` | Live style specimens plus `DESIGN.md` and `tokens.json` |
+| `templates` | `collections/templates/<slug>/` | `/templates/<slug>/` | 完整网站、多区块页面与交互体验 |
+| `components` | `collections/components/<slug>/` | `/components/<slug>/` | 可拆走的交互组件、卡片、控件与小组件 |
+| `motion` | `collections/motion/<slug>/` | `/motion/<slug>/` | WebGL 着色器、动态字体、转场与视觉特效 |
+| `styles` | `collections/styles/<slug>/` | `/styles/<slug>/` | 风格样板页 + `DESIGN.md` + `tokens.json` 导出 |
 
-Three orthogonal metadata dimensions keep the taxonomy clean as it grows:
+所有条目统一放在顶层 `collections/` 目录下，保持仓库根目录干净。元数据拆成三个正交维度：
 
-- **`type`** — delivery form (the folder under `collections/`, first URL segment, and card badge).
-- **`category`** — sub-category *within* that type (templates keep scenario categories like `landing-page`; components use `cards`/`forms`/etc.; motion uses `shader`/`text`/etc.; `styles` can omit it).
-- **`style`** — a shared visual-style slug (e.g. `swiss`, `minimal`, `warm-paper`) that cross-links templates, components, motion, and style specs on the `/styles/` page.
+- **`type`（交付形态）**：对应 `collections/` 子目录和 URL 第一段，以及卡片左上角徽标。
+- **`category`（子分类）**：按类型各自独立的词表（模板沿用原 8 个场景分类；组件是卡片/表单/导航等；动效是文字/转场/着色器等；`styles` 可不填）。
+- **`style`（视觉风格）**：跨类型共享的小写 kebab-case 标签（如 `swiss`、`minimal`、`warm-paper`），在 `/styles/` 页把同风格的四类作品横向串起来。
 
-## How the site works
+## 线上站点结构
 
-- **Home** (`/` in Chinese, `/en/` in English; legacy `/zh/` redirects to `/`): four type portals, featured & latest mixed gallery, and a style-palette explorer.
-- **Category list pages** (`/templates/`, `/components/`, `/motion/`, `/styles/`, plus `/en/...`): dedicated sub-category and style filters, search, model badges, and **one-click Copy Prompt** on every card.
-- **Live hover previews**: hovering a component or motion card loads its real demo in a lazy iframe preview.
-- **Style directory** (`/styles/`): copy `DESIGN.md`, download `tokens.json`, and filter matching templates, components, and motion across the library.
-- **Machine-readable catalog**: [`catalog.json`](https://vibe.baiwumm.com/catalog.json) (`templates.json` is kept as a compatibility alias carrying the same entries with their `type` field).
+- **首页**（`/` 为中文默认，`/en/` 为英文）：四类入口卡片、精选与最新混合流（可按形态 Tab、风格下拉、关键词筛选）、按风格色卡探索。
+- **分类列表页**（`/templates/`、`/components/`、`/motion/`、`/styles/` 及 `/en/...`）：各自专属的筛选器、模型徽标与**一键复制 Prompt** 按钮。
+- **悬停实时预览**：组件和动效卡片鼠标悬停片刻即可在卡片内看到真实运行效果（懒加载 iframe，移出即卸载）。
+- **风格聚合与导出**（`/styles/`）：直接复制 `DESIGN.md`、下载 `tokens.json`，并按风格筛选跨类型的模板/组件/动效作品。
+- **机器可读目录**：[`catalog.json`](https://vibe.baiwumm.com/catalog.json)（`templates.json` 保留为兼容别名，条目均带 `type` 字段）。
 
-## What each entry ships
+## 每个条目包含什么
 
-| File | Purpose |
+| 文件 | 作用 |
 | --- | --- |
-| `meta.json` | `type`, `slug`, `category` (per type), `style`, tags, stack, optional initial `models`, license, source, entry, preview. Validated against [`schema/template.schema.json`](schema/template.schema.json). |
-| `prompt.md` | Reproducible brief for the **final accepted** build — also exposed to the gallery's Copy Prompt button. |
-| `README.md` | Purpose, structure and interactions, local run steps, asset credits, known limits. |
-| `DESIGN.md` + `tokens.json` | **Required for `styles` only** — original design specification and machine-readable tokens. |
-| `preview.<ext>` | 1440×900 screenshot of the built demo, captured by script (WebP preferred). |
-| Source | Static folder (preferred when possible) or project with `package.json` and `package-lock.json`. |
+| `meta.json` | `type`、`slug`、`category`（按类型）、`style`、标签、技术栈、可选初版 `models`、来源与许可证、入口、预览图。 |
+| `prompt.md` | 最终验收版本的可复现 brief，也是列表页「复制 Prompt」按钮复制的内容。 |
+| `README.md` | 定位、交互、运行方式、素材来源、已知限制。 |
+| `DESIGN.md` + `tokens.json` | **`styles` 必填**：原创设计规范与机器可读令牌（绝不搬运商业站的 CC BY-NC 规范）。 |
+| `preview.<ext>` | 由脚本截取的 1440×900 真实构建预览图（推荐 WebP）。 |
+| 源码 | 静态目录（优先推荐）或带 `package.json` 与 `package-lock.json` 的工程。 |
 
-## Quick start
+## 快速开始
 
-Requirements: Node.js 20.19+ or 22.12+ and npm. The validator, tests, and build scripts use only Node's standard library. The root devDependency `playwright-core` powers screenshots using a locally installed Chrome or Edge (`npm install` once at root). Items never depend on root packages.
+前置：Node.js 20.19+ 或 22.12+ 与 npm。根目录 `npm install` 一次（安装截图工具 `playwright-core`），条目不依赖根目录的包。
 
 ```bash
-# Scaffold + build + screenshot + sync + validate + open PR for an item
+# 端到端新增条目：脚手架 meta、同步 README/dependabot、构建、截图、校验、提 PR
 npm run add -- <type>/<slug>
 
-# Sync README showcase counts and .github/dependabot.yml from collections/<type>/<slug>/
+# 同步 README showcase 与 .github/dependabot.yml
 npm run sync
 
 npm test
 npm run validate
 npm run build
 
-# Build or screenshot selected items (--slug can be repeated; bare unique <slug> also works)
+# 局部构建 / 截图（--slug 支持 type/slug 或全局唯一 slug，也可重复传多个）
 npm run build -- --slug components/spring-faq-accordion
 npm run screenshot -- --slug components/spring-faq-accordion
 npm run screenshot -- --slug motion/aurora-mesh-shader-bg --check
 
-# Serve the full built site at http://127.0.0.1:4173
+# 本地预览完整站点
 npm run preview
 ```
 
-## How the gallery is built
+## 构建与 CI 机制
 
-- **Validation** (`scripts/validate.mjs`) checks `type`/`slug` match with `collections/<type>/<slug>`, global slug uniqueness, per-type `category` enums, `style` rules, `DESIGN.md`/`tokens.json` for styles, preview dimensions/size, secrets/local paths/`.env`, symlinks, licenses, README showcase freshness, and `.github/dependabot.yml` freshness (Dependabot does not support wildcard directories, so entries are generated by `npm run sync`).
-- **Build** (`scripts/build-site.mjs`) builds each item into `_site/<type>/<slug>/` (copying `DESIGN.md` and `tokens.json` for styles), writes card previews to `_site/previews/<type>/` and copyable prompts to `_site/prompts/<type>/`, and renders bilingual home and category list pages plus `catalog.json`, `sitemap.xml`, and `404.html`. It does **not** emit legacy `/<slug>` redirect pages.
-- **Demo asset paths are relative.** Demos live two levels deep at `/<type>/<slug>/`, so Vite items use `base: './'` and never root-absolute `/assets/...` references.
-- **CI and deploy** (`.github/workflows/ci.yml`) runs tests and validation, then builds changed items on PRs (via `scripts/changed-templates.mjs`, which matches `collections/<type>/<slug>/`) or everything on `main`, render-checks at 1440/768/390, and publishes `_site/` to GitHub Pages. Dependabot PRs auto-merge; content PRs merge manually.
+- **校验**：检查 `type` 与目录一致、`slug` 全局唯一、按 `type` 校验 `category` 词表、`style` 规则、`styles` 的 `DESIGN.md` 与 `tokens.json`、预览图 1440×900、密钥与本机路径扫描，以及 README showcase 与 `dependabot.yml` 是否最新（Dependabot 不支持通配符目录，由 `npm run sync` 自动生成）。
+- **构建**：输出 `_site/<type>/<slug>/` 全屏演示、`_site/<type>/index.html` 分类列表页、`_site/previews/<type>/` 封面、`_site/prompts/<type>/` 供复制的 prompt 文本与 `catalog.json`。按决策不生成旧 URL 跳转页。演示在两层子路径下运行，Vite 必须设 `base: './'`。
+- **CI**：`.github/workflows/ci.yml` 在 PR 上通过 `scripts/changed-templates.mjs` 识别 `collections/<type>/<slug>/` 变更，只构建/截图/检查受影响的 `<type>/<slug>`；`main` 全量构建检查全部演示后才发布到 GitHub Pages。
 
-## Repository layout
+## 仓库结构
 
 ```text
 .
-├─ AGENTS.md                 # hard constraints for coding agents
-├─ CONTRIBUTING.md           # contribution & review rules
-├─ collections/              # ALL content types live here (keeps repo root clean)
-│  ├─ templates/<slug>/      # full site templates
-│  ├─ components/<slug>/     # UI components
-│  ├─ motion/<slug>/         # motion effects & shaders
-│  └─ styles/<slug>/         # style specimens + DESIGN.md + tokens.json
-├─ docs/                     # workflow, spec, agent brief, licensing
+├─ AGENTS.md                 # 编码 Agent 硬性规则
+├─ CONTRIBUTING.md           # 贡献规范
+├─ collections/              # 所有内容形态统一放在这里
+│  ├─ templates/<slug>/
+│  ├─ components/<slug>/
+│  ├─ motion/<slug>/
+│  └─ styles/<slug>/         # 含 DESIGN.md 与 tokens.json
+├─ docs/                     # 流程、规范、Agent 简报、许可政策
 ├─ schema/template.schema.json
-├─ site/                     # gallery shell, styles, client JS, locales, static assets
-├─ scripts/                  # validate, build, screenshot, add, sync, changed-items
-├─ test/                     # Node test suite
-└─ .github/                  # CI, Dependabot (generated), issue forms, PR template
+├─ site/                     # 页面骨架、样式、前端交互、多语言与静态资源
+├─ scripts/                  # 校验、构建、截图、add、sync、变更检测
+└─ .github/                  # CI、Dependabot（自动生成）、Issue/PR 模板
 ```
 
-## Adding a new category later
+## 以后新增分类怎么扩展
 
-New delivery forms are shared changes — follow the full checklist in [`docs/workflow.md`](docs/workflow.md) §6: `ITEM_TYPES` (`scripts/lib/constants.mjs`), `CATEGORIES_BY_TYPE` / `CATEGORY_LABELS` (`scripts/lib/repo.mjs`), schema enums and `allOf`, per-type count labels in `scripts/lib/readme-index.mjs`, locale `typeLabels` / `messages.types` / `nav` plus shell nav tokens, `build-site.mjs` filter/preview branches, `site/404.html`, the `type` dropdown in `template-idea.yml`, docs, and test expectations. Adding only a sub-category to an existing type is a smaller change to that type's category vocabulary, schema enum, locale labels, docs, and tests. Scans, builds, Dependabot generation, and `changed-templates.mjs` all read `ITEM_TYPES`.
+新增交付形态属于共享改动，完整清单见 [`docs/workflow.md`](docs/workflow.md) 第 6 节：`ITEM_TYPES`（`scripts/lib/constants.mjs`）、`CATEGORIES_BY_TYPE` / `CATEGORY_LABELS`（`scripts/lib/repo.mjs`）、schema enum 与 `allOf`、`scripts/lib/readme-index.mjs` 的每类计数文案、语言文件 `typeLabels` / `messages.types` / `nav` 与导航 token、`build-site.mjs` 的筛选与预览分支、`site/404.html`、`template-idea.yml` 的 `id: type` 下拉、文档与测试期望。只给现有类型加子分类则只需改该类型的词表、schema enum、语言标签、文档与测试。扫描、构建、Dependabot 生成和增量检测都会读取 `ITEM_TYPES`。
 
-When a brief or prompt does not state a type or category, apply the classification rules in [`docs/workflow.md`](docs/workflow.md) §1: decide by delivery form, ask the requester if still ambiguous, and never treat `npm run add` defaults as the decision.
+提示词 / 想法没有写明分类时，按 [`docs/workflow.md`](docs/workflow.md) 第 1 节的分类判定规则确定；仍不明确先问提出者，不要把 `npm run add` 的默认值当作决定。
 
-## FAQ
+## 参与贡献与许可
 
-### Can I use an item commercially?
-
-Repository code is MIT; each entry declares its own `license` in `meta.json` (most are MIT) and credits third-party parts in its `README.md` or `CREDITS.md`. Nothing here includes VibeFather or other paid/CC BY-NC prompts or DESIGN.md files.
-
-### Do I need a build tool?
-
-No. Static HTML/CSS/JS is preferred for components, motion, and styles; existing Vite templates keep their `package.json` build.
-
-### Where do I report a bug or propose an entry?
-
-Use the [Item idea](https://github.com/baiwumm/vibe-kit/issues/new?template=template-idea.yml) or [Bug report](https://github.com/baiwumm/vibe-kit/issues/new?template=bug-report.yml) forms. Security issues go through [private reporting](https://github.com/baiwumm/vibe-kit/security/advisories/new) — see [`SECURITY.md`](SECURITY.md).
-
-## License
-
-[MIT](LICENSE) for this repository's code, unless an entry declares otherwise inside its own folder.
+先读 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`docs/workflow.md`](docs/workflow.md)。一个条目一条分支（`<type>/<slug>`）一个 PR。安全问题走[私密报告](https://github.com/baiwumm/vibe-kit/security/advisories/new)。仓库代码以 [MIT](LICENSE) 发布，条目另有声明时以条目目录内声明为准。

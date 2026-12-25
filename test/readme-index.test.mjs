@@ -31,8 +31,8 @@ function readmeContent(records, locale) {
 }
 
 function writeReadmes(root, records) {
-  writeFileSync(path.join(root, 'README.md'), readmeContent(records, 'en'));
-  writeFileSync(path.join(root, 'README.zh-CN.md'), readmeContent(records, 'zh'));
+  writeFileSync(path.join(root, 'README.md'), readmeContent(records, 'zh'));
+  writeFileSync(path.join(root, 'README.en.md'), readmeContent(records, 'en'));
 }
 
 test('a fresh generated showcase passes the repository check', () => {
@@ -59,22 +59,22 @@ test('a stale generated showcase fails with a sync hint', () => {
   writeReadmes(root, records);
   writeFileSync(
     path.join(root, 'README.md'),
-    readmeContent(records, 'en').replace('2 templates', '99 templates'),
+    readmeContent(records, 'zh').replace('2 个模板', '99 个模板'),
   );
 
   const report = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
   assert.match(report.errors.join('\n'), /README\.md template index .* is out of date; run "npm run sync"/);
-  assert.doesNotMatch(report.errors.join('\n'), /README\.zh-CN\.md template index/);
+  assert.doesNotMatch(report.errors.join('\n'), /README\.en\.md template index/);
 
   writeTemplate(root, 'fixture-c', { type: 'components' });
   const drifted = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
-  assert.match(drifted.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
+  assert.match(drifted.errors.join('\n'), /README\.en\.md template index \(showcase\) is out of date/);
 });
 
 test('syncReadmeIndex repairs a stale showcase and is idempotent', () => {
   const { root, records } = fixtureRepo();
   writeReadmes(root, records);
-  const stale = readmeContent(records, 'en').replace('2 templates', '99 templates');
+  const stale = readmeContent(records, 'zh').replace('2 个模板', '99 个模板');
   writeFileSync(path.join(root, 'README.md'), stale);
 
   const updated = syncReadmeIndex({ readmeDir: root, records });
@@ -83,14 +83,14 @@ test('syncReadmeIndex repairs a stale showcase and is idempotent', () => {
   const secondPass = syncReadmeIndex({ readmeDir: root, records });
   assert.deepEqual(secondPass, []);
 
-  assert.equal(readFileSync(path.join(root, 'README.md'), 'utf8'), readmeContent(records, 'en'));
+  assert.equal(readFileSync(path.join(root, 'README.md'), 'utf8'), readmeContent(records, 'zh'));
 });
 
 test('READMEs with a fresh showcase need no per-item rows and are not scanned for stale rows', () => {
   const { root, baseDir, records } = fixtureRepo();
   writeReadmes(root, records);
   const extraLine = '\nSee [notes](collections/ghost/listed-somewhere/) for notes.\n';
-  writeFileSync(path.join(root, 'README.zh-CN.md'), readmeContent(records, 'zh') + extraLine);
+  writeFileSync(path.join(root, 'README.en.md'), readmeContent(records, 'en') + extraLine);
 
   const report = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
   assert.deepEqual(report.errors, []);
@@ -100,7 +100,7 @@ test('files without showcase markers are reported stale and left untouched by sy
   const { root, baseDir, records } = fixtureRepo();
   const legacy = '# Library\n\nNo generated markers here.\n';
   writeFileSync(path.join(root, 'README.md'), legacy);
-  writeFileSync(path.join(root, 'README.zh-CN.md'), legacy);
+  writeFileSync(path.join(root, 'README.en.md'), legacy);
 
   assert.equal(hasIndexBlocks(legacy), false);
   assert.deepEqual(staleIndexBlocks(legacy, records, 'en'), ['showcase']);
@@ -109,7 +109,7 @@ test('files without showcase markers are reported stale and left untouched by sy
 
   const report = validateRepository({ baseDir, checkReadmeIndex: true, readmeDir: root });
   assert.match(report.errors.join('\n'), /README\.md template index \(showcase\) is out of date/);
-  assert.match(report.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
+  assert.match(report.errors.join('\n'), /README\.en\.md template index \(showcase\) is out of date/);
 });
 
 test('previewOptional downgrades a missing preview to a warning', () => {

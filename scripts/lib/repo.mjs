@@ -135,15 +135,13 @@ export const RESERVED_SLUGS = Object.freeze(
     'prompts',
     'assets',
     'catalog',
-    // Legacy Chinese route alias; /zh/ and /zh/<type>/ redirect to the default Chinese pages.
-    'zh',
     ...locales.map((locale) => locale.route.replace(/\/$/, '')).filter(Boolean),
   ]),
 );
 
 export const README_SHOWCASE_FILES = Object.freeze([
-  { file: 'README.md', locale: 'en' },
-  { file: 'README.zh-CN.md', locale: 'zh' },
+  { file: 'README.md', locale: 'zh' },
+  { file: 'README.en.md', locale: 'en' },
 ]);
 
 export const MAX_PREVIEW_BYTES = 2 * 1024 * 1024;

@@ -274,11 +274,11 @@ test('the repository check keeps the README showcase blocks in sync when enabled
   );
   writeFileSync(
     path.join(repoRoot, 'README.md'),
-    `${SHOWCASE_START}\n${renderShowcase(records, 'en')}\n${SHOWCASE_END}\n`,
+    `${SHOWCASE_START}\n${renderShowcase(records, 'zh')}\n${SHOWCASE_END}\n`,
   );
   writeFileSync(
-    path.join(repoRoot, 'README.zh-CN.md'),
-    `${SHOWCASE_START}\n${renderShowcase(records, 'zh')}\n${SHOWCASE_END}\n`,
+    path.join(repoRoot, 'README.en.md'),
+    `${SHOWCASE_START}\n${renderShowcase(records, 'en')}\n${SHOWCASE_END}\n`,
   );
   assert.deepEqual(
     validateRepository({ baseDir: repoRoot, checkReadmeIndex: true, readmeDir: repoRoot }).errors,
@@ -292,7 +292,7 @@ test('the repository check keeps the README showcase blocks in sync when enabled
     readmeDir: repoRoot,
   });
   assert.match(checked.errors.join('\n'), /README\.md template index \(showcase\) is out of date/);
-  assert.match(checked.errors.join('\n'), /README\.zh-CN\.md template index \(showcase\) is out of date/);
+  assert.match(checked.errors.join('\n'), /README\.en\.md template index \(showcase\) is out of date/);
 
   const unchecked = validateRepository({
     baseDir: repoRoot,
@@ -312,7 +312,6 @@ test('validator constants stay in step with the schema and the site', () => {
   assert.ok(RESERVED_SLUGS.has('prompts'));
   assert.ok(RESERVED_SLUGS.has('assets'));
   assert.ok(RESERVED_SLUGS.has('en'), 'the English gallery route must be reserved');
-  assert.ok(RESERVED_SLUGS.has('zh'), 'the legacy Chinese redirect route must be reserved');
   assert.ok(!RESERVED_SLUGS.has('index.html'), 'names with dots cannot be slugs');
 
   for (const field of ['type', 'slug', 'title', 'description', 'category', 'style', 'tags', 'createdAt', 'updatedAt', 'stack', 'models', 'source', 'license', 'entry', 'preview', 'buildOutput', 'featured']) {

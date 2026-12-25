@@ -29,7 +29,7 @@ flowchart LR
    - `type`：`templates` / `components` / `motion` / `styles`（决定目录与 URL 第一段）。
    - `slug`：小写 kebab-case，全站唯一，确定后不要随意改。
    - `category`：该类型下的子分类（见 `docs/template-spec.md`；`styles` 可不填）。
-   - `style`：主风格标签（如 `swiss`、`minimal`、`warm-paper`；`styles` 默认等于 slug）。
+   - `style`：主风格标签（如 `swiss`、`minimal`、`warm-paper`；`styles` 默认等于 slug；新风格在 `site/locales/zh.mjs` 的 `styleLabels` 补中文展示名）。
    - 目标用户、范围、关键交互、移动端行为、素材来源与许可证。
 2. 选型建议：
    - 完整一页/多区块网站 → `templates`（保留原 8 个业务场景分类）。
@@ -109,14 +109,14 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 
 - 分支：`<type>/<slug>`；commit scope 用 `templates` / `components` / `motion` / `styles`，例如 `feat(motion): add liquid-ripple-hover`。
 - AI 参与提交必须按 `ai-commit-trailer` 写 `Co-authored-by` 与 `Assisted-by`，先过 `normalize.mjs check --require-assisted-by`（exit 0）。
-- `npm run sync` 后提交 `README.md`、`README.zh-CN.md` 和（如项目型目录有变化）`.github/dependabot.yml`。
+- `npm run sync` 后提交 `README.md`（中文默认）、`README.en.md`（英文）和（如项目型目录有变化）`.github/dependabot.yml`。
 - CI 用 `scripts/changed-templates.mjs` 识别 `collections/<type>/<slug>/` 下的改动并输出 `<type>/<slug>` 列表，只构建/截图/渲染检查受影响的条目；共享脚本、`site/`、`schema/`、workflow 改动及 `main` 推送会全量构建并检查所有演示。通过后 deploy 任务发布 `_site/` 到 GitHub Pages。
 
 ## 6. 站点产物与扩展新分类
 
 构建生成的 `_site` 包含：
-- 首页 `/`（中文默认）与 `/en/`（英文）：四形态入口卡、全库混合筛选（形态 Tab + 风格下拉 + 搜索）、风格色卡探索、一键复制 Prompt（按需 fetch `/prompts/<type>/<slug>.md`）；旧 `/zh/` 生成跳转页到 `/`。
-- 分类列表页 `/<type>/` 与 `/en/<type>/`（旧 `/zh/<type>/` 跳转到 `/<type>/`）：各类型专属子分类与风格筛选；组件和动效卡片悬停延迟 420ms 懒加载 iframe 实时预览（`pointer-events: none`，移出即销毁）。
+- 首页 `/`（中文默认）与 `/en/`（英文）：四形态入口卡、全库混合筛选（形态 Tab + 风格下拉 + 搜索）、风格色卡探索、一键复制 Prompt（按需 fetch `/prompts/<type>/<slug>.md`）。
+- 分类列表页 `/<type>/` 与 `/en/<type>/`：各类型专属子分类与风格筛选；组件和动效卡片悬停延迟 420ms 懒加载 iframe 实时预览（`pointer-events: none`，移出即销毁）。
 - `/styles/` 专属「跨形态风格索引」：每张风格卡提供复制 `DESIGN.md`、下载 `tokens.json` 和按 `data-target-gallery` 筛选同风格作品；支持 `?style=<slug>` 直达。
 - `catalog.json`（全量含 `type`）与兼容文件 `templates.json`，`sitemap.xml` 收录全部列表页和演示页。
 - 按项目决策**不生成旧 URL 跳转页**；404 页引导用户到四个新分类入口。

@@ -96,8 +96,8 @@ export function staleIndexBlocks(content, records, localeCode) {
  */
 export function syncReadmeIndex({ readmeDir = REPO_ROOT, records, files } = {}) {
   const indexFiles = files ?? [
-    { file: 'README.md', locale: 'en' },
-    { file: 'README.zh-CN.md', locale: 'zh' },
+    { file: 'README.md', locale: 'zh' },
+    { file: 'README.en.md', locale: 'en' },
   ];
   const updated = [];
 

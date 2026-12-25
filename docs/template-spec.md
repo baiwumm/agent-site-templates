@@ -32,7 +32,6 @@ collections/<type>/<slug>/
 | 首页 | `https://vibe.baiwumm.com/`、`https://vibe.baiwumm.com/en/` | `_site/index.html`、`_site/en/index.html` |
 | 分类列表页 | `https://vibe.baiwumm.com/<type>/`、`.../en/<type>/` | `_site/<type>/index.html`、`_site/en/<type>/index.html` |
 | 条目全屏演示 | `https://vibe.baiwumm.com/<type>/<slug>/` | `_site/<type>/<slug>/` |
-| 旧中文路径别名 | `/zh/`、`/zh/<type>/` 跳转到 `/`、`/<type>/` | `_site/zh/index.html`、`_site/zh/<type>/index.html` |
 
 一期 `/<type>/<slug>/` 直接是全屏演示，不做额外详情页包装；旧的根路径 `/<slug>` 不生成跳转页。`styles` 条目的 `DESIGN.md` 与 `tokens.json` 也会发布到 `/styles/<slug>/DESIGN.md` 和 `/styles/<slug>/tokens.json`，供风格列表页直接复制/下载，并在 `/styles/` 下方横向聚合具有相同 `style` 标签的模板、组件与动效。
 
@@ -111,7 +110,7 @@ collections/<type>/<slug>/
 
 - **`type`（交付形态）**：决定源码在 `collections/` 下的子目录、列表页路由 `/<type>/` 和演示 URL 第一段，以及卡片左上角形态徽标。新增形态是共享改动，完整接入清单见 `docs/workflow.md` 第 6 节（`ITEM_TYPES`、`CATEGORIES_BY_TYPE`、schema `allOf`、语言文件与导航、`readme-index.mjs` 计数文案、`404.html`、Issue 表单与测试）。
 - **`category`（用途/结构子分类）**：按 `type` 分别校验（各词表上限 12 个，测试强制），列表页分类筛选栏只展示当前有内容的子分类。
-- **`style`（视觉风格，横切维度）**：自由的小写 kebab-case 风格标签，不设固定枚举，方便随时引入新美学流派；同一 `style` 的所有类型作品会在 `/styles/` 页自动聚合。
+- **`style`（视觉风格，横切维度）**：自由的小写 kebab-case 风格标签，不设固定枚举，方便随时引入新美学流派；同一 `style` 的所有类型作品会在 `/styles/` 页自动聚合。站点展示名来自 `site/locales/zh.mjs` 与 `en.mjs` 的 `styleLabels`（未配置时回退为 slug 的首字母大写形式），新增风格标签时顺手补上中文/英文展示名。
 
 #### `templates` 的 `category`（沿用原 8 类）
 
@@ -213,7 +212,7 @@ collections/<type>/<slug>/
 `npm run build` 生成（全部在 `_site/`，不要手改或提交）：
 
 - `_site/index.html`、`_site/en/index.html`：主站首页（中文默认在根路径，英文在 `/en/`；四形态入口、精选/最新混合流、风格色卡探索、流程说明）
-- `_site/<type>/index.html`、`_site/en/<type>/index.html`：四个分类列表页（支持 `?style=<slug>` 等查询参数）；`_site/zh/` 下为旧中文地址的跳转页
+- `_site/<type>/index.html`、`_site/en/<type>/index.html`：四个分类列表页（支持 `?style=<slug>` 等查询参数）
 - `_site/<type>/<slug>/`：各条目全屏演示（`styles` 目录下含 `DESIGN.md` 与 `tokens.json`）
 - `_site/previews/<type>/<slug>.<ext>`：卡片封面预览图
 - `_site/prompts/<type>/<slug>.md`：供卡片「复制 Prompt」按钮按需 `fetch` 的纯文本

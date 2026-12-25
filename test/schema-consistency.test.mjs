@@ -19,6 +19,17 @@ const schema = JSON.parse(
   readFileSync(path.join(REPO_ROOT, 'schema', 'template.schema.json'), 'utf8'),
 );
 
+test('every locale provides display labels for style slugs', () => {
+  for (const locale of locales) {
+    const labels = locale.styleLabels ?? {};
+    assert.ok(Object.keys(labels).length > 0, `${locale.code} styleLabels must not be empty`);
+    for (const [slug, label] of Object.entries(labels)) {
+      assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `${locale.code} style key "${slug}" must be kebab-case`);
+      assert.ok(typeof label === 'string' && label.trim().length > 0, `${locale.code} style label for "${slug}" is empty`);
+    }
+  }
+});
+
 test('Chinese is the default locale at the site root and English lives under /en/', () => {
   assert.equal(defaultLocale.code, 'zh');
   assert.equal(defaultLocale.route, '');
