@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Board from '../components/Board'
@@ -5,7 +6,7 @@ import CardModal from '../components/CardModal'
 import FiltersBar from '../components/FiltersBar'
 import Toasts, { type ToastItem } from '../components/Toasts'
 import Topbar from '../components/Topbar'
-import { copy, type Card } from '../content'
+import { columns as columnDefinitions, COMPLETED_COLUMN_ID, copy, type Card, type ColumnId } from '../content'
 import { isOverdue } from '../lib/due'
 import { cardMatches } from '../lib/filters'
 import { boardActions, useBoard, useBoardPersistence } from '../store/board'
@@ -84,7 +85,7 @@ export default function BoardPage() {
       const toast = typeof input === 'string' ? { message: input } : input
       toastId.current += 1
       const id = toastId.current
-      setToasts((items) => [...items, { ...toast, id }])
+      setToasts((items) => [...items.slice(-2), { ...toast, id }])
       scheduleToast(id, 3000)
     },
     [scheduleToast],
@@ -115,13 +116,13 @@ export default function BoardPage() {
       const payload = boardActions.deleteCard(cardId)
       if (!payload) return
       setSelectedCardId(null)
-      if (!fromModal) {
+      if (fallbackId) {
         window.requestAnimationFrame(() => {
-          if (fallbackId) {
-            document.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(fallbackId)}"] button`)?.focus()
-          } else {
-            column?.querySelector<HTMLElement>('button')?.focus()
-          }
+          document.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(fallbackId)}"] button`)?.focus()
+        })
+      } else if (!fromModal) {
+        window.requestAnimationFrame(() => {
+          column?.querySelector<HTMLElement>('button')?.focus()
         })
       }
       showToast({
@@ -145,6 +146,18 @@ export default function BoardPage() {
     showToast(copy.toasts.restored)
   }, [showToast])
 
+  const moveStageFromModal = useCallback(
+    (cardId: string, targetColumnId: ColumnId) => {
+      const card = state.cards[cardId]
+      const target = columnDefinitions.find((column) => column.id === targetColumnId)
+      if (!card || !target) return
+      const targetColumn = state.columns.find((column) => column.id === targetColumnId)
+      const changed = boardActions.moveCard(cardId, targetColumnId, targetColumn?.cardIds.length ?? 0)
+      if (changed) setAnnouncement(copy.announcements.moved(card.title, target.name))
+    },
+    [state.cards, state.columns],
+  )
+
   const retryPersistence = useCallback(() => boardActions.retryPersist(), [])
   const allCards = useMemo(
     () =>
@@ -154,19 +167,66 @@ export default function BoardPage() {
     [state.columns, state.cards],
   )
   const shownCount = allCards.filter((card) => cardMatches(card, state.filters)).length
-  const overdueCount = allCards.filter((card) => isOverdue(card) && cardMatches(card, state.filters)).length
+  const overdueCount = allCards.filter((card) => isOverdue(card)).length
+  const scheduledCount =
+    state.columns.find((column) => column.id === COMPLETED_COLUMN_ID)?.cardIds.length ?? 0
+  const scheduledPercent = allCards.length ? Math.round((scheduledCount / allCards.length) * 100) : 0
   const selectedCard = selectedCardId ? state.cards[selectedCardId] : null
+  const selectedColumnId = selectedCardId
+    ? (state.columns.find((column) => column.cardIds.includes(selectedCardId))?.id ?? 'pitch')
+    : 'pitch'
 
   return (
-    <div className="min-h-screen bg-board text-ink">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Topbar
         overdueCount={overdueCount}
         persistence={persistence}
         onReset={resetBoard}
         onRetryPersistence={retryPersistence}
       />
-      <main className="mx-auto max-w-shell px-4 min-[900px]:px-7">
+      <main className="mx-auto w-full max-w-shell flex-1 px-4 pb-8 pt-4 sm:px-6 lg:px-8">
         <FiltersBar filters={state.filters} shown={shownCount} total={allCards.length} />
+
+        <section
+          aria-label={copy.summary.label}
+          className="mb-4 mt-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-xs"
+        >
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+              {state.columns.map((columnState, index) => {
+                const definition = columnDefinitions.find((item) => item.id === columnState.id)!
+                return (
+                  <div key={columnState.id} className="flex items-center gap-2.5">
+                    {index > 0 && (
+                      <ChevronRight size={12} strokeWidth={2} className="text-muted/50" aria-hidden="true" />
+                    )}
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: definition.color }}
+                        aria-hidden="true"
+                      />
+                      <span>{definition.name}</span>
+                      <span className="font-mono text-xs font-bold text-ink">{columnState.cardIds.length}</span>
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+            <div className="flex w-full items-center gap-3 xl:w-80 xl:shrink-0">
+              <span className="shrink-0 font-mono text-[11px] font-bold text-muted">
+                {copy.summary.scheduled(scheduledCount, allCards.length)}
+              </span>
+              <div className="h-1.5 min-w-16 flex-1 overflow-hidden rounded-full bg-canvas" aria-hidden="true">
+                <div
+                  className="progress-fill h-full rounded-full bg-teal"
+                  style={{ width: `${scheduledPercent}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
         <Board
           columnState={state.columns}
           cards={state.cards}
@@ -177,7 +237,17 @@ export default function BoardPage() {
           onAnnounce={setAnnouncement}
         />
       </main>
-      <div className="sr-only" aria-live="assertive">
+
+      <footer className="border-t border-line bg-surface">
+        <div className="mx-auto flex max-w-shell flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3.5 text-[11px] font-medium text-muted sm:px-6 lg:px-8">
+          <span>{copy.footer.note}</span>
+          <span className="font-mono text-[10px]">
+            {persistence === 'saved' ? copy.footer.storage : copy.footer.memoryOnly}
+          </span>
+        </div>
+      </footer>
+
+      <div className="sr-only" aria-live="assertive" aria-atomic="true">
         {announcement}
       </div>
       <AnimatePresence>
@@ -185,8 +255,10 @@ export default function BoardPage() {
           <CardModal
             key={selectedCard.id}
             card={selectedCard}
+            columnId={selectedColumnId}
             onClose={closeModal}
             onDelete={deleteCard}
+            onMoveStage={moveStageFromModal}
             returnFocus={modalReturnFocus.current}
           />
         )}

@@ -11,14 +11,21 @@ export default function AssigneeDots({ assignees, size = 'small' }: AssigneeDots
     .filter((teammate): teammate is (typeof teammates)[number] => Boolean(teammate))
   const visible = size === 'large' ? people : people.slice(0, 2)
   const remaining = size === 'large' ? [] : people.slice(2)
-  const dimensions = size === 'large' ? 'h-7 w-7 text-[10px]' : 'h-4.5 w-4.5 text-[8px]'
+  const dimensions = size === 'large' ? 'h-8 w-8 text-[11px]' : 'h-6 w-6 text-[9px]'
+
+  if (people.length === 0) return null
 
   return (
-    <div className="flex -space-x-1" aria-label={people.map((person) => person.name).join(', ')}>
+    <div
+      role="group"
+      className="-space-x-1.5 flex items-center"
+      aria-label={people.map((person) => person.name).join(', ')}
+    >
       {visible.map((person) => (
         <span
           key={person.initials}
-          className={`${dimensions} inline-flex shrink-0 items-center justify-center rounded-full border border-card font-semibold leading-none`}
+          aria-hidden="true"
+          className={`${dimensions} inline-flex shrink-0 items-center justify-center rounded-full border-2 border-surface font-bold leading-none`}
           style={{ backgroundColor: person.color, color: person.textColor }}
           title={person.name}
         >
@@ -27,7 +34,8 @@ export default function AssigneeDots({ assignees, size = 'small' }: AssigneeDots
       ))}
       {remaining.length > 0 && (
         <span
-          className={`${dimensions} inline-flex shrink-0 items-center justify-center rounded-full border border-card bg-line font-semibold leading-none text-ink`}
+          aria-hidden="true"
+          className={`${dimensions} inline-flex shrink-0 items-center justify-center rounded-full border-2 border-surface bg-line font-mono font-bold leading-none text-ink`}
           title={remaining.map((person) => person.name).join(', ')}
         >
           {copy.card.moreAssignees(remaining.length)}

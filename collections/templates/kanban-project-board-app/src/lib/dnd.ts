@@ -45,24 +45,12 @@ export function hitTestColumn(x: number, y: number, draggingCardId: string): Col
   return null
 }
 
-export function hitTestColumnSwitcher(x: number, y: number): ColumnId | null {
-  const elements = document.querySelectorAll<HTMLElement>('[data-column-switch]')
-  for (const element of elements) {
-    const rect = element.getBoundingClientRect()
-    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-      return element.dataset.columnSwitch as ColumnId
-    }
-  }
-  return null
-}
-
-export function horizontalAutoScroll(container: HTMLElement | null, pointerX: number): void {
-  if (!container) return
-  const rect = container.getBoundingClientRect()
-  const threshold = 56
-  if (pointerX < rect.left + threshold) {
-    container.scrollLeft -= Math.ceil((rect.left + threshold - pointerX) / 5)
-  } else if (pointerX > rect.right - threshold) {
-    container.scrollLeft += Math.ceil((pointerX - (rect.right - threshold)) / 5)
+export function verticalAutoScroll(pointerY: number): void {
+  const viewportHeight = window.innerHeight
+  const edge = 64
+  if (pointerY < edge) {
+    window.scrollBy(0, -Math.ceil((edge - pointerY) / 4))
+  } else if (pointerY > viewportHeight - edge) {
+    window.scrollBy(0, Math.ceil((pointerY - (viewportHeight - edge)) / 4))
   }
 }

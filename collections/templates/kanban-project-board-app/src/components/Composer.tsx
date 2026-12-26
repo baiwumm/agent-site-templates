@@ -1,50 +1,37 @@
 import { Plus, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { copy } from '../content'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { copy, type Card } from '../content'
 
 interface ComposerProps {
-  onAdd: (title: string) => void
+  onAdd: (title: string) => Card | null
+  onClose: () => void
+  returnFocusRef?: RefObject<HTMLButtonElement | null>
 }
 
-export default function Composer({ onAdd }: ComposerProps) {
-  const [expanded, setExpanded] = useState(false)
+export default function Composer({ onAdd, onClose, returnFocusRef }: ComposerProps) {
   const [title, setTitle] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (expanded) inputRef.current?.focus()
-  }, [expanded])
+    inputRef.current?.focus()
+  }, [])
 
   const add = () => {
     if (!title.trim()) return
-    onAdd(title)
+    const created = onAdd(title)
+    if (!created) return
     setTitle('')
     inputRef.current?.focus()
   }
 
   const cancel = () => {
     setTitle('')
-    setExpanded(false)
-    window.requestAnimationFrame(() => triggerRef.current?.focus())
-  }
-
-  if (!expanded) {
-    return (
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setExpanded(true)}
-        className="mt-3 flex h-9 w-full items-center gap-2 rounded-[10px] border border-transparent px-2.5 text-[13px] font-medium text-softink transition-colors duration-150 hover:border-line hover:bg-card hover:text-ink"
-      >
-        <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
-        {copy.card.add}
-      </button>
-    )
+    onClose()
+    window.requestAnimationFrame(() => returnFocusRef?.current?.focus())
   }
 
   return (
-    <div className="mt-3 rounded-[10px] border border-line bg-card p-2 shadow-xs">
+    <div className="mb-3 rounded-xl border border-cobalt/30 bg-surface p-2.5 shadow-xs">
       <input
         ref={inputRef}
         value={title}
@@ -54,28 +41,33 @@ export default function Composer({ onAdd }: ComposerProps) {
             event.preventDefault()
             add()
           }
-          if (event.key === 'Escape') cancel()
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.stopPropagation()
+            cancel()
+          }
         }}
         placeholder={copy.card.titlePlaceholder}
         aria-label={copy.card.titlePlaceholder}
-        className="h-9.5 w-full rounded-[10px] border border-line bg-card px-3 text-[13px] text-ink outline-none placeholder:text-softink focus:border-spruce"
+        className="h-9.5 w-full rounded-lg border border-line bg-subtle px-2.5 text-[13px] text-ink outline-none placeholder:text-muted focus:border-cobalt focus:bg-surface"
       />
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 flex items-center gap-1.5">
         <button
           type="button"
           onClick={add}
           disabled={!title.trim()}
-          className="h-9 rounded-[10px] bg-spruce px-3 text-[13px] font-semibold text-card transition-colors hover:bg-spruce-deep disabled:cursor-not-allowed disabled:opacity-45"
+          className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-cobalt px-2.5 text-xs font-semibold text-white transition-colors hover:bg-cobalt-deep disabled:opacity-45"
         >
+          <Plus size={13} strokeWidth={2.5} aria-hidden="true" />
           {copy.card.addConfirm}
         </button>
         <button
           type="button"
           onClick={cancel}
-          className="flex h-9 w-9 items-center justify-center rounded-[10px] text-softink transition-colors hover:bg-board hover:text-ink"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-canvas hover:text-ink"
           aria-label={copy.card.cancel}
         >
-          <X size={16} strokeWidth={1.75} aria-hidden="true" />
+          <X size={15} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
     </div>
