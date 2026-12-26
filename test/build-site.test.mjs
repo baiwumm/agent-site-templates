@@ -224,7 +224,7 @@ test('renderCard uses i18n.zh on Chinese pages, root copy on English pages, and 
   assert.match(fallbackZhHtml, /<p class="template-card__desc">English fallback description for the card\.<\/p>/);
 });
 
-test('buildEdgeOneConfig restores the GitHub Pages behaviours EdgeOne Makers lacks', () => {
+test('buildEdgeOneConfig adds the CORS header and trailing-slash redirects EdgeOne Makers lacks', () => {
   const report = validateRepository({ checkReadmeIndex: false, checkDependabot: false });
   const items = report.results.map((result) => buildRecord(result));
   const config = buildEdgeOneConfig(items);
@@ -241,6 +241,6 @@ test('buildEdgeOneConfig restores the GitHub Pages behaviours EdgeOne Makers lac
   assert.deepEqual(config.redirects.map((rule) => rule.source).sort(), expectedSources.sort());
   assert.ok(
     config.redirects.every((rule) => rule.destination === `${rule.source}/` && rule.statusCode === 301),
-    'each rule appends the trailing slash with the status GitHub Pages uses',
+    'each rule appends the trailing slash with a 301',
   );
 });
