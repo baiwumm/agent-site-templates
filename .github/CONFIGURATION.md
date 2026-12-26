@@ -8,7 +8,7 @@ for contributors who need to know where a rule comes from.
 | Path | Purpose |
 | --- | --- |
 | `workflows/ci.yml` | One gated pipeline ("Verify and deploy"): `npm test`, commit trailer format check on PRs, `npm run validate`, then build and verify — pull requests build changed `<type>/<slug>` items in a single multi-`--slug` build (docs-only or removal-only PRs use `--pages-only`) and run read-only `screenshot --check --verify-preview` (never overwriting committed previews, flagging stale previews over 1% strong-pixel diff and any external network requests) plus `npm run check:gallery` browser checks on gallery pages and interactions. Pushes to `main` build everything and render-check all demos and previews before the dependent deploy job publishes `_site/` to GitHub Pages. Verify holds a read-only token; deploy rights live only in the deploy job. Verify timeout is 45 minutes. |
-| `workflows/automerge.yml` | Enables auto-merge (squash) on Dependabot pull requests so dependency updates land as soon as Verify passes. Never touches human or agent PRs — those merge manually by policy. |
+| `workflows/automerge.yml` | Sweeps open Dependabot pull requests (on Dependabot PR events, pushes to `main`, and completion of `Verify and deploy`) one at a time: updates `BEHIND` branches via the `update-branch` API, asks `@dependabot rebase` on conflicted (`DIRTY`) PRs (rate-limited to once per 30 min), and squash-merges PRs whose `Verify` check passes using `gh pr merge --squash --delete-branch` (no `--admin`, no native auto-merge, so branches are reliably deleted and `strict: true` queues advance without manual clicks). Pure API orchestration with no checkout; never touches human or agent PRs — those merge manually by policy. |
 | `dependabot.yml` | Weekly grouped updates for root npm (`/`) and GitHub Actions; **monthly** grouped minor/patch updates (limit 2 per directory, staggered from the Monday root burst to avoid branch-protection rebase queues) for each project item folder `/collections/<type>/<slug>/` with `package.json`. Project blocks are generated from the item folder scan by `npm run sync` and checked by `npm run validate`. |
 | `ISSUE_TEMPLATE/template-idea.yml` | Form for proposing an item idea (`type` dropdown: templates/components/motion/styles, plus category/style, scope, visual direction, and assets). Filename kept for link stability. |
 | `ISSUE_TEMPLATE/bug-report.yml` | Form for reproducible problems in gallery pages, a `/<type>/<slug>/` demo, scripts, Pages, or docs. |
@@ -30,12 +30,12 @@ The following live in GitHub repository settings and are not committed. Re-check
 
 ## Branch protection and merge settings (`main`)
 
-Configured in **Settings → Rules → Rulesets / Branches** and **Settings → General → Pull Requests**. These settings are required for Dependabot auto-merge to wait for CI — without the required `Verify` check, auto-merge can land a PR before verification finishes:
+Configured in **Settings → Rules → Rulesets / Branches** and **Settings → General → Pull Requests**. These settings ensure Dependabot sweeps can never merge unverified or out-of-date code — without the required `Verify` check and `strict: true`, automated merges could land before CI finishes:
 
 - **Require a pull request before merging** enabled, with `Require branches to be up to date before merging` (`strict: true`). Solo-maintainer policy keeps required approving reviews at `0`; increase to `1` and enable code-owner review if outside collaborators gain merge rights.
 - **Require status checks to pass before merging** with the exact job name `Verify` (context `Verify`).
 - **Do not allow bypassing the above settings** (`enforce_admins: true`), **Allow force pushes** off, **Allow deletions** off.
-- **Allow auto-merge** on (`allow_auto_merge: true`), **Allow squash merging** on (`allow_squash_merge: true`), **Automatically delete head branches** on (`delete_branch_on_merge: true`). Auto-merge applies to Dependabot only (`workflows/automerge.yml`); human/agent PRs are merged manually.
+- **Allow squash merging** on (`allow_squash_merge: true`), **Automatically delete head branches** on (`delete_branch_on_merge: true`), **Allow auto-merge** on (`allow_auto_merge: true`; kept enabled, though `workflows/automerge.yml` merges Dependabot PRs directly via `gh pr merge --squash --delete-branch` after `Verify` passes instead of native auto-merge so `BEHIND` branches are updated automatically and merged branches are deleted). Dependency automation applies to Dependabot only; human/agent PRs are merged manually.
 
 ## Adding a workflow
 
