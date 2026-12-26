@@ -21,7 +21,7 @@ body:
         - Validation and build scripts
         - Schema and template spec
         - Documentation
-        - CI and Pages deployment
+        - CI and deployment
         - Issue forms, PR template, repository configuration
         - Other
     validations:

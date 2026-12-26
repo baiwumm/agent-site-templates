@@ -49,7 +49,7 @@ test('the showcase pins the gallery homepage and per-type counts, not the newest
 
   assert.match(showcase, /src="docs\/assets\/site-hero\.png"/);
   assert.match(showcase, /href="https:\/\/vibe\.baiwumm\.com\/"/);
-  assert.match(showcase, /2 templates · 0 components · 0 motion · 0 styles, live on GitHub Pages/);
+  assert.match(showcase, /2 templates · 0 components · 0 motion · 0 styles, live on EdgeOne Makers/);
   assert.doesNotMatch(showcase, /collections\/.*fixture-[ab]/);
   assert.match(renderShowcase(records, 'zh'), /2 个模板 · 0 个组件/);
 });

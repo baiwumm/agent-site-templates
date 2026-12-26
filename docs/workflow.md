@@ -12,7 +12,7 @@ flowchart LR
   D --> E["5. 提 PR"]
   E --> F["6. CI 验证"]
   F --> G["7. 合并 main"]
-  G --> H["8. Pages 发布"]
+  G --> H["8. EdgeOne 发布"]
 ```
 
 ## 0. 底线
@@ -122,14 +122,14 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 - 分支：`<type>/<slug>`；commit scope 用 `templates` / `components` / `motion` / `styles`，例如 `feat(motion): add liquid-ripple-hover`。
 - AI 参与提交必须按 `ai-commit-trailer` 写 `Co-authored-by` 与 `Assisted-by`，先过 `normalize.mjs check --require-assisted-by`（exit 0）。
 - `npm run sync` 后提交 `README.md`（中文默认）、`README.en.md`（英文）和（如项目型目录有变化）`.github/dependabot.yml`。
-- CI 先跑 `npm test`、非 bot PR 提交 trailer `normalize.mjs check --range ... --require-assisted-by`、`npm run validate`（严格同步检查），然后用 `scripts/changed-templates.mjs`（按 `merge-base` 三点语义）识别 `collections/<type>/<slug>/` 改动：有受影响条目时**一次命令传入所有 `--slug` 局部构建**并执行 `screenshot --check --verify-preview`（只读校验已提交预览新鲜度，CI 绝不重写仓库预览图）；纯文档或仅删除条目的 PR 执行 `build --pages-only`；所有 PR 最后都跑 `npm run check:gallery` 检查画廊页面与浏览器交互。`main` 推送会全量构建并检查全部演示与预览新鲜度，通过后 deploy 任务才发布 `_site/` 到 GitHub Pages。
+- CI 先跑 `npm test`、非 bot PR 提交 trailer `normalize.mjs check --range ... --require-assisted-by`、`npm run validate`（严格同步检查），然后用 `scripts/changed-templates.mjs`（按 `merge-base` 三点语义）识别 `collections/<type>/<slug>/` 改动：有受影响条目时**一次命令传入所有 `--slug` 局部构建**并执行 `screenshot --check --verify-preview`（只读校验已提交预览新鲜度，CI 绝不重写仓库预览图）；纯文档或仅删除条目的 PR 执行 `build --pages-only`；所有 PR 最后都跑 `npm run check:gallery` 检查画廊页面与浏览器交互。`main` 推送会全量构建并检查全部演示与预览新鲜度，通过后 `deploy-edgeone` 任务才把 `_site/` 直接上传发布到 EdgeOne Makers（不在平台上构建，不消耗构建额度）。
 
 ## 6. 站点产物与扩展新分类
 
 构建生成的 `_site` 包含：
 - 首页 `/`（中文默认）与 `/en/`（英文）：四形态入口卡、全库混合筛选（形态 Tab + 风格下拉 + 搜索）、风格色卡探索、一键复制 Prompt（按需 fetch `/prompts/<type>/<slug>.md`）。
 - 分类列表页 `/<type>/` 与 `/en/<type>/`：各类型专属子分类与风格筛选；组件和动效卡片悬停延迟 420ms 懒加载非交互 iframe 预览（`pointer-events: none`，移出即销毁），或点击左下角「实时试玩」开关锁定可交互 iframe（`pointer-events: auto`，`aria-pressed` 状态，支持键盘/触屏与 reduced-motion 环境，`Esc` 或再次点击退出，单实例锁定，滚出视口/切后台/被筛选隐藏时卸载并复位；始终 `sandbox="allow-scripts"` 且不带 `allow-same-origin`）。
-- 所有条目卡片的 `Prompt` 按钮打开右侧 `<dialog>` 预览抽屉（`/prompts/<type>/<slug>.md` 按需拉取并复用 `promptCache`；`site/prompt-markdown.js` 纯数据解析 + `textContent` DOM 渲染防 XSS；结构化阅读/原文切换、复制全文复用 `[data-copy-url]` 保焦点逻辑、下载 `.md` 与 GitHub 外链；原生 modal 焦点圈定与关闭归还焦点）。本地预览服务器与 GitHub Pages 一致返回 `Access-Control-Allow-Origin: *`，保证无 `allow-same-origin` 的沙箱 iframe 能通过 CORS 加载模块脚本和样式表。
+- 所有条目卡片的 `Prompt` 按钮打开右侧 `<dialog>` 预览抽屉（`/prompts/<type>/<slug>.md` 按需拉取并复用 `promptCache`；`site/prompt-markdown.js` 纯数据解析 + `textContent` DOM 渲染防 XSS；结构化阅读/原文切换、复制全文复用 `[data-copy-url]` 保焦点逻辑、下载 `.md` 与 GitHub 外链；原生 modal 焦点圈定与关闭归还焦点）。本地预览服务器与线上一致：构建生成的 `_site/edgeone.json` 让 EdgeOne Makers 对每个响应返回 `Access-Control-Allow-Origin: *` 并把无尾斜杠路径 301 到带斜杠形式，保证无 `allow-same-origin` 的沙箱 iframe 能通过 CORS 加载模块脚本和样式表，演示的相对资源路径也能正确解析。
 - `/styles/` 专属「跨形态风格索引」：每张风格卡提供复制 `DESIGN.md`、下载 `tokens.json` 和按 `data-target-gallery` 筛选同风格作品；支持 `?style=<slug>` 直达。
 - `catalog.json`（全量含 `type`）与兼容文件 `templates.json`，`sitemap.xml` 收录全部列表页和演示页。
 - 按项目决策**不生成旧 URL 跳转页**；404 页引导用户到四个新分类入口。
@@ -149,7 +149,7 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 
 - 修改已有条目通过 PR；移动条目到另一个 `type` 会改变线上 URL（`/<type>/<slug>/`），属于破坏性变更，需在 PR 说明；本项目当前不做旧链接跳转页，移动目录后需运行 `npm run sync` 并确认全仓文档链接已更新。
 - 删除条目后删除 `collections/<type>/<slug>/` 并运行 `npm run sync`（README 计数和 Dependabot 会自动移除对应项，`validate` 强制一致）。
-- 域名 `vibe.baiwumm.com` 与仓库 `baiwumm/vibe-kit` 切换的外部步骤：在 DNS 添加 `vibe` 的 CNAME 指向 `baiwumm.github.io` → GitHub Settings → Pages → Custom domain 填 `vibe.baiwumm.com` → 等 HTTPS 证书签发后开启 Enforce HTTPS。一个仓库只能绑一个 Pages 自定义域名，切换后 `templates.baiwumm.com` 不再由本仓库提供服务（按决策不做旧域名 301）。
+- 域名 `vibe.baiwumm.com` 由 EdgeOne Makers 项目 `vibe-kit`（直接上传类型，`main` 推送经 CI 构建后由 `deploy-edgeone` 任务上传）提供服务。更换域名的外部步骤：EdgeOne 控制台 → 项目 `vibe-kit` → 域名管理 → 添加自定义域名并按弹窗验证归属权 → 在 DNS 把对应记录 CNAME 到控制台给出的目标（当前 `vibe` 指向 `vibe.baiwumm.com.pages.dnsoe6.com`）→ 等免费证书自动签发（需在 CNAME 生效后一小时内完成解析，期间 HTTPS 暂不可用）。直接上传项目不能切换为 Git 集成；GitHub Pages 不再提供服务（按决策不做旧域名 301）。
 
 ## 8. 常见问题
 

@@ -25,9 +25,10 @@ export const MIME_TYPES = Object.freeze({
 });
 
 /**
- * Serves a built site directory the way GitHub Pages does: directories without a trailing
- * slash redirect to the slash form, missing files fall back to the site's 404.html, and
- * paths never escape rootDir.
+ * Serves a built site directory the way EdgeOne Makers serves it with the emitted
+ * edgeone.json: directories without a trailing slash redirect to the slash form, every
+ * response carries ACAO:*, missing files fall back to the site's 404.html, and paths never
+ * escape rootDir.
  */
 export function createPreviewServer(rootDir, { host = '127.0.0.1' } = {}) {
   return createServer((request, response) => {
@@ -50,7 +51,7 @@ export function createPreviewServer(rootDir, { host = '127.0.0.1' } = {}) {
       let target = filePath;
       const targetStat = statOrNull(target);
 
-      // GitHub Pages redirects /<dir> to /<dir>/; mirror it so relative asset paths
+      // edgeone.json redirects /<dir> to /<dir>/; mirror it so relative asset paths
       // resolve the same way locally as they do in production.
       if (targetStat?.isDirectory() && !requestUrl.pathname.endsWith('/')) {
         response.writeHead(301, {
@@ -88,7 +89,7 @@ export function createPreviewServer(rootDir, { host = '127.0.0.1' } = {}) {
       response.writeHead(200, {
         'Content-Type': MIME_TYPES[extension] ?? 'application/octet-stream',
         'Cache-Control': 'no-store',
-        // GitHub Pages sends ACAO:* on every response; sandboxed iframes (opaque origin)
+        // edgeone.json sets ACAO:* on every response; sandboxed iframes (opaque origin)
         // rely on it to load Vite ES modules and crossorigin stylesheets via CORS.
         'Access-Control-Allow-Origin': '*',
       });

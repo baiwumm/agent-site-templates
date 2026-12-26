@@ -34,7 +34,7 @@ export function renderShowcase(records, localeCode) {
       return `${total} ${labels[type]}`;
     })
     .join(' · ');
-  const tail = isZh ? '，演示跑在 GitHub Pages 上' : ', live on GitHub Pages';
+  const tail = isZh ? '，演示跑在 EdgeOne Makers 上' : ', live on EdgeOne Makers';
 
   return `<p align="center">
   <a href="${SITE_URL}">

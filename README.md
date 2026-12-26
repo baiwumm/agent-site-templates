@@ -32,7 +32,7 @@
   </a>
   <br />
   <sub>
-    10 个模板 · 4 个组件 · 2 个动效 · 2 套风格，演示跑在 GitHub Pages 上
+    10 个模板 · 4 个组件 · 2 个动效 · 2 套风格，演示跑在 EdgeOne Makers 上
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -103,7 +103,7 @@ npm run preview
 
 - **校验**：检查 `type` 与目录一致、`slug` 全局唯一、按 `type` 校验 `category` 词表、`style` 规则、`styles` 的 `DESIGN.md` 与 DTCG `tokens.json` 一致（色值必须与 DESIGN 相符）、预览图 1440×900 且可读、无占位 TODO 与仓库相对死链、密钥与本机路径扫描，以及 README showcase 与 `dependabot.yml` 是否最新（Dependabot 不支持通配符目录，由 `npm run sync` 自动生成）。渲染检查还会拒绝外部域名网络请求。
 - **构建**：全量 `build` 输出完整 `_site/`；`build -- --slug ...` 只更新指定条目演示并保留 `_site` 中其他已构建演示，但页面和 `catalog.json` 始终按全量条目生成；`--pages-only` 只生成页面不构建条目（供 CI 文档 PR 快速检查画廊）。`screenshot` 会同步更新 `_site` 封面，无需二次构建。按决策不生成旧 URL 跳转页，演示在两层子路径下运行（Vite `base: './'`）。
-- **CI**：`.github/workflows/ci.yml` 先跑测试、提交 trailer 格式检查和 `validate`，再在 PR 上一次性构建受影响条目并用 `--check --verify-preview` 只读核对已提交预览新鲜度（绝不用 CI 截图覆盖仓库预览），配合 `--pages-only`（文档/仅删除 PR）和 `npm run check:gallery` 验证画廊页面与浏览器交互；`main` 全量构建并检查全部演示后才发布到 GitHub Pages。
+- **CI**：`.github/workflows/ci.yml` 先跑测试、提交 trailer 格式检查和 `validate`，再在 PR 上一次性构建受影响条目并用 `--check --verify-preview` 只读核对已提交预览新鲜度（绝不用 CI 截图覆盖仓库预览），配合 `--pages-only`（文档/仅删除 PR）和 `npm run check:gallery` 验证画廊页面与浏览器交互；`main` 全量构建并检查全部演示后才把 `_site/` 直接上传发布到 EdgeOne Makers（不在平台上构建，不消耗构建额度）。
 
 ## 仓库结构
 

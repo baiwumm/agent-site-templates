@@ -140,7 +140,6 @@ function main() {
     rmSync(OUTPUT_DIR, { recursive: true, force: true });
   }
   mkdirSync(OUTPUT_DIR, { recursive: true });
-  writeFileSync(path.join(OUTPUT_DIR, '.nojekyll'), '');
   mkdirSync(path.join(OUTPUT_DIR, 'previews'), { recursive: true });
   mkdirSync(path.join(OUTPUT_DIR, 'prompts'), { recursive: true });
 

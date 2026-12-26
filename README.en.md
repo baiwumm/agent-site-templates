@@ -32,7 +32,7 @@
   </a>
   <br />
   <sub>
-    10 templates · 4 components · 2 motion · 2 styles, live on GitHub Pages
+    10 templates · 4 components · 2 motion · 2 styles, live on EdgeOne Makers
   </sub>
 </p>
 <!-- template-showcase:end -->
@@ -106,7 +106,7 @@ npm run preview
 - **Validation** (`scripts/validate.mjs`) checks `type`/`slug` match with `collections/<type>/<slug>`, global slug uniqueness, per-type `category` enums, `style` rules (optional for `styles`, defaulting to slug), DTCG-shaped `tokens.json` whose color values also appear in `DESIGN.md` for styles, readable 1440×900 previews under 2 MB, no unfilled scaffold TODO markers, secrets/local paths/`.env`, symlinks, substantive licenses, README showcase freshness, and `.github/dependabot.yml` freshness. Render checks also reject any external network requests.
 - **Build** (`scripts/build-site.mjs`) builds each item into `_site/<type>/<slug>/` (copying `DESIGN.md` and `tokens.json` for styles), writes card previews to `_site/previews/<type>/` and copyable prompts to `_site/prompts/<type>/`, and renders bilingual home and category list pages plus `catalog.json`, `sitemap.xml`, and `404.html`. Full builds (`npm run build`) clean `_site`; `--slug` builds preserve other already-built demo folders locally and relax pre-sync README/preview checks, while `--pages-only` renders pages and static metadata without building any item demos. It does **not** emit legacy `/<slug>` redirect pages.
 - **Demo asset paths are relative and self-contained.** Demos live two levels deep at `/<type>/<slug>/`, so Vite items use `base: './'`, never root-absolute `/assets/...` references, and never load third-party fonts, images, or scripts.
-- **CI and deploy** (`.github/workflows/ci.yml`) runs tests, commit trailer format checks, and validation, then on PRs runs one multi-`--slug` build of changed items (or `--pages-only` for docs/removal-only changes), read-only `screenshot --check --verify-preview` (CI never overwrites committed previews), and `npm run check:gallery`. `main` builds everything and checks all demos and preview freshness before publishing `_site/` to GitHub Pages. Dependabot PRs auto-merge; content PRs merge manually.
+- **CI and deploy** (`.github/workflows/ci.yml`) runs tests, commit trailer format checks, and validation, then on PRs runs one multi-`--slug` build of changed items (or `--pages-only` for docs/removal-only changes), read-only `screenshot --check --verify-preview` (CI never overwrites committed previews), and `npm run check:gallery`. `main` builds everything and checks all demos and preview freshness before uploading `_site/` to EdgeOne Makers (direct upload, no platform build). Dependabot PRs auto-merge; content PRs merge manually.
 
 ## Repository layout
 
