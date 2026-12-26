@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { buildRecord, readTokenColors, renderCard, summarizeStyles } from '../scripts/build-site.mjs';
+import { buildEdgeOneConfig, buildRecord, readTokenColors, renderCard, summarizeStyles } from '../scripts/build-site.mjs';
 import { REPO_ROOT, validateRepository } from '../scripts/lib/repo.mjs';
 import { defaultLocale, locales } from '../site/locales/index.mjs';
 
@@ -222,4 +222,25 @@ test('renderCard uses i18n.zh on Chinese pages, root copy on English pages, and 
   const { i18n, ...withoutI18n } = baseItem;
   const fallbackZhHtml = renderCard(withoutI18n, { locale: defaultLocale, styleBase: '/' });
   assert.match(fallbackZhHtml, /<p class="template-card__desc">English fallback description for the card\.<\/p>/);
+});
+
+test('buildEdgeOneConfig restores the GitHub Pages behaviours EdgeOne Makers lacks', () => {
+  const report = validateRepository({ checkReadmeIndex: false, checkDependabot: false });
+  const items = report.results.map((result) => buildRecord(result));
+  const config = buildEdgeOneConfig(items);
+
+  assert.deepEqual(config.headers, [
+    { source: '/*', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
+  ]);
+
+  const expectedSources = [
+    'en', 'templates', 'components', 'motion', 'styles',
+    'en/templates', 'en/components', 'en/motion', 'en/styles',
+    ...items.map((item) => item.livePath.slice(0, -1)),
+  ].map((route) => `/${route}`);
+  assert.deepEqual(config.redirects.map((rule) => rule.source).sort(), expectedSources.sort());
+  assert.ok(
+    config.redirects.every((rule) => rule.destination === `${rule.source}/` && rule.statusCode === 301),
+    'each rule appends the trailing slash with the status GitHub Pages uses',
+  );
 });

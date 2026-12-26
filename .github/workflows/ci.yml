@@ -86,13 +86,22 @@ jobs:
           npm run check:gallery
 
       # The build installs and runs template code, so this job must not hold deploy
-      # rights; the artifact is the only thing the deploy job receives from it.
+      # rights; the artifact is the only thing the deploy jobs receive from it.
       - name: Upload Pages artifact
         if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
           include-hidden-files: true
+
+      # The same output as plain files: EdgeOne Makers takes a folder, not the tarball
+      # deploy-pages expects.
+      - name: Upload site artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: _site
 
   deploy:
     name: Deploy gallery
@@ -113,3 +122,26 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  deploy-edgeone:
+    name: Deploy to EdgeOne Makers
+    needs: verify
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: edgeone
+    steps:
+      # No checkout: only the verified artifact and the official CLI run in this job.
+      - name: Download site artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: _site
+
+      # -a only applies when the project is first created; with a token the site comes
+      # from the token itself (--site is for anonymous deploys only).
+      - name: Deploy to EdgeOne Makers
+        env:
+          MAKERS_API_TOKEN: ${{ secrets.MAKERS_API_TOKEN }}
+        run: npx --yes @edgeone/makers@1.0.5 deploy ./_site -n vibe-kit -a global
