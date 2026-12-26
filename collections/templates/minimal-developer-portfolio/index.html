@@ -3,29 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#FBFAF7" id="theme-meta" />
+    <meta name="theme-color" content="#F3EFE7" id="theme-meta" />
     <meta
       name="description"
-      content="rowanmercer — full-stack developer building web apps and developer tooling: static sites, React and Vue frontends, NestJS services, and small CLI tools."
+      content="rowanmercer — fictional full-stack developer portfolio: an editorial systems & interfaces showcase with interactive architecture diagrams, open-source tools and engineering notes."
     />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <title>rowanmercer — Full-Stack Developer</title>
+    <title>rowanmercer — Full-Stack Developer Portfolio</title>
     <script>
       // Apply the stored theme before first paint to avoid a flash.
-      // Same rules as src/lib/theme.ts: stored 'light' | 'dark', else system.
+      // Same rules as src/lib/theme.ts: key 'rowanmercer:theme', stored 'light' | 'dark', else system.
       (function () {
         var stored = null;
         try {
-          stored = localStorage.getItem('theme');
+          stored = localStorage.getItem('rowanmercer:theme');
         } catch (e) {
-          /* private mode */
+          /* storage unavailable in private mode */
         }
         if (stored !== 'light' && stored !== 'dark') {
           stored = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         if (stored === 'dark') document.documentElement.classList.add('dark');
         var meta = document.getElementById('theme-meta');
-        if (meta) meta.setAttribute('content', stored === 'dark' ? '#121212' : '#FBFAF7');
+        if (meta) meta.setAttribute('content', stored === 'dark' ? '#161917' : '#F3EFE7');
       })();
     </script>
   </head>
