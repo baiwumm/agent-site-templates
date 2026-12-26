@@ -1,4 +1,3 @@
-import '@fontsource/jetbrains-mono/latin-400.css'
-import '@fontsource/jetbrains-mono/latin-700.css'
-import '@fontsource/overpass/latin-400.css'
-import '@fontsource/overpass/latin-600.css'
+import '@fontsource-variable/public-sans'
+import '@fontsource/space-mono/400.css'
+import '@fontsource/space-mono/700.css'

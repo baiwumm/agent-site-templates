@@ -1,9 +1,9 @@
 import { pulseSeries } from '../../content';
-import { CORAL, CORAL_DARK } from './shared';
+import { TEAL, TEAL_DARK } from './shared';
 
 /**
- * The community-pulse sparkline: a coral path over a pale sage area, plotted from the
- * fixed local activity series — no charting dependency.
+ * The field-activity sparkline: a river-teal path over a soft area fill, plotted from
+ * the fixed local observation series — no charting dependency.
  */
 export function CommunityPulse({ className }: { className?: string }) {
   const width = 240;
@@ -26,12 +26,12 @@ export function CommunityPulse({ className }: { className?: string }) {
       aria-hidden="true"
       focusable="false"
     >
-      <path d={area} fill="var(--color-surface)" opacity="0.6" />
-      <path d={line} fill="none" stroke={CORAL} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={area} fill={TEAL} opacity="0.14" />
+      <path d={line} fill="none" stroke={TEAL} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       {points.slice(0, -1).map((point, index) => (
-        <circle key={index} cx={point.x} cy={point.y} r="3" fill="var(--color-surface)" stroke={CORAL} strokeWidth="1.5" />
+        <circle key={index} cx={point.x} cy={point.y} r="2.6" fill="var(--color-surface)" stroke={TEAL} strokeWidth="1.4" />
       ))}
-      <circle cx={last.x} cy={last.y} r="4" fill={CORAL_DARK} />
+      <circle cx={last.x} cy={last.y} r="4" fill={TEAL_DARK} />
     </svg>
   );
 }

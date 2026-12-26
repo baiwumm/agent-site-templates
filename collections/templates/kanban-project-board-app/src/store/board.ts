@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import {
+  COMPLETED_COLUMN_ID,
   columns as columnDefinitions,
   createSeedCards,
   createSeedColumns,
@@ -16,6 +17,7 @@ import { safeGet, safeSet } from '../lib/storage'
 export interface BoardFilters {
   q: string
   labels: string[]
+  assignees: string[]
   overdueOnly: boolean
 }
 
@@ -33,7 +35,7 @@ export interface DeletePayload {
 
 export type PersistenceStatus = 'saved' | 'error'
 
-const defaultFilters = (): BoardFilters => ({ q: '', labels: [], overdueOnly: false })
+const defaultFilters = (): BoardFilters => ({ q: '', labels: [], assignees: [], overdueOnly: false })
 const validColumnIds = new Set<ColumnId>(columnDefinitions.map((column) => column.id))
 const validLabelIds = new Set<string>(labels.map((label) => label.id))
 const validAssignees = new Set<string>(teammates.map((teammate) => teammate.initials))
@@ -50,6 +52,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function isStringList(value: unknown, allowed?: Set<string>): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => typeof item === 'string' && (!allowed || allowed.has(item))) &&
+    new Set(value).size === value.length
+  )
+}
+
 function isValidCard(id: string, value: unknown): value is Card {
   if (!isRecord(value)) return false
   const validDue = value.due === null || dueOptions.some((option) => option.value === value.due)
@@ -59,13 +69,12 @@ function isValidCard(id: string, value: unknown): value is Card {
   return (
     value.id === id &&
     typeof value.title === 'string' &&
+    value.title.trim().length > 0 &&
     typeof value.desc === 'string' &&
     validDue &&
     validFlags &&
-    Array.isArray(value.labels) &&
-    value.labels.every((label) => typeof label === 'string' && validLabelIds.has(label)) &&
-    Array.isArray(value.assignees) &&
-    value.assignees.every((person) => typeof person === 'string' && validAssignees.has(person)) &&
+    isStringList(value.labels, validLabelIds) &&
+    isStringList(value.assignees, validAssignees) &&
     Array.isArray(value.checks) &&
     value.checks.every(
       (check) => isRecord(check) && typeof check.text === 'string' && typeof check.done === 'boolean',
@@ -92,6 +101,8 @@ function isValidState(value: unknown): value is BoardState {
     for (const cardId of column.cardIds) {
       if (typeof cardId !== 'string' || !value.cards[cardId] || seenCards.has(cardId)) return false
       seenCards.add(cardId)
+      const card = value.cards[cardId] as Card
+      if (Boolean(card.done) !== (columnId === COMPLETED_COLUMN_ID)) return false
     }
   }
   if (seenColumns.size !== columnDefinitions.length || seenCards.size !== Object.keys(value.cards).length) {
@@ -102,9 +113,8 @@ function isValidState(value: unknown): value is BoardState {
   return (
     typeof filters.q === 'string' &&
     typeof filters.overdueOnly === 'boolean' &&
-    Array.isArray(filters.labels) &&
-    new Set(filters.labels).size === filters.labels.length &&
-    filters.labels.every((label) => typeof label === 'string' && validLabelIds.has(label))
+    isStringList(filters.labels, validLabelIds) &&
+    isStringList(filters.assignees, validAssignees)
   )
 }
 
@@ -145,30 +155,37 @@ function findCardColumn(cardId: string): ColumnState | undefined {
   return state.columns.find((column) => column.cardIds.includes(cardId))
 }
 
-function moveCard(cardId: string, targetColumnId: ColumnId, targetIndex?: number): void {
+function moveCard(cardId: string, targetColumnId: ColumnId, targetIndex?: number): boolean {
+  if (!validColumnIds.has(targetColumnId)) return false
   const sourceColumn = findCardColumn(cardId)
-  if (!sourceColumn || !state.cards[cardId]) return
-  const sourceIndex = sourceColumn.cardIds.indexOf(cardId)
+  if (!sourceColumn || !state.cards[cardId]) return false
 
   const columns = state.columns.map((column) => ({
     ...column,
     cardIds: column.cardIds.filter((id) => id !== cardId),
   }))
   const target = columns.find((column) => column.id === targetColumnId)
-  if (!target) return
+  if (!target) return false
+
   const insertionIndex = Math.max(0, Math.min(targetIndex ?? target.cardIds.length, target.cardIds.length))
   target.cardIds.splice(insertionIndex, 0, cardId)
 
-  if (sourceColumn.id === targetColumnId && sourceIndex === insertionIndex) return
+  const nextDone = targetColumnId === COMPLETED_COLUMN_ID
+  const unchanged =
+    sourceColumn.id === targetColumnId &&
+    sourceColumn.cardIds.join('|') === target.cardIds.join('|') &&
+    Boolean(state.cards[cardId].done) === nextDone
+  if (unchanged) return false
 
   commit({
     ...state,
     columns,
     cards: {
       ...state.cards,
-      [cardId]: { ...state.cards[cardId], done: targetColumnId === 'done' },
+      [cardId]: { ...state.cards[cardId], done: nextDone },
     },
   })
+  return true
 }
 
 let fallbackId = 0
@@ -179,6 +196,7 @@ function newCardId(): string {
 }
 
 function addCard(columnId: ColumnId, title: string): Card | null {
+  if (!validColumnIds.has(columnId)) return null
   const trimmed = title.trim()
   if (!trimmed) return null
   const card: Card = {
@@ -187,14 +205,14 @@ function addCard(columnId: ColumnId, title: string): Card | null {
     desc: '',
     labels: [],
     due: null,
-    done: columnId === 'done',
+    done: columnId === COMPLETED_COLUMN_ID,
     assignees: [],
     checks: [],
   }
   commit({
     ...state,
     columns: state.columns.map((column) =>
-      column.id === columnId ? { ...column, cardIds: [...column.cardIds, card.id] } : column,
+      column.id === columnId ? { ...column, cardIds: [card.id, ...column.cardIds] } : column,
     ),
     cards: { ...state.cards, [card.id]: card },
   })
@@ -204,7 +222,10 @@ function addCard(columnId: ColumnId, title: string): Card | null {
 function updateCard(cardId: string, updates: Partial<Omit<Card, 'id'>>): void {
   const card = state.cards[cardId]
   if (!card) return
-  commit({ ...state, cards: { ...state.cards, [cardId]: { ...card, ...updates } } })
+  const column = findCardColumn(cardId)
+  const done = column ? column.id === COMPLETED_COLUMN_ID : card.done
+  const next: Card = { ...card, ...updates, id: card.id, done }
+  commit({ ...state, cards: { ...state.cards, [cardId]: next } })
 }
 
 function deleteCard(cardId: string): DeletePayload | null {
@@ -226,6 +247,7 @@ function deleteCard(cardId: string): DeletePayload | null {
 
 function restoreCard(payload: DeletePayload): void {
   if (state.cards[payload.card.id]) return
+  const done = payload.columnId === COMPLETED_COLUMN_ID
   commit({
     ...state,
     columns: state.columns.map((column) => {
@@ -234,7 +256,7 @@ function restoreCard(payload: DeletePayload): void {
       cardIds.splice(Math.min(payload.index, cardIds.length), 0, payload.card.id)
       return { ...column, cardIds }
     }),
-    cards: { ...state.cards, [payload.card.id]: payload.card },
+    cards: { ...state.cards, [payload.card.id]: { ...payload.card, done } },
   })
 }
 

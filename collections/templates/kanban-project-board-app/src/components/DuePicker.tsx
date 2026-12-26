@@ -9,14 +9,14 @@ interface DuePickerProps {
 export default function DuePicker({ value, onSave, onSaved }: DuePickerProps) {
   return (
     <label className="block">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-softink">{copy.modal.dueLabel}</span>
+      <span className="block text-xs font-semibold text-ink">{copy.modal.dueLabel}</span>
       <select
         value={value ?? ''}
         onChange={(event) => {
           onSave((event.target.value || null) as Due)
           onSaved()
         }}
-        className="mt-2 h-9.5 w-full rounded-[10px] border border-line bg-card px-3 text-[13px] text-ink outline-none focus:border-spruce"
+        className="mt-2 h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] font-medium text-ink outline-none transition-colors focus:border-cobalt"
       >
         <option value="">{copy.modal.noDue}</option>
         {dueOptions.map((option) => (

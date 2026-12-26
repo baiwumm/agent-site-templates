@@ -1,2 +1,3 @@
-import '@fontsource-variable/bricolage-grotesque'
-import '@fontsource-variable/inter'
+import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource/space-mono/400.css'
+import '@fontsource/space-mono/700.css'

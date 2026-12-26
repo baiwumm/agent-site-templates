@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, PenLine, X } from 'lucide-react';
 import {
-  accountByHandle,
   brand,
   composerCopy,
   featuredTopicId,
   topicById,
   topicByHashtag,
+  youAccount,
   type Post,
 } from '../content';
 import { useStore } from '../store';
@@ -19,6 +19,8 @@ type Props = {
   /** Inserted into the textarea on mount (topic pages start with the hashtag). */
   initialText?: string;
   placeholder?: string;
+  /** Topic page composer always attaches its topic in addition to typed hashtags. */
+  defaultTopicId?: string;
 };
 
 function CharacterRing({ length, limit, warnAt }: { length: number; limit: number; warnAt: number }) {
@@ -27,7 +29,7 @@ function CharacterRing({ length, limit, warnAt }: { length: number; limit: numbe
   const progress = Math.min(length / limit, 1);
   const radius = 8;
   const circumference = 2 * Math.PI * radius;
-  const color = over ? 'text-coral-dark' : warned ? 'text-coral' : 'text-muted';
+  const color = over ? 'text-amber-dark' : warned ? 'text-amber' : 'text-muted';
 
   return (
     <span className={`inline-flex items-center gap-2 ${color}`}>
@@ -52,10 +54,11 @@ function CharacterRing({ length, limit, warnAt }: { length: number; limit: numbe
 }
 
 /**
- * The composer: local image picking through FileReader, a 280-character ring, the
- * featured-topic shortcut, and publishing into the local feed. Nothing is uploaded.
+ * "Log a sighting" composer: local image picking through FileReader with a 1 MB size
+ * guard, alt text, a 280-character ring, hashtag topic extraction, and local publishing.
+ * Nothing is uploaded to a server.
  */
-export function Composer({ initialText = '', placeholder }: Props) {
+export function Composer({ initialText = '', placeholder, defaultTopicId }: Props) {
   const { addPost, pushToast, composerFocusTick } = useStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -63,7 +66,6 @@ export function Composer({ initialText = '', placeholder }: Props) {
   const [image, setImage] = useState<string | null>(null);
   const [altText, setAltText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const you = accountByHandle('@you');
 
   useEffect(() => {
     if (composerFocusTick > 0) textareaRef.current?.focus();
@@ -79,10 +81,12 @@ export function Composer({ initialText = '', placeholder }: Props) {
     if (!file) return;
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
       setError(composerCopy.typeError);
+      pushToast(composerCopy.typeError);
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
       setError(composerCopy.tooLargeError);
+      pushToast(composerCopy.tooLargeError);
       return;
     }
     const reader = new FileReader();
@@ -90,7 +94,10 @@ export function Composer({ initialText = '', placeholder }: Props) {
       setError(null);
       setImage(typeof reader.result === 'string' ? reader.result : null);
     };
-    reader.onerror = () => setError(composerCopy.typeError);
+    reader.onerror = () => {
+      setError(composerCopy.typeError);
+      pushToast(composerCopy.typeError);
+    };
     reader.readAsDataURL(file);
   };
 
@@ -123,9 +130,11 @@ export function Composer({ initialText = '', placeholder }: Props) {
       const topic = topicByHashtag(raw);
       if (topic) matchedTopics.add(topic.id);
     }
+    if (defaultTopicId && topicById(defaultTopicId)) matchedTopics.add(defaultTopicId);
+
     const post: Post = {
       id: `u${Date.now()}`,
-      authorHandle: '@you',
+      authorHandle: youAccount.handle,
       body: body.trim(),
       topics: [...matchedTopics],
       likes: 0,
@@ -137,7 +146,7 @@ export function Composer({ initialText = '', placeholder }: Props) {
       imageAltText: altText.trim() || undefined,
     };
     addPost(post);
-    setBody('');
+    setBody(defaultTopicId ? initialText : '');
     setImage(null);
     setAltText('');
     setError(null);
@@ -146,36 +155,45 @@ export function Composer({ initialText = '', placeholder }: Props) {
 
   return (
     <section
-      aria-label="Write a post"
-      className="card p-4 focus-within:ring-2 focus-within:ring-coral-dark focus-within:ring-offset-[3px] focus-within:ring-offset-canvas sm:p-5"
+      aria-label="Log a sighting"
+      className="rounded-2xl border border-line border-l-4 border-l-teal bg-surface p-4 transition-shadow duration-150 focus-within:border-teal/60 focus-within:ring-2 focus-within:ring-teal/20 sm:p-5"
     >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-teal-dark">
+          Log a sighting
+        </span>
+        <span className="font-mono text-[11px] text-muted">@{youAccount.handle}</span>
+      </div>
+
       <div className="flex gap-3">
-        <AbstractAvatar seed={you?.seed ?? 97} className="shrink-0" />
+        <AbstractAvatar seed={youAccount.seed} size={40} className="mt-1 shrink-0" />
         <div className="min-w-0 flex-1">
           <label htmlFor="composer-text" className="sr-only">
             {placeholder ?? brand.composerPrompt}
           </label>
-          <textarea
-            ref={textareaRef}
-            id="composer-text"
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            placeholder={placeholder ?? brand.composerPrompt}
-            rows={3}
-            className="min-h-19 w-full resize-none border-0 bg-transparent text-[15px] leading-relaxed text-ink placeholder:text-muted focus:outline-none"
-          />
+          <div className="rounded-xl border border-line bg-surface-soft px-3 py-2.5 transition-colors focus-within:border-teal/50 focus-within:bg-surface">
+            <textarea
+              ref={textareaRef}
+              id="composer-text"
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              placeholder={placeholder ?? brand.composerPrompt}
+              rows={3}
+              className="min-h-20 w-full resize-none border-0 bg-transparent text-[15px] leading-relaxed text-ink placeholder:text-muted focus:outline-none"
+            />
+          </div>
 
           {image ? (
-            <div className="mt-2">
+            <div className="mt-3">
               <div className="relative w-fit">
                 <img
                   src={image}
-                  alt={altText.trim() || 'Visitor-added local image'}
-                  className="h-27.5 w-40 rounded-[14px] border border-line object-cover"
+                  alt={altText.trim() || 'Visitor-added local photo'}
+                  className="h-27.5 w-40 rounded-xl border border-line object-cover"
                 />
                 <button
                   type="button"
-                  className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full bg-ink/70 text-surface hover:bg-ink"
+                  className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full bg-forest/80 text-surface hover:bg-forest"
                   aria-label={composerCopy.removeImage}
                   onClick={() => {
                     setImage(null);
@@ -185,7 +203,7 @@ export function Composer({ initialText = '', placeholder }: Props) {
                   <X className="size-4" aria-hidden="true" />
                 </button>
               </div>
-              <label htmlFor="composer-alt" className="mt-2 block text-xs font-medium text-muted">
+              <label htmlFor="composer-alt" className="mt-2.5 block text-xs font-medium text-ink">
                 {composerCopy.imageAltLabel}
               </label>
               <input
@@ -194,33 +212,33 @@ export function Composer({ initialText = '', placeholder }: Props) {
                 value={altText}
                 onChange={(event) => setAltText(event.target.value)}
                 placeholder={composerCopy.imageAltPlaceholder}
-                className="mt-1 h-9 w-full rounded-[12px] border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted focus:border-ink/40 focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted focus:border-teal focus:outline-none"
               />
             </div>
           ) : null}
 
           {error ? (
-            <p className="mt-2 text-sm font-medium text-coral-dark" role="alert">
+            <p className="mt-2 text-sm font-medium text-amber-dark" role="alert">
               {error}
             </p>
           ) : null}
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-        <div className="flex items-center gap-1">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
-            className="flex h-10 items-center gap-2 rounded-[12px] px-2.5 text-sm font-medium text-muted hover:bg-canvas hover:text-ink"
+            className="flex h-10 items-center gap-2 rounded-xl px-2.5 text-sm font-medium text-muted transition-colors hover:bg-sage/50 hover:text-ink"
             aria-label={composerCopy.image}
             onClick={pickImage}
           >
-            <ImagePlus className="size-4.5" aria-hidden="true" />
+            <ImagePlus className="size-4.5 text-teal-dark" aria-hidden="true" />
             <span>{composerCopy.image}</span>
           </button>
           <button
             type="button"
-            className="flex h-10 items-center rounded-[12px] px-2.5 text-sm font-medium text-coral-dark hover:bg-coral/10"
+            className="flex h-10 items-center rounded-xl px-2.5 font-mono text-xs font-medium text-teal-dark transition-colors hover:bg-sage/60"
             onClick={insertFeaturedHashtag}
           >
             {composerCopy.addFeatured}
@@ -245,8 +263,8 @@ export function Composer({ initialText = '', placeholder }: Props) {
             type="button"
             onClick={publish}
             disabled={!canPost}
-            className={`inline-flex h-10 items-center gap-2 rounded-[12px] px-4 text-sm font-semibold transition-opacity ${
-              canPost ? 'bg-ink text-surface hover:opacity-90' : 'bg-ink/20 text-ink/45'
+            className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors ${
+              canPost ? 'bg-teal text-surface hover:bg-teal-dark' : 'cursor-not-allowed bg-sage text-muted'
             }`}
           >
             <PenLine className="size-4" aria-hidden="true" />

@@ -4,46 +4,53 @@ import { brand, footer } from '../content';
 
 export function Footer() {
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto max-w-295 px-5 py-8 md:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <div className="flex flex-col gap-2.5">
-            <a
-              href="./index.html"
-              aria-label="Fernline status — home"
-              className="flex items-center gap-2.5 transition-opacity duration-150 hover:opacity-80"
-            >
-              <BrandMark className="size-7" />
-              <span className="font-display text-base font-semibold tracking-[-0.01em]">{footer.wordmark}</span>
-            </a>
-            <p className="max-w-[52ch] text-[13px] text-muted">{footer.tagline}</p>
-            <p className="max-w-[64ch] font-mono text-xs text-muted">{footer.disclaimer}</p>
-          </div>
-          {/* Right column: links, support address, credit — stacked and right-aligned */}
-          <div className="flex flex-col gap-2.5 md:items-end">
-            <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {footer.links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="text-muted transition-colors duration-150 hover:text-ink"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
+    <footer className="border-t border-hairline bg-surface">
+      <div className="mx-auto flex max-w-310 flex-wrap items-start justify-between gap-8 px-5 py-10 sm:px-8">
+        <div>
+          <a
+            href="#network"
+            aria-label={`${brand.name} — back to network status`}
+            className="inline-flex items-center gap-2.5 rounded-xs"
+          >
+            <span className="text-sonar-deep">
+              <BrandMark className="size-8" />
+            </span>
+            <span className="font-display text-base font-semibold tracking-tight">
+              {footer.wordmark}
+            </span>
+          </a>
+          <p className="mt-3 text-sm text-muted">{footer.tagline}</p>
+          <p className="mt-1 font-mono text-xs text-muted">{footer.snapshotNote}</p>
+        </div>
+
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+          <nav aria-label="Footer sections" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {footer.links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="text-muted transition-colors duration-150 hover:text-ink"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted sm:justify-end">
+            {footer.externalLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="underline decoration-hairline underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
+              >
+                {link.label}
+              </a>
+            ))}
             <a
               href={`mailto:${brand.supportEmail}`}
-              className="inline-flex items-center gap-2 text-sm text-muted transition-colors duration-150 hover:text-ink"
+              className="inline-flex items-center gap-1.5 font-mono text-xs transition-colors duration-150 hover:text-ink"
             >
-              <Mail aria-hidden="true" className="size-4" />
+              <Mail aria-hidden="true" className="size-3.5" />
               {brand.supportEmail}
-            </a>
-            <a
-              href={footer.credit.href}
-              className="text-sm text-muted transition-colors duration-150 hover:text-ink"
-            >
-              {footer.credit.label}
             </a>
           </div>
         </div>

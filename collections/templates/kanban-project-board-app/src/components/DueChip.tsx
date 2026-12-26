@@ -1,3 +1,4 @@
+import { CalendarClock, Flag } from 'lucide-react'
 import { copy, type Card } from '../content'
 import { isDueSoon, isOverdue } from '../lib/due'
 
@@ -6,16 +7,21 @@ export default function DueChip({ card }: { card: Card }) {
   const overdue = isOverdue(card)
   const soon = isDueSoon(card)
   const tone = card.done
-    ? 'border border-moss/30 bg-moss/10 text-ink line-through'
+    ? 'bg-teal/10 text-teal-deep'
     : overdue
-      ? 'border border-clay/30 bg-clay/10 text-ink'
+      ? 'bg-coral/10 text-coral-deep'
       : soon
-        ? 'border border-ochre/30 bg-ochre/10 text-ink'
-        : 'border border-transparent bg-board/70 text-softink'
+        ? 'bg-amber/10 text-amber-deep'
+        : 'bg-canvas text-muted'
 
   return (
-    <span className={`inline-flex h-5 items-center rounded-full px-2 font-mono text-[11px] font-semibold tabular-nums ${tone}`}>
-      {copy.card.due(card.due)}
+    <span className={`inline-flex h-5.5 shrink-0 items-center gap-1 rounded-md px-1.5 font-mono text-[10px] font-bold leading-none ${tone}`}>
+      {overdue ? (
+        <Flag size={10} strokeWidth={2.25} aria-hidden="true" />
+      ) : (
+        <CalendarClock size={11} strokeWidth={2} aria-hidden="true" />
+      )}
+      <span className={card.done ? 'line-through' : undefined}>{copy.card.due(card.due)}</span>
     </span>
   )
 }

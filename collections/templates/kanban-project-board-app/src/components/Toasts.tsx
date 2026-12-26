@@ -39,16 +39,19 @@ export default function Toasts({ items, onDismiss, onPause, onResume }: ToastsPr
   }
 
   return (
-    <div className="pointer-events-none fixed bottom-5 left-1/2 z-70 flex w-full max-w-105 -translate-x-1/2 flex-col items-center gap-2 px-4" aria-live="polite">
+    <div
+      className="pointer-events-none fixed bottom-5 left-1/2 z-70 flex w-full max-w-105 -translate-x-1/2 flex-col items-center gap-2 px-4"
+      aria-live="polite"
+    >
       <AnimatePresence initial={false}>
         {items.map((item) => (
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: 8 }}
             transition={{ duration: reduceMotion ? 0 : 0.18 }}
-            className="pointer-events-auto relative flex min-h-11 w-fit max-w-full items-center gap-3 overflow-hidden rounded-full bg-ink py-2.5 pl-4 pr-2.5 text-[12.5px] text-card shadow-[0_12px_32px_rgba(34,32,27,0.2)]"
+            className="pointer-events-auto relative flex min-h-11 w-fit max-w-full items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-ink py-2 pl-4 pr-2 text-xs font-medium text-white shadow-xl"
             onMouseEnter={() => setInteraction(item.id, 'hover', true)}
             onMouseLeave={() => setInteraction(item.id, 'hover', false)}
             onFocus={() => setInteraction(item.id, 'focus', true)}
@@ -66,7 +69,7 @@ export default function Toasts({ items, onDismiss, onPause, onResume }: ToastsPr
                   item.onAction?.()
                   onDismiss(item.id)
                 }}
-                className="rounded-full px-1.5 py-1 font-semibold text-spruce-mist underline decoration-spruce-mist/40 underline-offset-2 hover:bg-white/10"
+                className="shrink-0 rounded-lg bg-cobalt px-2.5 py-1.5 font-semibold text-white transition-colors hover:bg-cobalt-deep"
               >
                 {item.actionLabel}
               </button>
@@ -75,12 +78,12 @@ export default function Toasts({ items, onDismiss, onPause, onResume }: ToastsPr
               type="button"
               aria-label={copy.toasts.dismiss}
               onClick={() => onDismiss(item.id)}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-card/70 hover:bg-white/10 hover:text-card"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
-              <X size={13} strokeWidth={1.75} aria-hidden="true" />
+              <X size={14} strokeWidth={2} aria-hidden="true" />
             </button>
             <span
-              className="toast-progress absolute bottom-0 left-0 h-0.5 bg-good"
+              className="toast-progress absolute bottom-0 left-0 h-0.5 w-full bg-cobalt"
               style={{ animationPlayState: pausedIds.has(item.id) ? 'paused' : 'running' }}
               aria-hidden="true"
             />

@@ -1,47 +1,59 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-board: #efeae0;
-  --color-panel: #fbf9f4;
-  --color-card: #ffffff;
-  --color-line: #e2dcce;
-  --color-ink: #22201b;
-  --color-softink: #6b665b;
-  --color-spruce: #3e6b5a;
-  --color-spruce-deep: #2f5346;
-  --color-spruce-mist: #e3ebe6;
-  --color-clay: #c0603a;
-  --color-ochre: #c9931b;
-  --color-plum: #8b5cb8;
-  --color-moss: #7b8f4a;
-  --color-slateink: #10201a;
-  --color-good: #4e8d5b;
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --container-shell: 1480px;
+  --color-canvas: #F2F4F8;
+  --color-surface: #FFFFFF;
+  --color-subtle: #F8FAFC;
+  --color-line: #DCE2EC;
+  --color-ink: #141B2D;
+  --color-masthead: #141B2D;
+  --color-muted: #5A6478;
+  --color-cobalt: #2B4CFF;
+  --color-cobalt-deep: #1F3AD6;
+  --color-cobalt-mist: #EEF2FF;
+  --color-coral: #E5484D;
+  --color-coral-deep: #B4232A;
+  --color-teal: #0E9F8A;
+  --color-teal-deep: #0B6E62;
+  --color-amber: #D97706;
+  --color-amber-deep: #92400E;
+  --color-violet: #9333EA;
+
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --container-shell: 90rem;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 @layer base {
   :root {
-    color: #22201b;
-    background: #efeae0;
+    color: #141B2D;
+    background: #F2F4F8;
+    font-family: var(--font-sans);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
   }
 
   html {
     min-width: 320px;
     min-height: 100%;
-    background: #efeae0;
+    background: #F2F4F8;
   }
 
   body {
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
+    overflow-x: clip;
+  }
+
+  #root {
+    min-width: 0;
+    max-width: 100%;
   }
 
   button,
@@ -52,7 +64,7 @@
   }
 
   button:not(:disabled),
-  select {
+  select:not(:disabled) {
     cursor: pointer;
   }
 
@@ -61,43 +73,28 @@
   }
 
   ::selection {
-    color: #22201b;
-    background: #e3ebe6;
+    color: #FFFFFF;
+    background: #2B4CFF;
   }
 
   :focus-visible {
-    outline: 2px solid #3e6b5a !important;
-    outline-offset: 3px;
+    outline: 2px solid #2B4CFF !important;
+    outline-offset: 2px !important;
   }
 
-  input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible {
-    outline-offset: 2px;
+  .masthead-band :focus-visible {
+    outline-color: #9DB0FF !important;
+  }
+
+  input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
   }
 }
 
-.board-scroll,
 .modal-scroll {
-  scrollbar-color: #e2dcce transparent;
+  scrollbar-color: #CBD5E1 transparent;
   scrollbar-width: thin;
-}
-
-.board-scroll::-webkit-scrollbar,
-.modal-scroll::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-.board-scroll::-webkit-scrollbar-track,
-.modal-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.board-scroll::-webkit-scrollbar-thumb,
-.modal-scroll::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: #e2dcce;
 }
 
 .drag-handle {
@@ -106,30 +103,31 @@
   -webkit-user-select: none;
 }
 
-.group:hover .drag-handle {
-  opacity: 1;
-}
-
 .check-text {
   text-decoration-color: transparent;
-  transition: color 180ms var(--ease-out), text-decoration-color 180ms var(--ease-out);
+  transition: color 160ms var(--ease-out), text-decoration-color 160ms var(--ease-out);
 }
 
 .check-text.line-through {
   text-decoration-color: currentColor;
 }
 
+.progress-fill {
+  transition: width 320ms var(--ease-out);
+}
+
 .animate-placeholder {
-  animation: placeholder-in 160ms var(--ease-out) both;
+  animation: placeholder-in 150ms var(--ease-out);
 }
 
 .toast-progress {
+  transform-origin: left center;
   animation: toast-progress 3s linear forwards;
 }
 
 @keyframes placeholder-in {
   from {
-    opacity: 0;
+    opacity: 0.35;
   }
   to {
     opacity: 1;
@@ -138,16 +136,10 @@
 
 @keyframes toast-progress {
   from {
-    width: 100%;
+    transform: scaleX(1);
   }
   to {
-    width: 0%;
-  }
-}
-
-@media (pointer: coarse) {
-  .drag-handle {
-    opacity: 1;
+    transform: scaleX(0);
   }
 }
 
@@ -159,5 +151,14 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .animate-placeholder,
+  .toast-progress {
+    animation: none !important;
+  }
+
+  .progress-fill {
+    transition: none !important;
   }
 }

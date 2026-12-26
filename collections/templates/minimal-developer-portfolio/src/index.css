@@ -3,36 +3,52 @@
 /* Class-based dark mode: the theme store toggles `.dark` on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* One token, two values: light defaults, dark overrides. The theme swap
-   animates through these custom properties (220ms on body). */
+/* Terracotta + olive on warm mineral stone (light) and deep charcoal-olive (dark).
+   Components reference semantic tokens (bg-canvas, text-ink, border-line, ...). */
 :root {
-  --c-page: #fbfaf7; /* paper light */
-  --c-ink: #17181a;
-  --c-soft: #55575c;
-  --c-rule: #e8e6e0;
-  --c-faint: #f1efea;
+  --c-bg: #f3efe7;
+  --c-surface: #faf8f3;
+  --c-tint: #eae5da;
+  --c-ink: #1d211e;
+  --c-muted: #5b615a;
+  --c-line: #d8d2c5;
+  --c-accent: #b84a28;
+  --c-accent-hover: #983a1d;
+  --c-on-accent: #ffffff;
+  --c-olive: #4e6e53;
 }
 
 .dark {
-  --c-page: #121212; /* surface dark — the primary design */
-  --c-ink: #f1efea;
-  --c-soft: #a8a9ad;
-  --c-rule: #2a2a2d;
-  --c-faint: #1e1e20;
+  --c-bg: #161917;
+  --c-surface: #1f2420;
+  --c-tint: #283029;
+  --c-ink: #ede9df;
+  --c-muted: #a5aba2;
+  --c-line: #363d36;
+  --c-accent: #e56b44;
+  --c-accent-hover: #ee7d58;
+  --c-on-accent: #1d211e;
+  --c-olive: #8db28f;
 }
 
 @theme inline {
-  --color-page: var(--c-page);
+  --color-canvas: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-tint: var(--c-tint);
   --color-ink: var(--c-ink);
-  --color-soft: var(--c-soft);
-  --color-rule: var(--c-rule);
-  --color-faint: var(--c-faint);
-  --color-accent: #e8590c;
-  --color-accent-deep: #c74a08;
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-on-accent: var(--c-on-accent);
+  --color-olive: var(--c-olive);
+}
 
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
-  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
-
+@theme {
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Onest Variable', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
   --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
@@ -40,13 +56,13 @@
   html {
     scroll-behavior: smooth;
     /* keep anchored sections clear of the sticky header */
-    scroll-padding-top: 80px;
+    scroll-padding-top: 96px;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     margin: 0;
-    background-color: var(--c-page);
+    background-color: var(--c-bg);
     color: var(--c-ink);
     font-family: var(--font-sans);
     font-size: 15.5px;
@@ -59,11 +75,12 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+    background: color-mix(in oklab, var(--c-accent) 22%, transparent);
+    color: var(--c-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--c-accent);
     outline-offset: 3px;
   }
 
@@ -103,52 +120,18 @@
     content: '';
     position: absolute;
     left: 0;
-    bottom: -2px;
+    bottom: -3px;
     width: 100%;
     height: 1px;
-    background: var(--color-accent);
+    background: var(--c-accent);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 220ms var(--ease-out-soft);
+    transition: transform 200ms var(--ease-out-soft);
   }
 
   .link-draw:hover::after,
   .link-draw:focus-visible::after {
     transform: scaleX(1);
-  }
-
-  /* the mono caret after the role line blinks on a 1.2s step loop */
-  @keyframes caret-blink {
-    0%,
-    49% {
-      opacity: 1;
-    }
-    50%,
-    100% {
-      opacity: 0;
-    }
-  }
-
-  .caret {
-    animation: caret-blink 1.2s steps(1) infinite;
-  }
-
-  /* repo language dots pulse once while the card is hovered */
-  @keyframes dot-pulse {
-    0% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.15);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-
-  .repo-card:hover .lang-dot,
-  .repo-card:focus-visible .lang-dot {
-    animation: dot-pulse 800ms var(--ease-out-soft) 1;
   }
 }
 
@@ -157,14 +140,11 @@
     scroll-behavior: auto;
   }
 
-  body,
-  .link-draw::after {
-    transition: none;
-  }
-
-  .caret,
-  .repo-card:hover .lang-dot,
-  .repo-card:focus-visible .lang-dot {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

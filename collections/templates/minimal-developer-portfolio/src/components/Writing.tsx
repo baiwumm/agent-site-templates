@@ -1,38 +1,44 @@
-import type { Post } from '../content'
 import { writing } from '../content'
 import { Reveal } from './Reveal'
 import { SectionLabel } from './SectionLabel'
 
-function PostRow({ post, index }: { post: Post; index: number }) {
-  return (
-    <Reveal delay={index * 0.04}>
-      <a href={post.href} className="grid grid-cols-[1fr_auto] gap-x-6 py-7">
-        <div>
-          <h3 className="text-[17px] leading-snug font-medium text-ink">
-            <span className="link-draw">{post.title}</span>
-          </h3>
-          <p className="mt-1.5 text-[14.5px] leading-[1.7] text-soft">
-            {post.description}
-          </p>
-        </div>
-        <span className="mt-1 font-mono text-[12px] whitespace-nowrap text-soft">
-          {post.readTime}
-        </span>
-      </a>
-    </Reveal>
-  )
-}
-
-/** Three writing entries, no dates — title, one-liner, read time. */
+/** Right half of the paired grid: numbered editorial reading index. */
 export function Writing() {
   return (
-    <section id={writing.id} className="mt-16 scroll-mt-20">
-      <SectionLabel>{writing.label}</SectionLabel>
-      <div className="mt-2 divide-y divide-rule">
+    <section id={writing.id} aria-labelledby="writing-heading" className="min-w-0 scroll-mt-24">
+      <SectionLabel index={writing.index} label={writing.label} />
+      <h2 id="writing-heading" className="mt-5 font-serif text-3xl leading-tight text-ink sm:text-4xl">
+        {writing.heading}
+      </h2>
+
+      <ol className="mt-7 divide-y divide-line border-y border-line">
         {writing.items.map((post, index) => (
-          <PostRow key={post.title} post={post} index={index} />
+          <li key={post.title}>
+            <Reveal delay={index * 0.04}>
+              <a
+                href={post.href}
+                target="_blank"
+                rel="noreferrer"
+                className="group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-5 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:gap-x-5 sm:py-6"
+              >
+                <span className="font-mono text-lg leading-7 font-medium text-accent sm:text-xl" aria-hidden="true">
+                  0{index + 1}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl leading-snug text-ink transition-colors duration-200 group-hover:text-accent sm:text-2xl">
+                    {post.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-[1.65] text-muted">{post.description}</p>
+                </div>
+                <span className="col-start-2 font-mono text-xs whitespace-nowrap text-muted transition-colors duration-200 group-hover:text-accent sm:col-start-3 sm:justify-self-end sm:pt-1.5">
+                  <span aria-hidden="true">{post.readTime} ↗</span>
+                  <span className="sr-only">{post.readTime} read (opens in a new tab)</span>
+                </span>
+              </a>
+            </Reveal>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   )
 }

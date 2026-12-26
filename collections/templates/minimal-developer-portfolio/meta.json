@@ -2,22 +2,23 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "minimal-developer-portfolio",
-  "title": "Minimal Developer Portfolio",
-  "description": "A genuinely minimal one-page developer portfolio: intro with a blinking caret, four project rows, a night-desk illustration, three writing entries, open-source repo cards, a now line, and a persistent light/dark toggle.",
-    "i18n": {
-      "zh": {
-        "title": "极简开发者作品集主页",
-        "description": "真正克制的单页开发者作品集：闪烁光标引导的自我介绍、四个项目行、夜间书桌插画、三篇写作索引、开源仓库卡片、近况栏与记忆亮暗主题的开关。"
-      }
-    },
+  "title": "rowanmercer — Full-Stack Developer Portfolio",
+  "description": "Editorial portfolio with an asymmetric hero, framed avatar identity plate and currently card, interactive master-detail work showcase with custom SVG diagrams, paired open-source and notes indexes, and persistent light/dark theme.",
+  "i18n": {
+    "zh": {
+      "title": "rowanmercer 全栈开发者作品集",
+      "description": "虚构开发者 rowanmercer 的编辑风单页作品集：非对称简介与原创 SVG 身份铭牌、可切换的主从式精选项目详情与架构示意图、开源与笔记双栏索引、持久化亮暗主题切换。"
+    }
+  },
   "category": "portfolio",
-  "style": "minimal",
+  "style": "editorial",
   "tags": [
     "portfolio",
-    "minimal",
-    "monospace",
-    "dark",
-    "light"
+    "developer",
+    "editorial",
+    "interactive",
+    "dark-mode",
+    "react"
   ],
   "createdAt": "2026-12-21",
   "stack": [
@@ -31,8 +32,7 @@
     "ZCode:GLM-5.3-Flash"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/minimal-developer-portfolio"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

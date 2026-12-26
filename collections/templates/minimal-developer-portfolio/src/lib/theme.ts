@@ -1,6 +1,6 @@
 export type Theme = 'light' | 'dark'
 
-const STORAGE_KEY = 'theme'
+const STORAGE_KEY = 'rowanmercer:theme'
 
 /** Stored choice wins; first visit follows the system preference. */
 export function getTheme(): Theme {
@@ -8,7 +8,7 @@ export function getTheme(): Theme {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored === 'light' || stored === 'dark') return stored
   } catch {
-    /* private mode: fall through to the media query */
+    /* private mode or blocked storage: fall through to the media query */
   }
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
@@ -17,13 +17,13 @@ export function getTheme(): Theme {
 export function applyTheme(theme: Theme): void {
   document.documentElement.classList.toggle('dark', theme === 'dark')
   const meta = document.getElementById('theme-meta')
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#121212' : '#FBFAF7')
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#161917' : '#F3EFE7')
 }
 
 export function persistTheme(theme: Theme): void {
   try {
     localStorage.setItem(STORAGE_KEY, theme)
   } catch {
-    /* nothing to persist in private mode; the choice lives for this page view */
+    /* nothing to persist when storage is blocked; keep the in-page choice */
   }
 }

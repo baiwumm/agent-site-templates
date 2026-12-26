@@ -3,9 +3,7 @@ import type { ReactNode } from 'react'
 
 const EASE_OUT: [number, number, number, number] = [0.22, 0.61, 0.36, 1]
 
-/** Scroll-reveal wrapper: rows settle 8px upward over 400ms at 20% visibility,
-    once. Siblings stagger by passing delay = index * 0.04. Reduced motion
-    renders at rest. */
+/** Gentle rise-in on scroll; renders a plain visible div under reduced motion. */
 export function Reveal({
   children,
   delay = 0,
@@ -24,10 +22,10 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.4, ease: EASE_OUT, delay }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.45, ease: EASE_OUT, delay }}
     >
       {children}
     </motion.div>

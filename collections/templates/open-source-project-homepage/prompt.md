@@ -1,124 +1,206 @@
-# Build brief — open-source project homepage
+# Build brief — veil-toggle landing page (Mask Theater)
 
-> **Where this brief comes from.** The first draft of this template was generated with a coding
-> agent from a prompt copied from a commercial template gallery. That prompt is **not** part of this
-> repository: its licence does not allow redistribution, and the repository's
-> [licensing policy](../../../docs/licensing.md) forbids committing it. The text below was written
-> afterwards, in this repository's own words, from the finished implementation, so another agent can
-> rebuild the template without the third-party prompt. The build history is recorded in `README.md`.
+## Goal
 
-## What to build
+Build a single-page, blueprint-light developer-tool landing page for a fictional MIT-licensed library named **veil-toggle** (`npm i veil-toggle`). The library animates light/dark theme switching through fifteen View Transition masks that reveal the incoming theme over the one already on screen instead of performing an instant hard flip.
 
-A one-page homepage for a small open-source library that answers "what is this?" and "how do I try
-it?" on the first screen, then lets a visitor check the proof, the people, the docs, the funding and
-the release history without leaving the page. No sign-up flow, no carousel, no video, no second page.
+The page must feel like a modern technical studio blueprint: crisp architectural grid lines, cool porcelain canvas, white surfaces with hairline borders, electric cobalt primary actions, cyan accents and deep indigo console cards for interactive previews and code. It must be entirely self-contained, static-hostable and free of backend services, analytics and runtime requests to third-party servers.
 
-The demo is filled with a fictional sample library (`veil-toggle`, `npm i veil-toggle`) so the page
-is internally consistent without pointing at any real author's package, repository or docs site.
-Its API shape is a View Transition theme-switch mask library: imports from `'veil-toggle/react'`,
-`'veil-toggle/vue'`, `'veil-toggle/svelte'`, `'veil-toggle/nuxt'` exporting `useThemeAnimation` or
-`createThemeAnimation` (Svelte action) plus `ThemeAnimationType` (`RIPPLE`, `CIRCLE`); five code tabs
-(React, Vue, Svelte, Nuxt, Next.js) show a button toggle with 750ms duration and typed output comments.
-Centralise URLs in `src/lib/brand.ts` and point `repoUrl` / `npmUrl` to `https://example.com`,
-`issuesUrl` to `https://example.org` and `docsUrl` to `https://example.net` (IANA-reserved root URLs
-only — subpaths on these hosts return 404). All eight maintainers are fictional (first entry
-`{ initials: 'AR', name: 'Alex Rowan', role: 'creator, keeps the masks honest' }`, followed by seven
-other invented names/roles) and the note above them reads "All eight maintainers are fictional
-placeholders — swap them in src/content.ts.". Star counts and weekly downloads are labelled `(sample)`.
+## Package identity, API and links
 
-## Reader and tone
+- Package identity: package name `veil-toggle`, `brandSlug = 'veil-toggle'`, `pkg = 'veil-toggle'`, static install command `npm i veil-toggle`, header/footer version `v0.8.0` (matching the `v0.8.0` changelog entry).
+- Library domain and API names:
+  - Animated theme switching via View Transition masks over the old theme rather than an instant flip.
+  - Core options: `animationType` (`ThemeAnimationType.<CONSTANT>`), `duration` (default `750` ms), `reverse: 'auto'`.
+  - Hook/composable name `useThemeAnimation` for React, Vue and Next.js; Svelte primitive is the action `themeAnimation`; Nuxt provides `module + composable` (module registration plus composable auto-import).
+  - Controlled mode: consumers pass `isDark` and `onChange` so veil-toggle animates only the transition and never owns or persists theme state.
+  - Progressive enhancement: fall back to an instant theme switch when `document.startViewTransition` is unavailable or `prefers-reduced-motion: reduce` is set.
+- Import paths used in adapter table and code samples: `veil-toggle/react`, `veil-toggle/vue`, `veil-toggle/svelte`, `veil-toggle/nuxt`, `veil-toggle/next`.
+- All external URLs use exact IANA reserved root domains `https://example.com`, `https://example.org`, `https://example.net` or `mailto:` addresses. Centralise them in `src/lib/brand.ts` as exact root strings only:
+  - `repoUrl = 'https://example.com'` and `npmUrl = 'https://example.com'`
+  - `issuesUrl = 'https://example.org'` and `firstIssuesUrl = 'https://example.org'`
+  - `docsUrl = 'https://example.net'`
+  - Never append path segments, query strings or fragments to these URLs. External links open in a new tab with `target="_blank" rel="noreferrer"`.
+- Clearly present `veil-toggle` in docs/footer copy as a fictional sample package: figures and dates are static sample values.
 
-Frontend developers who already know their framework and read code before marketing prose. Every
-claim should be checkable; avoid superlatives. Copy is data, not markup.
+## Stack, assets and fonts
 
-## Content model
+- React 19 + TypeScript + Vite with `base: './'` in `vite.config.ts`, output to `dist/`.
+- Tailwind CSS v4 (`@tailwindcss/vite`) with theme tokens declared in `@theme` in `src/index.css`.
+- `motion` (`motion/react`) genuinely used for UI motion (for example a reusable `Reveal` scroll-in component with `useReducedMotion` support).
+- `lucide-react` for interface icons (Copy, Check, Sun, Moon, Play) plus original hand-drawn SVG artwork (brand glyph, favicon, 15 mask thumbnails, mock UI geometry and simplified monochrome framework marks).
+- Fonts self-hosted locally via Fontsource npm packages:
+  - `@fontsource-variable/public-sans` → CSS family `'Public Sans Variable'` (weights 100–900) for `--font-sans` and `--font-display`.
+  - `@fontsource/space-mono` `400.css` and `700.css` → CSS family `'Space Mono'` for `--font-mono`.
+  - No web-font CDN links and zero external font requests at runtime.
+- `index.html` links its icon with `href="./favicon.svg"` and includes a descriptive `<title>`, meta description and `theme-color` (`#F4F6FB`). After build, `dist/index.html` references `./assets/...` bundles and `./favicon.svg`, and `dist/favicon.svg` exists.
+- `public/favicon.svg` is an original cobalt/indigo aperture overlap mark on a deep indigo rounded square.
 
-Every string lives in one typed file (`src/content.ts`) so the page can be pointed at another
-project without touching a component:
+## Visual tokens
 
-| Slot | Contents |
-| --- | --- |
-| `site` | name, tagline, one-line description, version, star count, licence, repository / docs / npm URLs |
-| `nav` | up to six in-page anchors |
-| `hero` | eyebrow, a title that can break across two lines, 2–3 sentence pitch, install command, two CTAs, a support caption (module format, Node range, dependency count, browser floor) |
-| `codePanel` | one sample per adapter (React, Vue, Svelte, Nuxt, Next.js) as tokenised lines, an output comment that types in, and three short check points |
-| `features` | six cards, each a claim plus the reason it holds |
-| `counters` | four figures with a caption; sample values say so |
-| `humans` | up to eight maintainers (initials, name, role) and one good-first-issue link |
-| `docs` | a five-row contents list with reading times |
-| `sponsors` | three tiers with a price and a perk |
-| `changelog` | three semver summaries, newest first, no dates |
-| `footer` | licence line, three community links, a note, a credit link |
+Declare clean `@theme` colour and font tokens (use semantic utility names built from them in JSX):
 
-## Page, top to bottom
+- Cool porcelain background: `#F4F6FB`
+- White card surfaces: `#FFFFFF`
+- Deep indigo-ink text: `#161B2E`
+- Muted text: `#55607A`
+- Hairline rules/borders: `#DCE2F0`
+- Electric cobalt primary: `#3B5BFF` (hover `#2A46E0`; light tint fills via slash opacity `bg-cobalt/10`)
+- Brand indigo: `#2D3580`
+- Cyan accent: `#0891B2` on light surfaces, bright cyan `#67E8F9` on dark console surfaces
+- Teal patch/success accent: `#0D9488`
+- Dark console background: `#131829` (deeper inner surface `#0E1322`, console hairline `#263052`)
+- Dark console text: `#E8ECF7` (muted console text around `#9AA6C7`)
 
-1. **Header** — sticky, 64px tall: a bracket glyph, the wordmark, the anchors, a star chip and one
-   primary button. Below 820px the anchors collapse into a menu button and a stacked panel that
-   closes on `Esc`; below 1024px the star chip hides so the actions keep their room.
-2. **Hero** — a centred column of at most 760px: eyebrow, oversized mono title, pitch, an
-   install strip, two buttons and the support caption.
-3. **Code sample** — an 820px window with traffic-light dots and a file title; five framework tabs,
-   each with a small drawn mark; a syntax-coloured sample; one typed output comment. Three check
-   points sit under the window, aligned to its left edge.
-4. **Features** — an eyebrow, one heading, a 3×2 grid of white cards with drawn icons.
-5. **Counters** — a full-width band between hairlines, four cells split by vertical rules.
-6. **Maintainers** — a wash background, a row of initials avatars, then one bordered card linking to
-   good-first issues.
-7. **Docs and sponsors** — two equal cards side by side: a contents mock and three sponsorship tiers.
-8. **Changelog** — a centred 720px column with three expandable entries.
-9. **Footer** — a three-part row (wordmark and licence, glyph links, star note) over a mono credit line.
+Avoid the warm cream / terminal-green palette entirely. Use cool porcelain, indigo, cobalt and cyan.
 
-## Visual direction
+## Page skeleton and sections
 
-- Palette: paper `#FAF8F2` for the page, wash `#F1EEE4` for alternating bands, white cards, ink
-  `#1F2421`, a muted slate-green `#5D6B60` for secondary text, hairline rules `#E2DDD0`, terminal
-  green `#2F9E44` (deep `#237A34`) for state and structure, amber `#D9822B` only for small accents.
-- Type: JetBrains Mono 700 for headings, numbers and labels; Overpass 400/600 for body and pitch.
-  Self-host both through Fontsource, latin subsets.
-- Rhythm: eyebrows at 11px uppercase with wide tracking and a 5px green square in front; H1 at
-  `clamp(40px, 6vw, 72px)`; body at 15.5px/1.7 with a 62ch measure; captions at 12px mono.
-- Cards: white, 1px rule, 8px radius, 28px padding. Pills are fully rounded.
-- Green marks state and structure (prompt, active tab, link, success); it never fills a large area.
-  No gradients, no glass, no dark mode; the only shadows sit under the sticky header and the
-  install strip.
+Use `<a className="skip-link" href="#main">Skip to content</a>` (visible on focus, offscreen otherwise) and `<main id="main">`. Wrap content in a centred `mx-auto max-w-7xl px-4 sm:px-6 lg:px-8` container.
 
-## Motion
+### 1. Sticky header (`Header.tsx`, `id="top"`)
 
-| Element | Behaviour |
-| --- | --- |
-| Section reveals | fade and rise 10px over 450ms, once at 15% visibility, 50ms stagger between siblings |
-| Install strip | `$` appears first, the command fades in 200ms later, the caret blinks until copied |
-| Copy button | switches to `copied ✓` for 1.4s |
-| Framework tabs | a 2px green underline slides between tabs in 220ms; arrow keys move between tabs |
-| Code output | types in over 500ms after each tab change |
-| Feature hover | card lifts 2px, border darkens, the icon redraws via `stroke-dashoffset` |
-| Counters | count from 0 once on entry over 600ms |
-| Maintainers | 40ms stagger; hover/focus adds a green ring and a tooltip with name and role |
-| Docs rule | advances one row every 6s, pauses on hover/focus |
-| Changelog | `height: auto` accordion over 240ms; `+` rotates to `×`; `aria-expanded` updates |
+- Sticky top with white/95 background (`bg-white/95`), backdrop blur and bottom hairline border.
+- Left brand link (`href="#top"`): custom `BrandGlyph` (two overlapping circles — one indigo `#2D3580`, one cobalt `#3B5BFF`, cyan `#67E8F9` intersection lens using an SVG `clipPath` with a `useId`-based unique id), bold sans wordmark `veil-toggle`, and mono version pill `v0.8.0`.
+- Center nav (`hidden md:flex`) with five anchor links:
+  - `Theater` → `#theater`
+  - `Masks` → `#masks`
+  - `Adapters` → `#adapters`
+  - `Maintainers` → `#maintainers`
+  - `Releases` → `#releases`
+- Right CTA always visible: `Docs ↗` link to `docsUrl` (`https://example.net`) with `target="_blank" rel="noreferrer"` on cobalt fill. All five anchor target IDs exist on real `<section>` elements, and the header fits within 390px width without overflow.
 
-`prefers-reduced-motion: reduce` turns typing, count-up, looping, staggers and transitions off;
-the page must read and behave identically without them.
+### 2. Hero / Mask Theater (`#theater`)
 
-## Constraints
+Two-column split on desktop (`grid lg:grid-cols-12`, left `lg:col-span-5`, right `lg:col-span-7`, gap `gap-10 lg:gap-12`), with a subtle blueprint grid background.
 
-- Single page, static build, no router, no backend, no analytics, no API keys, no tracking.
-- React 19 + TypeScript + Vite + Tailwind CSS 4 + Motion; `lucide-react` for interface icons,
-  hand-drawn SVG for brand and framework marks. No official brand files.
-- Client-rendered by design: content needs JavaScript, there is no SSR.
-- The demo is served from `/<type>/<slug>/` on the gallery host, so Vite uses `base: './'` and every
-  local asset path is relative.
-- Assets are original or permissively licensed; nothing is copied from a reference site.
-- `npm run validate` and `npm run build` must pass at the repository root.
+Left dossier:
+- Badge row: `MIT` pill (`bg-cobalt/10` background, cobalt text, mono), mono chip `0 dependencies`, mono chip `v0.8.0`.
+- Compact multi-word `<h1>`: `Turn the lights. Keep the frame.` (cobalt period) with natural line breaking and classes along the lines of `font-sans text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-tight leading-[1.08]` — a single flowing statement, not stacked package-name blocks.
+- Fresh pitch paragraph (2–3 sentences) covering the fifteen masks (circle, ripple, blinds, curtain, clock sweep, polygon and nine more), View Transition mask reveals over the previous theme, support across React / Vue / Svelte / Nuxt / Next.js and controlled mode leaving `isDark` state ownership with the user.
+- Static copyable install command bar (`InstallCommand.tsx` using `CopyButton`):
+  - Rounded-xl dark bar `bg-console` (`#131829`) with a small cyan `npm` label in mono, static command text `npm i veil-toggle` in Space Mono light text and a `Copy` button on the right.
+  - `CopyButton` writes the exact text via `await navigator.clipboard.writeText(text)` inside `try/catch` (with a textarea fallback inside its own `try/catch`) and immediately switches its label to `Copied` with a check icon for ~1.8 seconds, exposed via `aria-live="polite"`. Clear the reset timer on unmount and before re-arming on re-click so rapid clicks never reset `Copied` early. Labels switch directly without character-by-character effects.
+  - Small mono caption below: `ESM · TypeScript types included · View Transitions API (graceful instant fallback)`.
+- Two CTA links: cobalt filled `Read the docs ↗` (`href={docsUrl}`, new tab) and bordered white `Explore all 15 masks` (`href="#masks"`).
 
-## Acceptance checks
+Right column — interactive Mask Theater (`MaskTheater.tsx`):
+- Self-contained dark console card (`bg-console`, rounded-2xl, hairline border, soft shadow):
+  - Header bar: three muted indigo window dots, mono title `live mask preview · sandboxed card`, right live state pill showing `Light` or `Dark` (with `aria-live="polite"`).
+  - Mock application viewport (`overflow-hidden`, fixed responsive height such as `h-56 sm:h-64`): a stylised workspace/analytics card rendered in light or dark theme via local state classes, containing a narrow sidebar with bars, a `Theme rollout` mini heading with paragraph skeleton bars, an in-card theme toggle button (sun/moon icon + sliding knob), two metric blocks (`Masks` `15`, `Adapters` `5`) with progress tracks and a 7-bar mini bar chart.
+  - Theme transitions are simulated inside ONLY this viewport: clicking the in-card switch (`aria-label="Toggle mock card theme"`) or `Run transition` (`aria-label="Run selected mask transition"`) sets `nextTheme` to the opposite of the current visual theme, increments a `runId` counter and mounts an absolutely positioned overlay (`pointer-events-none`, `aria-hidden="true"`, `key={runId}`) rendering the new theme UI revealed through a CSS animation matching the selected mask (~650 ms via `@keyframes` `clip-path`, slice `clip-path` animations or conic-gradient mask for clock sweep). Implement distinct deterministic animations for all 15 masks (circle expansion, stepped ripple rings, 6 vertical blind slats, centre-out curtain, clockwise conic sweep, hexagon polygon, diagonal wedge, 8-sided iris, 4×4 checker tiles opening from centres, rotating/scaling cross, bottom-left wave arc, spinning star burst, hourglass waist morph, 5-row staircase slide-in reveal, diamond lattice expansion).
+  - Overlay cleanup: commit `mockTheme = nextTheme` and clear overlay state on animation end (for single-layer masks) and via a cleaned-up `setTimeout` safety timer (~`durationMs + 25` ms) so rapid clicks restart cleanly without stuck layers and unmount always clears timers. Track the latest animation in a ref so rapid triggers compute the next target from the in-flight visual theme.
+  - Reduced motion: read `window.matchMedia('(prefers-reduced-motion: reduce)')` reactively (`useSyncExternalStore`); when enabled, toggle `mockTheme` immediately with NO overlay rendered at all. Add a CSS reduced-motion block that keeps `.reveal` at `opacity: 1` and disables smooth scroll and mask overlay animations.
+  - Below viewport: 6 quick selector chips `Circle`, `Ripple`, `Blinds`, `Curtain`, `Clock`, `Polygon` (keys `CIRCLE`, `RIPPLE`, `BLINDS`, `CURTAIN`, `CLOCK_SWEEP`, `POLYGON`) with `aria-pressed` and cobalt fill/ring on the active chip, plus the `Run transition` button. Selected mask key state lives in `Home.tsx` and is passed to both theater and atlas.
+  - Bottom mono readout bar updating live with the selected mask: `ThemeAnimationType.{MASK_KEY} · 750 ms · reverse: 'auto'`.
 
-- Every header and footer anchor resolves to a visible section.
-- 320px wide with no horizontal scrolling; the header stays 64px tall.
-- Interactive targets are at least 24px; body text meets WCAG AA contrast.
-- Copy works over plain HTTP and shows the copied state.
-- Tabs work with arrow keys and announce the selected tab.
-- The changelog is keyboard operable and reports `aria-expanded`.
-- Reduced motion leaves nothing invisible or half-typed.
-- No console errors; fonts load without a visible layout shift.
-- `preview.webp` is a 1440×900 screenshot of this build, under 1 MB.
+### 3. Mask Atlas (`#masks`, `MaskAtlas.tsx`)
+
+- Mono eyebrow `01 · MASK CATALOGUE`, heading `Fifteen shapes, one API.`, subline `Pick a tile to load it into the live theater above.`
+- Filter pill row with `aria-pressed` buttons: `All (15)` plus family filters `Geometric`, `Radial` and `Mechanical`, filtering `familyFilter` state immediately.
+- Exact 15 masks with uppercase snake-case `ThemeAnimationType` keys, human names and family membership:
+
+  | Key (`ThemeAnimationType.*`) | Name | Family |
+  | --- | --- | --- |
+  | `CIRCLE` | `Circle` | `Radial` |
+  | `RIPPLE` | `Ripple` | `Radial` |
+  | `BLINDS` | `Blinds` | `Mechanical` |
+  | `CURTAIN` | `Curtain` | `Mechanical` |
+  | `CLOCK_SWEEP` | `Clock` | `Mechanical` |
+  | `POLYGON` | `Polygon` | `Geometric` |
+  | `DIAGONAL` | `Diagonal` | `Geometric` |
+  | `IRIS` | `Iris` | `Radial` |
+  | `CHECKER` | `Checker` | `Geometric` |
+  | `CROSS` | `Cross` | `Geometric` |
+  | `WAVE` | `Wave` | `Radial` |
+  | `BURST` | `Burst` | `Radial` |
+  | `HOURGLASS` | `Hourglass` | `Mechanical` |
+  | `STAIRCASE` | `Staircase` | `Mechanical` |
+  | `LATTICE` | `Lattice` | `Radial` |
+
+- Responsive grid `grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4`: each tile is a `<button type="button" aria-pressed={selected}>` with a distinct original inline SVG geometric thumbnail for that mask, human mask name, mono constant key and a `Load in theater` label visible on active and on hover/focus. Active tile has a cobalt border/ring.
+- Clicking a tile sets the lifted `selectedKey` and smoothly scrolls to the theater via `document.getElementById('theater')?.scrollIntoView({ behavior: prefersReducedMotionNow() ? 'auto' : 'smooth' })` guarded in `try/catch`.
+
+### 4. Adapter Matrix and Code Lab (`#adapters`)
+
+Two-column layout (`lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]` or `lg:grid-cols-12` equivalent, with `min-w-0` on grid items so content never forces grid tracks wider than the viewport):
+
+Left — `AdapterMatrix.tsx`:
+- Semantic `<table>` inside `overflow-x-auto max-w-full` wrapper with columns `Framework`, `Import`, `Primitive`, `Controlled` and 5 exact rows:
+  - React | `veil-toggle/react` | `useThemeAnimation` | `Yes` (check icon + text)
+  - Vue | `veil-toggle/vue` | `useThemeAnimation` | `Yes`
+  - Svelte | `veil-toggle/svelte` | `themeAnimation` | `Yes`
+  - Nuxt | `veil-toggle/nuxt` | `module + composable` | `Yes`
+  - Next.js | `veil-toggle/next` | `useThemeAnimation` | `Yes`
+- Mono note under table: `All adapters fall back to an instant theme switch when document.startViewTransition is unavailable.`
+- Small controlled-mode callout card explaining `isDark` and `onChange` integration with external theme managers.
+
+Right — `CodeLab.tsx`:
+- Dark console card (`bg-console text-mist rounded-xl`) driven by the external `useCodeTab` store (`src/store/codeTab.ts` using `useSyncExternalStore` for `react | vue | svelte | nuxt | next`).
+- Accessible tabs (`TabSwitch.tsx`) with `role="tablist"`, `role="tab"`, `aria-selected`, `aria-controls="code-sample"`, roving `tabIndex` and ArrowLeft/ArrowRight/Home/End keyboard navigation; matching `<div id="code-sample" role="tabpanel" aria-labelledby={`tab-${lang}`}>` panel.
+- Syntax-coloured snippets stored in `src/content.ts` as `CodeLine` / `Token` arrays using `TokenKind` values `'kw' | 'str' | 'fn' | 'num' | 'com' | 'pln'` rendered by `CodeLine.tsx` into static `<span className="tok-...">` elements. Each sample imports from its matching subpath (`veil-toggle/react`, `veil-toggle/vue`, `veil-toggle/svelte`, `veil-toggle/nuxt`, `veil-toggle/next` respectively) and uses `useThemeAnimation` (or `themeAnimation` in Svelte) and `ThemeAnimationType`. The component renders complete highlighted lines immediately on load and on tab switch.
+- `Copy code` button on the right of the tab header copies the plain-text active snippet (each line's token texts joined, lines joined with `\n`) using `CopyButton` / `navigator.clipboard.writeText` in `try/catch` and displays `Copied` feedback.
+
+### 5. Maintainers and Docs (`#maintainers`)
+
+Clean two-column editorial pair (`lg:grid-cols-12`, left `lg:col-span-7`, right `lg:col-span-5`), text-only presentation:
+
+Left — `MaintainerTable.tsx`:
+- Semantic typographic table with hairline dividers and columns `Maintainer`, `Focus area`, `Availability / role`:
+  - `Alex Rowan` | `Core hook & controlled mode` | `Core maintainer`
+  - `Mina Okafor` | `Svelte & Nuxt adapters` | `Framework lead`
+  - `Theo Lindqvist` | `View Transition edge cases` | `Browser compat`
+  - `June Park` | `Docs, recipes & examples` | `Documentation`
+- Small mono handle links (`@alexrowan`, etc.) pointing to `issuesUrl` (`https://example.org` root) and clean pill text badges for roles.
+
+Right — `DocsPath.tsx`:
+- White bordered card with mono label `DOCUMENTATION MAP` and five numbered rows (each an `<a href={docsUrl} target="_blank" rel="noreferrer">` to `https://example.net`) showing index, fresh title, mono minutes badge and hover arrow `↗`:
+  - `01` `Quickstart & first mask` `4 min`
+  - `02` `Anatomy of the 15 masks` `6 min`
+  - `03` `Controlled mode & state ownership` `3 min`
+  - `04` `Adapters across five frameworks` `5 min`
+  - `05` `SSR fallbacks & reduced motion` `7 min`
+
+### 6. Releases Timeline (`#releases`, `ReleaseTimeline.tsx`)
+
+- Mono eyebrow `03 · RELEASES`, title `Changelog without the drama.`, `aria-pressed` filter pills `All` / `Minor` / `Patch` backed by `useState` and a visible count (`{shown} of 4 entries`).
+- Four entries with static date strings:
+  - `v0.8.0` (`minor`, `Feb 2027`) — `reverse: 'auto'` across all fifteen masks and interrupt-safe reveal cancellation.
+  - `v0.7.0` (`minor`, `Dec 2026`) — Nuxt auto-import module and patient controlled-mode sync (`isDark` / `onChange`).
+  - `v0.6.2` (`patch`, `Nov 2026`) — rapid-toggle cleanup so interrupted masks never stay half-open.
+  - `v0.6.1` (`patch`, `Oct 2026`) — SSR guard for `document.startViewTransition` and reduced-motion fallback.
+- Render every filtered entry directly in a vertical timeline (`border-l` hairline rail with left-positioned node dots: cobalt for `minor`, teal for `patch`), showing mono version badge, `Minor` / `Patch` kind pill, date tag, `<h3>` summary and `<p>` body (plain strings).
+- Closing mono line linking to `repoUrl` (`https://example.com` root): `Full release notes in repository ↗`.
+
+### 7. Footer (`Footer.tsx`)
+
+- Dark indigo footer (`bg-console text-mist`, `#131829` / `#E8ECF7`).
+- Top row: `BrandGlyph` + `veil-toggle` wordmark + tagline `Theme switching, choreographed.` and link row (`Repository` → `repoUrl`, `Issues` → `issuesUrl`, `Docs` → `docsUrl`, all IANA roots in new tabs).
+- Bottom hairline row: `MIT license · © The veil-toggle contributors · Fictional sample package` on the left and `Sample figures throughout` on the right.
+
+## Tailwind canonical utility rules
+
+- Use canonical numeric spacing utilities instead of integer-px arbitrary values: `w-px` or `w-0.5` (not `w-[1px]` or `w-[2px]`), `h-1` (not `h-[4px]`), `max-w-7xl` (not `max-w-[1240px]`), `p-0.5` (not `p-[2px]`), `top-2.5` (not `top-[10px]`).
+- Use slash opacity with integers (`bg-white/6`, `bg-cobalt/10`, not `/[0.06]`), numeric rotation/scale/z-index (`rotate-45`, `scale-98`, `z-50`, not `rotate-[45deg]` or `z-[50]`).
+- Reserve brackets for values without exact utilities: colours (`bg-[#...]`), font sizes (`text-[52px]`, `text-[11px]`), leading (`leading-[1.08]`), grid templates (`grid-cols-[1fr_1.15fr]`) and shadows (`shadow-[0_28px_64px_-36px_#161B2E59]` with underscores).
+
+## Accessibility and reduced motion
+
+- Skip link visible on focus targeting `#main`; keyboard-visible focus outlines (cobalt on light surfaces, bright cyan on `.console-surface` dark cards).
+- Proper semantic headings, tables with `scope` attributes, ARIA tabs pattern for the code lab, `aria-pressed` on toggle/filter chips and mask tiles, `aria-live="polite"` on copy feedback, theme state pill and filter counts.
+- Overlays in the theater are `pointer-events-none` and `aria-hidden="true"` with non-interactive controls so screen readers and clicks only reach the committed base card.
+- Under `prefers-reduced-motion: reduce`, theme changes in the theater switch immediately without an overlay, reveal elements are immediately opaque and scrolling is instant.
+
+## Acceptance criteria
+
+- [ ] `npm run build` in the item folder succeeds (`tsc --noEmit && vite build` exit 0); `dist/index.html` has non-empty `<title>` and meta description, `href="./favicon.svg"`, relative `./assets/` paths, and emitted `.woff2` files only for Public Sans Variable and Space Mono.
+- [ ] Tailwind canonical class scanner reports zero issues; no integer-px spacing brackets or decimal slash opacities.
+- [ ] At 1440px, 768px and 390px viewports there is zero page-level horizontal overflow and zero console errors or uncaught page errors.
+- [ ] All five section anchors `#theater`, `#masks`, `#adapters`, `#maintainers`, `#releases` plus `#main` and `#top` exist and header anchors resolve.
+- [ ] Mask Theater: clicking the in-card toggle or `Run transition` animates a mask overlay and settles on the opposite `mockTheme` (`Light` ↔ `Dark`) with overlay elements removed from the DOM after completion; rapid consecutive clicks also settle cleanly; under `prefers-reduced-motion: reduce` the theme switches immediately with no overlay mounted.
+- [ ] Theater quick chips and atlas tiles update the shared selected mask and the readout text `ThemeAnimationType.{KEY} · 750 ms · reverse: 'auto'`; clicking an atlas tile scrolls to `#theater`.
+- [ ] Atlas `All (15)` / `Geometric` / `Radial` / `Mechanical` filters show 15 / 4 / 6 / 5 tiles respectively and update `aria-pressed`.
+- [ ] Adapter code tabs switch snippets through `useCodeTab` with `aria-selected` updated and complete highlighted lines rendered immediately; importing paths match `veil-toggle/<framework>`.
+- [ ] Copy install button writes exact string `npm i veil-toggle` to the clipboard and shows `Copied`; `Copy code` button writes the exact active snippet plain text to the clipboard and shows `Copied`.
+- [ ] Release filters `All` / `Minor` / `Patch` show 4 / 2 / 2 entries with updated counts (`4 of 4 entries`, etc.) and `v0.8.0` is present in `All`.
+- [ ] Every external `href` in rendered DOM is an exact IANA root (`https://example.com`, `https://example.org`, `https://example.net`) or internal `#...` anchor; page makes zero external network requests on load or interaction.

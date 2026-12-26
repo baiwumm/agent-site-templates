@@ -2,22 +2,23 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "kanban-project-board-app",
-  "title": "Kettle Launch — Kanban Project Board",
-  "description": "A calm, paper-toned kanban project board for a small product launch, with pointer drag-and-drop, quick card editing, live filters, checklist progress and local persistence.",
-    "i18n": {
-      "zh": {
-        "title": "Kettle Launch 看板项目协作板",
-        "description": "米白纸感的小型产品发布看板，支持指针拖拽排序、快速编辑卡片、实时筛选、检查清单进度与本地持久化保存。"
-      }
-    },
+  "title": "Airwave Desk — Podcast Pipeline Kanban",
+  "description": "Five-stage podcast production kanban for Signal & Static, with pointer drag-and-drop, brief and checklist editing, label and crew filters, and local saving.",
+  "i18n": {
+    "zh": {
+      "title": "Airwave Desk 播客选题流水线看板",
+      "description": "播客选题从提案箱、调研邀约、录音棚、剪辑混音到排期的五阶段流水线看板，支持指针拖拽排序、卡片详情与清单编辑、标签与制作人筛选及本地自动保存。"
+    }
+  },
   "category": "dashboard",
-  "style": "tactile",
+  "style": "editorial",
   "tags": [
     "kanban",
-    "project-board",
+    "podcast",
+    "editorial",
     "drag-and-drop",
-    "tasks",
-    "light"
+    "project-board",
+    "localstorage"
   ],
   "createdAt": "2026-12-20",
   "stack": [
@@ -32,8 +33,7 @@
     "WorkBuddy:DeepSeek-V4.1-Flash"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/kanban-project-board-app"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

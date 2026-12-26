@@ -12,8 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.3.1",
-    "@fontsource/schibsted-grotesk": "^5.3.1",
+    "@fontsource-variable/onest": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",

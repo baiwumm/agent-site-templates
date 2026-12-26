@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  // The demo is served from /service-status-page on the site root,
+  // Served under /templates/service-status-page/ on the gallery site,
   // so every asset path must stay relative.
   base: './',
   plugins: [react(), tailwindcss()],

@@ -1,14 +1,18 @@
 export const meta = {
-  title: 'Kettle Launch — project board',
+  title: 'Airwave Desk — Podcast Pipeline Kanban',
   description:
-    'A calm, paper-toned kanban project board for a small kitchen-goods product launch — drag cards, edit details, filter and keep everything in this browser.',
+    'Five-stage podcast production kanban for Signal & Static, with pointer drag-and-drop, brief and checklist editing, label and crew filters, and local saving.',
 }
 
-export const BOARD = 'Kettle Launch'
-export const PROJECT = 'a small kitchen-goods product launch'
+export const BOARD = 'Signal & Static'
+export const STUDIO = 'Airwave Studio'
+export const SEASON = 'Season 04'
+export const PROJECT = 'the weekly narrative tech and culture podcast Signal & Static'
 
-export type ColumnId = 'backlog' | 'week' | 'progress' | 'done'
+export type ColumnId = 'pitch' | 'research' | 'recording' | 'edit' | 'scheduled'
 export type Due = 'today' | 'tomorrow' | 'in 3 days' | 'next week' | null
+
+export const COMPLETED_COLUMN_ID: ColumnId = 'scheduled'
 
 export interface CheckItem {
   text: string
@@ -31,6 +35,7 @@ export interface ColumnDefinition {
   id: ColumnId
   name: string
   color: string
+  hint: string
 }
 
 export interface ColumnState {
@@ -39,234 +44,359 @@ export interface ColumnState {
 }
 
 export const teammates = [
-  { initials: 'AR', name: 'Alina Rios', color: '#C0603A', textColor: '#FFFFFF' },
-  { initials: 'JT', name: 'Jonah Tan', color: '#C9931B', textColor: '#22201B' },
-  { initials: 'PV', name: 'Priya Verma', color: '#8B5CB8', textColor: '#FFFFFF' },
-  { initials: 'MB', name: 'Marcus Brand', color: '#7B8F4A', textColor: '#22201B' },
+  { initials: 'MC', name: 'Maya Chen', color: '#2B4CFF', textColor: '#FFFFFF' },
+  { initials: 'TL', name: 'Tomas Lind', color: '#0E9F8A', textColor: '#FFFFFF' },
+  { initials: 'BO', name: 'Bea Okafor', color: '#D97706', textColor: '#1A1205' },
+  { initials: 'RO', name: 'Rafa Ortiz', color: '#9333EA', textColor: '#FFFFFF' },
 ] as const
 
 export const labels = [
-  { id: 'design', name: 'design', color: '#C0603A' },
-  { id: 'copy', name: 'copy', color: '#C9931B' },
-  { id: 'build', name: 'build', color: '#8B5CB8' },
-  { id: 'ops', name: 'ops', color: '#7B8F4A' },
+  { id: 'interview', name: 'interview', color: '#2B4CFF' },
+  { id: 'field-tape', name: 'field tape', color: '#0E9F8A' },
+  { id: 'script', name: 'script', color: '#D97706' },
+  { id: 'mix', name: 'mix', color: '#9333EA' },
+  { id: 'sponsor', name: 'sponsor', color: '#E5484D' },
 ] as const
 
 export const columns: ColumnDefinition[] = [
-  { id: 'backlog', name: 'Backlog', color: '#6B665B' },
-  { id: 'week', name: 'This week', color: '#C9931B' },
-  { id: 'progress', name: 'In progress', color: '#C0603A' },
-  { id: 'done', name: 'Done', color: '#7B8F4A' },
+  { id: 'pitch', name: 'Pitch inbox', color: '#64748B', hint: 'Angles & story sparks' },
+  { id: 'research', name: 'Research & book', color: '#2B4CFF', hint: 'Sources, guests & facts' },
+  { id: 'recording', name: 'In the booth', color: '#D97706', hint: 'Tape, ambience & reads' },
+  { id: 'edit', name: 'Edit & mix', color: '#9333EA', hint: 'Cuts, masters & promos' },
+  { id: 'scheduled', name: 'Scheduled', color: '#0E9F8A', hint: 'Locked for release' },
 ]
 
 const check = (text: string, done = false): CheckItem => ({ text, done })
 
 export const seedCards: Card[] = [
   {
-    id: 'photograph-pour-over',
-    title: 'Photograph the pour-over set',
-    desc: 'Style and photograph the pour-over set for the launch gallery.',
-    labels: ['design', 'ops'],
+    id: 'pitch-tidal-energy-myths',
+    title: 'Pitch episode: tidal energy myths',
+    desc: 'Angle a narrative episode on what tidal turbines can and cannot power, anchored by harbour communities rather than hype.',
+    labels: ['interview', 'script'],
     due: 'next week',
-    assignees: ['AR'],
-    checks: [check('borrow backdrop'), check('charge lights')],
-  },
-  {
-    id: 'write-launch-note',
-    title: 'Write the launch note',
-    desc: 'Draft a short, warm note introducing the new kitchen collection.',
-    labels: ['copy'],
-    due: null,
-    assignees: ['JT'],
-    checks: [check('draft'), check('edit'), check('proofread')],
-  },
-  {
-    id: 'pick-packaging-insert',
-    title: 'Pick packaging insert card',
-    desc: 'Choose the small insert that explains care and thanks the buyer.',
-    labels: ['design'],
-    due: 'in 3 days',
-    assignees: ['AR'],
-    checks: [check('compare paper stocks'), check('request samples')],
-  },
-  {
-    id: 'lock-bundle-price',
-    title: 'Lock the bundle price',
-    desc: 'Set a bundle price that feels generous without squeezing the margin.',
-    labels: ['ops'],
-    due: 'tomorrow',
-    assignees: ['MB'],
-    checks: [check('check margins'), check('confirm bundle saving')],
-  },
-  {
-    id: 'size-enamel-mugs',
-    title: 'Size chart for enamel mugs',
-    desc: 'Make mug dimensions and capacity easy to compare at a glance.',
-    labels: ['design'],
-    due: 'tomorrow',
-    assignees: ['PV'],
-    checks: [check('measure samples', true), check('draw size guide'), check('check copy')],
-  },
-  {
-    id: 'order-mailer-boxes',
-    title: 'Order mailer boxes (200)',
-    desc: 'Confirm the box size and place the first 200-unit mailer order.',
-    labels: ['ops'],
-    due: 'in 3 days',
-    assignees: ['MB'],
-    checks: [check('confirm supplier dieline')],
-  },
-  {
-    id: 'build-product-page',
-    title: 'Build the product page',
-    desc: 'Assemble the launch page with product details, bundle and care notes.',
-    labels: ['build'],
-    due: 'tomorrow',
-    assignees: ['JT', 'PV'],
+    assignees: ['MC'],
     checks: [
-      check('write product details', true),
-      check('place bundle module', true),
-      check('add care notes'),
-      check('check mobile layout'),
-      check('connect checkout'),
+      check('one-page angle memo', true),
+      check('three guest suggestions'),
+      check('editorial Friday slot'),
     ],
   },
   {
-    id: 'cut-kettle-film',
-    title: 'Cut the 20s kettle film',
-    desc: 'Edit a tight twenty-second film showing the kettle in daily use.',
-    labels: ['build'],
+    id: 'design-night-trains-cover',
+    title: 'Design Night Trains episode cover',
+    desc: 'Square 3000×3000 art for the overnight rail story: cobalt field, crisp type, and one coral signal light.',
+    labels: ['script'],
+    due: 'in 3 days',
+    assignees: ['RO'],
+    checks: [
+      check('three thumbnail routes', true),
+      check('legibility at 120px'),
+      check('host sign-off'),
+    ],
+  },
+  {
+    id: 'draft-cold-open-narration',
+    title: 'Draft 60-word cold-open narration',
+    desc: 'Write the opening hook that sets stakes in the first fifteen seconds before the theme sting drops.',
+    labels: ['script'],
+    due: 'tomorrow',
+    assignees: ['MC', 'RO'],
+    checks: [
+      check('two hook variants', true),
+      check('read-aloud timing under 25s'),
+      check('fact-safe wording'),
+    ],
+  },
+  {
+    id: 'book-acoustics-researcher',
+    title: 'Book acoustics researcher on urban bee hum',
+    desc: 'Invite a bioacoustics researcher to explain how city noise changes hive behaviour and what microphones can capture.',
+    labels: ['interview'],
+    due: 'tomorrow',
+    assignees: ['MC'],
+    checks: [
+      check('shortlist three labs', true),
+      check('send pre-interview brief', true),
+      check('hold 45-minute studio slot'),
+    ],
+  },
+  {
+    id: 'fact-check-ferry-noise',
+    title: 'Fact-check ferry noise figures',
+    desc: 'Verify decibel claims, ferry schedule citations, and harbour authority quotes against primary measurement reports.',
+    labels: ['field-tape', 'script'],
     due: 'today',
     overdue: true,
-    assignees: ['AR'],
-    checks: [check('select takes', true), check('assemble rough cut'), check('mix room tone'), check('export review')],
+    assignees: ['TL'],
+    checks: [
+      check('pull port authority PDF', true),
+      check('cross-check dB table', true),
+      check('flag line 14 wording'),
+      check('log sources in brief'),
+    ],
   },
   {
-    id: 'proof-checkout-flow',
-    title: 'Proof the checkout flow',
-    desc: 'Run the purchase path from product view to confirmation and fix snags.',
-    labels: ['build'],
+    id: 'confirm-harbor-travel',
+    title: 'Confirm harbor guest travel window',
+    desc: 'Align ferry arrival, rail connection, and studio arrival buffer for Thursday recording; confirm sponsor travel cap.',
+    labels: ['interview', 'sponsor'],
     due: 'in 3 days',
-    assignees: ['JT'],
-    checks: [check('test guest checkout'), check('verify confirmation email'), check('check error states')],
+    assignees: ['BO'],
+    checks: [
+      check('guest availability poll', true),
+      check('hold flexible rail fare'),
+      check('confirm budget code'),
+    ],
   },
   {
-    id: 'choose-name',
-    title: 'Choose the name',
-    desc: 'Choose a memorable name for the small kitchen-goods collection.',
-    labels: ['copy'],
-    due: 'next week',
-    done: true,
-    assignees: ['AR', 'JT'],
-    checks: [check('shortlist names', true), check('check availability', true), check('team vote', true)],
+    id: 'record-dawn-market-ambience',
+    title: 'Record dawn market street ambience',
+    desc: 'Capture clean stereo beds of shutters, coffee stalls, and delivery bikes from 05:30 to 06:30 for scene transitions.',
+    labels: ['field-tape'],
+    due: 'today',
+    assignees: ['TL'],
+    checks: [
+      check('charge field recorder & backup', true),
+      check('ten wild-track takes'),
+      check('log timecode and mic notes'),
+    ],
   },
   {
-    id: 'sign-co-packer',
-    title: 'Sign the co-packer',
-    desc: 'Approve the packing partner and lock the launch-week handoff.',
-    labels: ['ops'],
+    id: 'record-preroll-member-drive',
+    title: 'Record pre-roll member drive read',
+    desc: 'Record three concise pre-roll reads with a warm room tone and a clean tail for ducking under the theme music.',
+    labels: ['script', 'sponsor'],
+    due: 'today',
+    assignees: ['MC', 'BO'],
+    checks: [
+      check('legal disclaimer copy approved', true),
+      check('three pace variations'),
+      check('room tone 30s'),
+    ],
+  },
+  {
+    id: 'edit-interview-tape',
+    title: 'Edit interview tape: 32 min down to 18',
+    desc: 'Shape a 32-minute harbour interview into an 18-minute three-act spine, preserving breath and ambient transitions.',
+    labels: ['field-tape', 'mix'],
+    due: 'today',
+    overdue: true,
+    assignees: ['RO', 'TL'],
+    checks: [
+      check('selects string-out', true),
+      check('act one rough cut', true),
+      check('bridge quotes with wild sound'),
+      check('internal listen pass'),
+    ],
+  },
+  {
+    id: 'master-final-mix',
+    title: 'Master final mix to -16 LUFS',
+    desc: 'Balance dialogue, de-ess sibilance, and master the stereo episode to -16 LUFS integrated with true peak under -1 dBTP.',
+    labels: ['mix'],
+    due: 'in 3 days',
+    assignees: ['RO'],
+    checks: [
+      check('dialogue cleanup & de-ess', true),
+      check('music ducking automation', true),
+      check('loudness pass'),
+      check('phone speaker check'),
+    ],
+  },
+  {
+    id: 'cut-audiogram-socials',
+    title: 'Cut 20s audiogram for socials',
+    desc: 'Build a vertical 20-second audiogram with burned-in captions, waveform motion, and episode title card.',
+    labels: ['mix'],
+    due: 'next week',
+    assignees: ['RO', 'BO'],
+    checks: [
+      check('pick hook quote'),
+      check('burn-in caption check'),
+      check('export 1080×1920 review file'),
+    ],
+  },
+  {
+    id: 'write-show-notes-chapters',
+    title: 'Write show notes with chapter markers',
+    desc: 'Draft the episode summary, guest links, correction notes, and timestamped chapter markers for the feed description.',
+    labels: ['script'],
+    due: 'tomorrow',
+    assignees: ['MC'],
+    checks: [
+      check('chapter timestamps from final cut', true),
+      check('guest byline spellings', true),
+      check('plain-language summary'),
+      check('link check'),
+    ],
+  },
+  {
+    id: 'schedule-tuesday-feed-drop',
+    title: 'Schedule Tuesday 06:00 feed drop',
+    desc: 'Queue episode 04 with cover art, chaptered show notes, and sponsor tags for the Tuesday 06:00 audience release.',
+    labels: ['sponsor'],
     due: 'next week',
     done: true,
-    assignees: ['MB'],
-    checks: [check('review terms', true), check('confirm start date', true)],
+    assignees: ['BO', 'MC'],
+    checks: [
+      check('RSS enclosure URL verified', true),
+      check('release time zone checked', true),
+      check('schedule confirmation saved', true),
+    ],
+  },
+  {
+    id: 'publish-trailer-rss',
+    title: 'Publish trailer into RSS feed',
+    desc: 'Publish the Season 04 trailer with a clean description and cross-post the listening link to the member newsletter.',
+    labels: ['script', 'mix'],
+    due: 'today',
+    done: true,
+    assignees: ['MC'],
+    checks: [
+      check('trailer loudness verified', true),
+      check('feed item live in podcast app', true),
+      check('newsletter link posted', true),
+    ],
   },
 ]
 
 export const seedColumns: ColumnState[] = [
-  { id: 'backlog', cardIds: ['photograph-pour-over', 'write-launch-note', 'pick-packaging-insert'] },
-  { id: 'week', cardIds: ['lock-bundle-price', 'size-enamel-mugs', 'order-mailer-boxes'] },
-  { id: 'progress', cardIds: ['build-product-page', 'cut-kettle-film', 'proof-checkout-flow'] },
-  { id: 'done', cardIds: ['choose-name', 'sign-co-packer'] },
+  {
+    id: 'pitch',
+    cardIds: ['pitch-tidal-energy-myths', 'design-night-trains-cover', 'draft-cold-open-narration'],
+  },
+  {
+    id: 'research',
+    cardIds: ['book-acoustics-researcher', 'fact-check-ferry-noise', 'confirm-harbor-travel'],
+  },
+  {
+    id: 'recording',
+    cardIds: ['record-dawn-market-ambience', 'record-preroll-member-drive'],
+  },
+  {
+    id: 'edit',
+    cardIds: ['edit-interview-tape', 'master-final-mix', 'cut-audiogram-socials', 'write-show-notes-chapters'],
+  },
+  {
+    id: 'scheduled',
+    cardIds: ['schedule-tuesday-feed-drop', 'publish-trailer-rss'],
+  },
 ]
 
-export const credit = {
-  show: true,
-  text: 'Template by VibeFather',
-  url: 'https://vibefather.ai/t/kanban-project-board-app',
-}
-
 export const dueOptions: Array<{ value: Exclude<Due, null>; label: string }> = [
-  { value: 'today', label: 'today' },
-  { value: 'tomorrow', label: 'tomorrow' },
-  { value: 'in 3 days', label: 'in 3 days' },
-  { value: 'next week', label: 'next week' },
+  { value: 'today', label: 'Today' },
+  { value: 'tomorrow', label: 'Tomorrow' },
+  { value: 'in 3 days', label: 'In 3 days' },
+  { value: 'next week', label: 'Next week' },
 ]
 
 export const copy = {
   topbar: {
-    planning: `Planning ${PROJECT}`,
-    overdue: (count: number) => `overdue: ${count}`,
+    kicker: `${STUDIO} · ${SEASON} pipeline`,
+    planning: 'Weekly narrative tech & culture show · 5-stage editorial pipeline',
+    overdue: (count: number) => `${count} past airdate`,
+    crew: (count: number) => `${count} crew`,
     reset: 'Reset board',
-    resetTitle: 'Restore the sample board?',
-    resetBody: 'Your changes go away.',
+    resetTitle: 'Restore the sample episode pipeline?',
+    resetBody: 'Your current cards, stage order, and filters are replaced by the 14 sample production cards.',
     cancel: 'Cancel',
     confirm: 'Restore sample',
     saved: 'Saved in this browser',
     saveError: 'Not saved — retry',
-    saveErrorDetail: 'Browser storage is unavailable. Changes are only in memory.',
+    saveErrorDetail: 'Browser storage is unavailable. Changes are kept in memory only.',
+  },
+  summary: {
+    label: 'Pipeline stage summary',
+    scheduled: (count: number, total: number) => `${count} of ${total} episodes scheduled`,
   },
   filters: {
-    search: 'Search cards…',
-    searchLabel: 'Search cards',
-    overdue: 'Only overdue',
-    showing: (shown: number, total: number) => `Showing ${shown} of ${total}`,
+    label: 'Filter pipeline cards',
+    labelGroup: 'Filter by label',
+    allLabels: 'All labels',
+    assigneeGroup: 'Filter by crew',
+    assignees: 'Assignees',
+    search: 'Search episodes, scripts, guests…',
+    searchLabel: 'Search episodes, scripts, and guests',
+    overdue: 'Past airdate only',
+    showing: (shown: number, total: number) => `Showing ${shown} of ${total} cards`,
     clearSearch: 'Clear search',
     clear: 'Clear filters',
   },
   board: {
-    switcherLabel: 'Choose a column',
-    empty: 'Nothing here — enjoy it while it lasts.',
-    noMatches: 'No matches in this column',
-    wip: (count: number) => `wip ${count}/4`,
-    count: (shown: number, total: number) => `${shown} of ${total} shown`,
+    label: 'Signal & Static editorial pipeline',
+    emptyByColumn: {
+      pitch: 'Drop a pitch here',
+      research: 'No research or bookings here',
+      recording: 'Nothing in the booth queue',
+      edit: 'No cuts on the timeline',
+      scheduled: 'Nothing on the release calendar',
+    } satisfies Record<ColumnId, string>,
+    noMatches: 'No cards match the active filters',
+    count: (shown: number, total: number) => `${shown}/${total}`,
   },
   card: {
-    add: 'Add card',
-    titlePlaceholder: 'Name this card…',
+    addIn: (column: string) => `Add to ${column}`,
+    titlePlaceholder: 'New pitch or production task…',
     addConfirm: 'Add card',
     cancel: 'Cancel',
-    open: 'Open card',
+    open: 'Open episode brief',
     moveLeft: 'Move left',
     moveRight: 'Move right',
+    moveTo: 'Move to stage',
     delete: 'Delete',
     menu: 'Card actions',
     drag: 'Drag card',
     checklist: (done: number, total: number) => `${done}/${total}`,
     moreAssignees: (count: number) => `+${count}`,
-    noDue: 'No due date',
-    noLabels: '—',
-    due: (due: Due) => due ?? '—',
-    ariaLabel: (title: string, column: string, labelNames: string, due: string) =>
-      `${title}. ${column}. Labels: ${labelNames}. Due: ${due}.`,
+    scheduledBadge: 'Scheduled',
+    noDue: 'No target date',
+    noLabels: 'no labels',
+    due: (due: Due) => dueOptions.find((option) => option.value === due)?.label ?? '—',
+    ariaLabel: (title: string, column: string, labelNames: string, due: string, code: string) =>
+      `${title}, ${code}. Stage: ${column}. Labels: ${labelNames}. Target date: ${due}.`,
   },
   modal: {
-    eyebrow: 'Card details',
-    close: 'Close card',
-    titleLabel: 'Card title',
-    descriptionLabel: 'Description',
-    descriptionPlaceholder: 'Add a little context…',
+    eyebrow: 'Episode brief',
+    close: 'Close episode brief',
+    titleLabel: 'Title',
+    descriptionLabel: 'Episode brief',
+    descriptionPlaceholder: 'Angle, guest context, tape references, or edit notes…',
     labelsLabel: 'Labels',
-    dueLabel: 'Due',
-    checklistLabel: 'Checklist',
-    assigneesLabel: 'Assignees',
-    noChecks: 'No subtasks yet.',
-    addItem: 'Add item',
-    addItemPlaceholder: 'A small next step…',
+    dueLabel: 'Target date',
+    stageLabel: 'Production stage',
+    checklistLabel: 'Production checklist',
+    checklistProgress: (done: number, total: number) =>
+      total ? `${done} of ${total} steps complete` : 'No checklist steps yet',
+    assigneesLabel: 'Assign crew',
+    assigneesHint: 'Select every crew member responsible for this card.',
+    noChecks: 'No production steps yet — add the next step below.',
+    addItem: 'Add checklist item',
+    addItemPlaceholder: 'Next production step…',
     add: 'Add',
+    removeItem: (text: string) => `Remove ${text}`,
     delete: 'Delete card',
+    done: 'Done',
     saved: 'Saved',
-    noDue: '—',
+    noDue: 'No target date',
     toggleItem: (text: string) => `Toggle ${text}`,
   },
   toasts: {
+    added: 'Pitch added',
     removed: 'Card removed',
     undo: 'Undo',
     moved: (column: string) => `Moved to ${column}`,
-    restored: 'Sample board restored',
+    restored: 'Sample episode pipeline restored',
     dismiss: 'Dismiss notification',
   },
   announcements: {
     moved: (title: string, column: string) => `${title} moved to ${column}`,
+    added: (title: string, column: string) => `${title} added to ${column}`,
+  },
+  footer: {
+    note: `${STUDIO} · Fictional podcast production board`,
+    storage: 'Saved locally in this browser',
+    memoryOnly: 'Storage unavailable · changes kept in memory',
   },
 } as const
 

@@ -13,6 +13,7 @@ import {
   activityStepCount,
   activitySteps,
   topics,
+  youAccount,
   type Comment,
   type Post,
 } from './content';
@@ -249,7 +250,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addComment: (postId, body) => {
         const comment: Comment = {
           id: `u-${postId}-${Date.now()}`,
-          authorHandle: '@you',
+          authorHandle: youAccount.handle,
           body,
           time: 'now',
         };
