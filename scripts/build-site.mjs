@@ -1299,11 +1299,11 @@ function writeRobots(baseUrl) {
 }
 
 /**
- * EdgeOne Makers does not reproduce two GitHub Pages behaviours the gallery relies on:
- * ACAO:* on every response, which the sandbox="allow-scripts" live-preview iframes need to
- * load Vite ES modules from an opaque origin, and the 301 from /dir to /dir/, which keeps the
- * demos' relative asset paths resolving under /<type>/<slug>/. scripts/lib/preview-server.mjs
- * mirrors both for local checks.
+ * EdgeOne Makers sends no Access-Control-Allow-Origin and does not redirect /dir to /dir/,
+ * and the gallery relies on both: ACAO:* on every response, which the sandbox="allow-scripts"
+ * live-preview iframes need to load Vite ES modules from an opaque origin, and the 301 that
+ * keeps the demos' relative asset paths resolving under /<type>/<slug>/.
+ * scripts/lib/preview-server.mjs mirrors both for local checks.
  */
 export function buildEdgeOneConfig(items) {
   const slashlessRoutes = [

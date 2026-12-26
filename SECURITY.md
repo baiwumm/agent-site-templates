@@ -1,7 +1,7 @@
 # Security Policy
 
 This repository publishes executable front-end code, builds it in CI, and serves the result from
-GitHub Pages. It has no backend, no accounts, no database, and no user data — but template code does
+EdgeOne Makers. It has no backend, no accounts, no database, and no user data — but template code does
 run in a visitor's browser, and project templates install dependencies during a build. Security
 reports are taken seriously.
 
@@ -18,8 +18,8 @@ reporting was unavailable.
 
 Please include:
 
-- the affected component — gallery site, validator/build scripts, CI or Pages workflow, or a specific
-  template slug;
+- the affected component — gallery site, validator/build scripts, CI or deployment workflow, or a
+  specific template slug;
 - the commit or the date you tested, and the URL if it is deployed;
 - reproduction steps and the impact you expect — what an attacker gains, and who is exposed;
 - a proof of concept using fake data only.
@@ -59,18 +59,20 @@ Out of scope:
 - Vulnerabilities in a third-party library that only affect you, with no impact on the deployed demo;
   report those upstream. Tell us if a template should bump the dependency.
 - Problems that require a compromised maintainer or GitHub account, or a compromised browser.
-- Missing security headers on GitHub Pages that the repository cannot configure.
+- Missing security headers. They are configurable through `edgeone.json`, so propose the change in a
+  pull request instead of reporting it.
 - Findings only reproducible against a modified fork, or with browser security features disabled.
 
 ## How this repository handles risk
 
-- The site is static: GitHub Pages serves pre-built files. There is no server-side code, no login, no
-  form submission, and no data collection.
+- The site is static: EdgeOne Makers serves the pre-built files that CI uploads. There is no
+  server-side code, no login, no form submission, and no data collection.
 - The gallery loads no third-party scripts, fonts, or trackers. Templates are expected to follow the
   same rule; a template that phones home is a security issue, not a style issue.
-- Workflows run with `permissions: contents: read`; the Pages job additionally needs `pages: write`
-  and `id-token: write`. No repository secrets are used by any workflow, so a pull request from a fork
-  cannot read credentials.
+- Workflows run with `permissions: contents: read`. The only credential is the EdgeOne deploy token,
+  stored as an environment secret that only `deploy-edgeone` reads; that job runs on pushes to `main`,
+  checks out nothing, and downloads only the verified artifact, so pull-request runs never reach a job
+  that holds it.
 - Template code and its dependency install are treated as untrusted input. Review happens before
   merge, and a project template's `package-lock.json` is part of that review.
 - Demos are static snapshots of `main`. There is no user-generated content, no cookies, and no
@@ -78,8 +80,9 @@ Out of scope:
 
 ## Supported versions
 
-There are no versioned releases. Security fixes land on `main` and in the next Pages deployment; the
-live gallery always reflects the current `main`. Old commits and forks do not receive fixes.
+There are no versioned releases. Security fixes land on `main` and in the next EdgeOne Makers
+deployment; the live gallery always reflects the current `main`. Old commits and forks do not receive
+fixes.
 
 ## Disclosure and credit
 
@@ -103,7 +106,7 @@ Stick to these boundaries and the maintainer will not pursue action for the rese
 
 ## 中文说明
 
-本仓库发布的是可执行的前端代码，由 CI 构建后部署到 GitHub Pages：没有后端、没有账号体系、
+本仓库发布的是可执行的前端代码，由 CI 构建后直接上传部署到 EdgeOne Makers：没有后端、没有账号体系、
 没有数据库，也不收集访问数据。但模板代码会在访问者浏览器里运行，项目型模板的构建还会安装依赖，
 因此安全问题按真实风险处理。
 
@@ -123,11 +126,11 @@ Stick to these boundaries and the maintainer will not pursue action for the rese
 `package.json` 脚本、模板代码对访问者的 XSS/外链/隐藏统计、仓库中的密钥泄漏。
 
 不在范围内：模板设计或文案问题、授权与来源争议（按 `docs/licensing.md` 处理）、仅影响你自己的第三方
-依赖漏洞、需要已失陷的维护者账号才能成立的问题、GitHub Pages 上无法配置的安全响应头。
+依赖漏洞、需要已失陷的维护者账号才能成立的问题、缺失的安全响应头（可通过 `edgeone.json` 配置，请直接提 PR 建议）。
 
 ### 处理方式
 
-本仓库没有版本化发布，修复只落在 `main` 与下一次 Pages 部署。维护者会确认收到、评估影响、准备修复，
+本仓库没有版本化发布，修复只落在 `main` 与下一次 EdgeOne Makers 部署。维护者会确认收到、评估影响、准备修复，
 并在修复可用或约定期满后发布 advisory；除非报告者要求匿名，否则会在 advisory 中致谢。
 
 ### 善意研究

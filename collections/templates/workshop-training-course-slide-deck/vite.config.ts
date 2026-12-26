@@ -35,7 +35,7 @@ export default defineConfig({
     },
   ],
   server: {
-    // Match GitHub Pages / gallery previews (Access-Control-Allow-Origin: *) so the
+    // Match the EdgeOne Makers gallery (Access-Control-Allow-Origin: * via edgeone.json) so the
     // built demo also runs inside sandbox="allow-scripts" iframes during local preview.
     cors: { origin: '*' },
   },

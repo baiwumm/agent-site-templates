@@ -149,7 +149,7 @@ npm run preview    # http://127.0.0.1:4173/<type>/<slug>/ 与 http://127.0.0.1:4
 
 - 修改已有条目通过 PR；移动条目到另一个 `type` 会改变线上 URL（`/<type>/<slug>/`），属于破坏性变更，需在 PR 说明；本项目当前不做旧链接跳转页，移动目录后需运行 `npm run sync` 并确认全仓文档链接已更新。
 - 删除条目后删除 `collections/<type>/<slug>/` 并运行 `npm run sync`（README 计数和 Dependabot 会自动移除对应项，`validate` 强制一致）。
-- 域名 `vibe.baiwumm.com` 由 EdgeOne Makers 项目 `vibe-kit`（直接上传类型，`main` 推送经 CI 构建后由 `deploy-edgeone` 任务上传）提供服务。更换域名的外部步骤：EdgeOne 控制台 → 项目 `vibe-kit` → 域名管理 → 添加自定义域名并按弹窗验证归属权 → 在 DNS 把对应记录 CNAME 到控制台给出的目标（当前 `vibe` 指向 `vibe.baiwumm.com.pages.dnsoe6.com`）→ 等免费证书自动签发（需在 CNAME 生效后一小时内完成解析，期间 HTTPS 暂不可用）。直接上传项目不能切换为 Git 集成；GitHub Pages 不再提供服务（按决策不做旧域名 301）。
+- 域名 `vibe.baiwumm.com` 由 EdgeOne Makers 项目 `vibe-kit`（直接上传类型，`main` 推送经 CI 构建后由 `deploy-edgeone` 任务上传）提供服务。更换域名的外部步骤：EdgeOne 控制台 → 项目 `vibe-kit` → 域名管理 → 添加自定义域名并按弹窗验证归属权 → 在 DNS 把对应记录 CNAME 到控制台给出的目标（当前 `vibe` 指向 `vibe.baiwumm.com.pages.dnsoe6.com`）→ 等免费证书自动签发（需在 CNAME 生效后一小时内完成解析，期间 HTTPS 暂不可用）。直接上传项目不能切换为 Git 集成；按决策不做旧域名 301。
 
 ## 8. 常见问题
 

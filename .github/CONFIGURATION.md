@@ -23,7 +23,7 @@ The following live in GitHub repository settings and are not committed. Re-check
 
 - **Settings → General → Name / Description / Topics.** Repo name `vibe-kit`, description matching the README opening, topics covering `templates`, `ui-components`, `motion`, `design-system`, `ai-coding`, `edgeone`.
 - **EdgeOne Makers (console, not GitHub).** Project `vibe-kit` is the direct-upload type (it cannot be switched to Git integration later), acceleration area "global", and its production environment serves `vibe.baiwumm.com` through the CNAME `vibe.baiwumm.com.pages.dnsoe6.com` with the platform's free certificate. The project's default `*.edgeone.run` domain is token-gated for three hours after each deploy; the link is in the `deploy-edgeone` job log. Direct uploads never run a platform build, so the site consumes no build minutes.
-- **Settings → Pages.** No longer used: `vibe.baiwumm.com` resolves to EdgeOne Makers. The last GitHub Pages deployment is kept as a rollback until the maintainer sets Source to "None" and removes the custom domain.
+- **Settings → Pages.** Deleted on 2026-12-27, together with the auto-created `github-pages` environment: the site is served only by EdgeOne Makers and no workflow publishes to Pages. Re-enabling it would need a new deploy job.
 - **Settings → Code security.** Dependabot alerts, security updates, and private vulnerability reporting enabled so `SECURITY.md` links work.
 - **Settings → Social preview.** Upload a 1280×640 image so shared links are not blank.
 - **Labels.** Issue forms apply `bug`, `enhancement`, `template`, and `idea` (kept stable across the broader item taxonomy).
