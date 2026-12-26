@@ -2,22 +2,24 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "workshop-training-course-slide-deck",
-  "title": "SystemsGuild — Interactive Engineering Workshop Deck",
-  "description": "A 12-slide 16:9 engineering workshop deck with blueprint styling, clickable knowledge checks, a live reliability trade-off simulator, a breakout timer, instructor notes and 16:9 PDF handout printing.",
-    "i18n": {
-      "zh": {
-        "title": "SystemsGuild 工程工作坊互动课件",
-        "description": "12 页 16:9 蓝图风工程培训课件，包含可点击知识检查、实时可靠性权衡模拟器、分组讨论计时器、讲师备注与 16:9 PDF 讲义打印。"
-      }
-    },
+  "title": "Reading the Understory — Field Observation Deck",
+  "description": "A tactile 12-slide 16:9 naturalist field-observation course deck with botanical plates, quadrat sampling labs, phenology wheel, quizzes, sketch timer and PDF handout.",
+  "i18n": {
+    "zh": {
+      "title": "林下观察入门 · 博物学野外观察课件",
+      "description": "Fernhollow 野外学校 12 页 16:9 博物学野外观察入门课件，采用植物标本纸质感设计，包含叶形检索图鉴、样方抽样实验、物候罗盘、识踪测验、速写计时器与 16:9 PDF 讲义打印。"
+    }
+  },
   "category": "presentation",
-  "style": "blueprint",
+  "style": "tactile",
   "tags": [
-    "workshop",
+    "naturalist",
+    "field-observation",
     "slides",
+    "botany",
     "presentation",
-    "engineering",
-    "interactive",
+    "herbarium",
+    "workshop",
     "print"
   ],
   "createdAt": "2026-12-23",
@@ -31,8 +33,7 @@
     "Doubao:Kimi K3.2 Flash"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/workshop-training-course-slide-deck"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

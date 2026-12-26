@@ -1,250 +1,52 @@
-# SystemsGuild — Interactive Engineering Workshop Deck (rebuild brief)
+# Reading the Understory — Naturalist Field Observation Slide Deck
 
-Create a classroom-ready single-page web application that presents a **12-slide 16:9 engineering
-workshop deck** for a fictional training collective called **SystemsGuild**. The course is
-**"Resilient APIs & Distributed Reliability"**, led by **Priya Nair · Principal Engineer** (contact
-email `workshops@systemsguild.example`). It should feel like a top-tier staff-engineer workshop
-manual: bright, technical, uncluttered on every slide, with no dense paragraphs and no photographs —
-all figures are crisp vector diagrams drawn in SVG. No real cloud vendors, product companies, or
-technology brand names may appear anywhere, and no calendar years may appear on slides, handouts, or
-footers. Do not render third-party gallery credits, watermarks, or footer badges.
+Build an English 12-slide interactive 16:9 course deck, **Reading the Understory — Field Observation Fundamentals**, for fictional **Fernhollow Field School** and instructor **Wren Halvorsen, Field Botanist & Educator** (`wren.halvorsen@example.org`). External `href`s may only be exact `https://example.org` or `mailto:wren.halvorsen@example.org`. Draw every figure in original inline SVG/CSS — no photos, stock art, remote assets or third-party logos.
 
-## Stack and architecture
+## Palette, texture and fonts
 
-- Vite 8, React 19, strict TypeScript 7, and Tailwind CSS 4 via `@tailwindcss/vite`. Build script is
-  `tsc --noEmit && vite build` producing static files in `dist/`. Set `base: './'` and
-  `build.sourcemap: false` in `vite.config.ts`. Use a small `transformIndexHtml` plugin to fill in
-  `<title>` and `<meta name="description">` from the shared content module so the brand name is only
-  defined once.
-- Icons come from `lucide-react` (navigation chevrons, grid, file-text, maximize/minimize-2, printer,
-  check-circle, timer, play, pause, rotate-ccw, sliders, plus small functional icons). Fonts are
-  self-hosted by importing Fontsource Latin subsets in `src/main.tsx`: Space Grotesk weights
-  500/600/700, Inter weights 400/500/600, and JetBrains Mono weights 400/500/600.
-- Keep **all** editable content in `src/content.ts`: brand values, navigation/UI labels, all 12
-  slide metadata records (number, id, kind, short title, full title, subtitle, and instructor
-  facilitation note), agenda modules and lab rules, quiz definitions (question, scenario, four
-  options, per-option feedback, rationale, takeaway rule, simulated baseline votes), reliability
-  simulator modes/thresholds/presets and the deterministic `computeReliability(mode, multiplier)`
-  model, breakout copy and 3-step partner prompt, four pitfall/fix pairs, four golden signals and
-  SLO budget numbers, eight readiness checklist items, and closing/lab-pack downloadable file
-  contents. Components should render from this module rather than hardcoding slide copy.
-- No backend, router, or remote APIs. Every font, icon, and script must be bundled locally and work
-  when hosted from a nested subpath.
+Tactile herbarium specimen sheets and field notebooks: paper grain, washi tape, twine and stamps. No square grids or corporate blue/neon styling.
 
-## Visual system
+- **Colors** (Tailwind 4 `@theme` tokens): herbarium cream `#F6F1E3`, card cream `#FBF8EF`, manila `#EFE6CF`, moss `#223A2C` (dark UI, `#1D3024` surround), fern `#3E6B48`, lichen sage `#7E9166`, terracotta `#BE5A3A` (active tabs, stamps, progress), pollen `#D49B35`, brass `#B88B3A`, bark `#7A5C3E`, ink `#262B24`, soft ink `#4A5044`, muted `#6B705F`, rule `#DED5BF`, border `#C5B99C`.
+- **Surfaces**: SVG `feTurbulence` grain and speckles, horizontal ruled hairlines, rotated translucent ochre/sage/berry washi strips, chamfered manila tags with brass eyelets, double-bordered stamp outlines.
+- **Fonts** (local Fontsource Latin imports in `src/main.tsx` mapped to `--font-serif`, `--font-sans`, `--font-mono`): Spectral (`@fontsource/spectral` 500, 600, 700, 400 italic) for titles/Latin names; Atkinson Hyperlegible (`@fontsource/atkinson-hyperlegible` 400, 700) for body/UI; Courier Prime (`@fontsource/courier-prime` 400, 700) for labels, timer digits and counters.
+- **Config**: redraw `public/favicon.svg` (fern on moss square, dashed cream border, ochre stem); `theme-color` `#223A2C`; Vite `base: './'`, `sourcemap: false`, `server.cors` and `preview.cors` `{ origin: '*' }` (for sandboxed-iframe modules); `transformIndexHtml` fills `brand.pageTitle` and `brand.pageDescription` from `src/content.ts`.
 
-- Palette: blueprint drafting paper `#F8F9FC` for slide canvases, pure white `#FFFFFF` for diagram
-  cards and prompt boxes, blueprint indigo `#2A45D4` for instructional accents and active progress,
-  slate carbon ink `#131722` for headlines and diagram strokes, diagnostic emerald `#059669` for
-  healthy states and correct answers, and breakout amber `#D97706` for timer badges and warnings.
-  Use a soft indigo/slate stage surround (`#EDF0F8` range) outside the slide card with thin `#DCE2F0`
-  rules so the white slide frame lifts subtly off the backdrop.
-- Typography roles: Space Grotesk for slide headings, numerals, and big labels; Inter for bullets,
-  explanations, and facilitation notes; JetBrains Mono for countdown digits, latency/error readouts,
-  percentages, shortcut keycaps, and the `01/12` counter.
-- Instructional cards use 6px–8px corner radius and crisp 1px blueprint/slate borders. Motion is
-  restrained (200ms slide fade/slide-up, smooth bar width transitions) and must be disabled or
-  minimized under `@media (prefers-reduced-motion: reduce)`.
+## Twelve slides
 
-## Presentation shell, navigation, and responsive behavior
+1. **Cover — Herbarium Specimen Sheet**. Left: fern medallion lockup, `Field Intensive` stamp, `Half-day field intensive · 180 minutes` tag, huge Spectral `Reading the Understory` (`Understory` fern italic), subtitle `Field Observation Fundamentals` with ochre flourish, four numbered objective cards (2×2), and moss instructor card with `mailto:`. Right: SVG plate (~`580×686`) with two Bézier fern fronds (lobed pinnae, sori dots), tied manila tag (`Dryopteris sp.`, accession code, `OBSERVED` stamp) on twine, washi strips, 10 cm scale bar, herbarium stamp, and brass loupe with walnut handle showing enlarged venation and sori. Crisp at 1440×900 and `opacity: 1` under reduced motion.
+2. **Field Walk Route & Timing**. Trail map SVG (contour loops, trees, creek, compass rose, dashed path) with **4 clickable waypoint markers** plus **4 waypoint cards** (duration bar, slide range, location). Modules sum to 180m across slides 1–12: `Basecamp Orientation` 25m (1–2, jump index 0), `Canopy & Leaf Keys` 45m (3–4, index 2), `Meadow Transect Lab` 65m (5–8, index 4), `Field Notes & Synthesis` 50m (9–12, index 8). Marker or card click jumps to first slide. Right rail: moss `Field ethics & safety` panel (Leave no trace; Never taste unknown plants/fungi; Stay on marked paths; Pack out everything), meet-point note and 180-minute pacing bar.
+3. **Leaf Architecture & Venation Key**. Five leaf SVG cards: Entire (beech), Serrate (birch), Lobed (oak), Pinnately compound (rowan leaflets on one rachis), Palmate (maple). Click selects a card and updates margin, arrangement, habitat, venation and tip. `Show venation overlay` toggle draws high-contrast terracotta midrib/lateral veins with cream halos over all five leaves. Add a `Margin key` legend (smooth/serrate/lobed) and bottom opposite/alternate/bud-test twig strip.
+4. **Field Quiz #1 — Track & Sign Identification**. Left: mud track SVG (4 asymmetric toe pads, one leads ahead, no claw marks, 4.5 cm arrow, 10 cm ruler), context lines and tip card. Right: poll `Red fox`, `European wildcat` (correct), `Eurasian otter`, `Raccoon` with seed votes `[23, 39, 19, 11]` (92, labeled simulated). Click adds/moves the user's single vote, updates bars and shows feedback. `Reveal field key` shows rationale; `Reset poll` restores seeds. Render `.print-only` answer key. Quiz #1 and #2 mount separate poll instances with independent state.
+5. **Transect Quadrat Survey**. Pure `computeQuadratSurvey(method, count)` in `src/lib/quadrat.ts` (seeded PRNG): 20×20 m plot of 400 integer daisy cells (low near trampled path, patchy interior; true mean ≈ 2.45/m²). Precompute 24 prefix-stable positions per method (`Random points`, `Systematic grid` on 4 m lattice in balanced order, `Path-edge biased` within ~1.85 m of path) so sliding never moves existing quadrats. Controls: 3 method buttons, slider `2`–`24` (`step=2`), chips `6`, `12`, `24`. SVG map with metre ticks, footpath and 64 clusters (faint unsampled, crisp inside sampled terracotta 1 m² squares showing counts). Readouts: mean vs true mean, bias %, fixed-scale number line with dashed true-mean tick and narrowing 95% whisker (`1.96 × SE`), explanation and bias takeaway labeled `Classroom teaching model — simulated meadow`.
+6. **Phenology Wheel & Two Ways of Looking**. 12-month SVG donut wheel (clockwise from January) with six concentric species arcs: Frog chorus (Feb–Apr), Wood anemone flowering (Mar–May), Birch budburst (Apr–May), Willow warbler return (Apr–Jul), Rowan berry ripening (Jul–Oct), Bracket fungi flush (Aug–Nov). Twelve month buttons (`Jan`–`Dec`, default **May**) plus legend highlight segment and update active signs and prompt. Beside/below, notebook mockups contrast `Quick glance` (`“some yellow flowers by the path”`) vs `Structured field note` (flower sketch, 2 cm scale bar, arrangement, margin, habitat, weather and next-look line).
+7. **Timed Field Sketching Breakout**. Brass-and-enamel SVG dial (brass bezel, 8 screws, 60 ticks, terracotta progress arc, leaf pointer, inset digital window with tabular `MM:SS`) and fixed-height status banner `Time's up — put pencils down and compare sketches!` at zero. Presets `5 min`, `10 min` (default), `15 min` and `Start`/`Pause`/`Reset`. 3-step protocol updates steps and focus per duration. Use `Date.now()` deadlines and lift state to `App` so it runs across slides.
+8. **Look-Alike Pairs**. 2×2 cards with paired A/B SVG illustrations: Queen Anne's lace vs Poison hemlock (hairy vs purple-spotted stems), Chanterelle vs False chanterelle (ridges vs gills), Haircap moss vs Common liverwort (shoots vs thallus), Stinging nettle vs White dead-nettle (tassels vs white whorls). Default shows rich art, names and hint strip. `Reveal the tell` toggles tell and safety rule. Print expands all tells and hides hints.
+9. **Field Quiz #2 — Reading the Sky Before a Creek Crossing**. Cumulonimbus cross-section SVG (anvil top, dark base, rain, lone pine risk, rising creek), context and flash-to-thunder note. Independent four-option poll: `Cross now quickly`, `Delay crossing and move to high ground` (correct), `Shelter under lone tall pines`, `Follow dry streambed downward` — seed votes `[21, 48, 19, 10]` (98), own tally, feedback, reveal and reset plus `.print-only` key.
+10. **Field Kit Load Planner**. Three kit groups with 9 toggle cards: compass 45 g, whistle 12 g, first-aid 280 g (safety-critical), binoculars 540 g, hand lens 35 g, steel rule 60 g, notebook 110 g, pencils ×3 18 g, plant press 620 g. Default 5 items = 0.99 kg. Toggle shows `PACKED`/`NOT PACKED` in print and updates totals. Right: hanging spring scale SVG with needle, loaded pan silhouettes, `kg` readout, band badge (`< 0.8 kg Ultralight`, `0.8–1.8 kg Day-standard`, `> 1.8 kg Heavy haul`), capacity bar and missing-safety warning banner.
+11. **The Six-Field Observation Log**. Notebook spread with binder holes holding six cards (`01 When & weather`, `02 Where & habitat`, `03 Scale & sketch`, `04 Diagnostic details`, `05 Behavior & neighbours`, `06 Uncertainty & next look`) with prompt and examples. Click toggles a rotated `PRACTISED` stamp, updating `N of 6 field habits stamped` and progress line (default 3 stamped); print shows status text. Bottom moss pledge: `Record first, pick never; leave every habitat as found.`
+12. **Closing Field Pledge & Starter Pack**. Split folio: moss left panel with bookmark-and-tag SVG and pledge; cream right panel with 3 takeaways and contact row (`Copy email` with `aria-live` and safe fallback, `mailto:` and `example.org` links). `Download field journal starter (.md)` opens the journal modal; `Print field handout PDF` calls `window.print()` after `document.fonts.ready`.
 
-- Top instructor bar (white, bottom rule, hidden when printing): left side has a small indigo
-  brand monogram square, bold brand name, and a muted course title separated by a vertical rule;
-  right side has a light monospace session elapsed-time pill (`HH:MM:SS` with a status dot),
-  buttons for Overview (`G` keycap), Instructor notes (`N` keycap), Fullscreen (`F` keycap), and
-  Print handout with a printer icon.
-- Centered classroom stage between the bars: on viewports `>=1024px` wide, scale a fixed logical
-  `1440 × 810` (exact 16:9) canvas uniformly with CSS `transform: scale(...)` so each slide fills the
-  available stage height without distortion or internal scrolling.
-- Below `1024px`, switch to a flowing mobile/tablet layout (`width: 100%`, natural height, single
-  column grids) so nothing overflows horizontally at 390px or 768px. Place wide diagrams inside
-  horizontally scrollable containers marked with `data-no-swipe` so panning a diagram does not
-  trigger slide changes. Support horizontal touch swipe on the stage to change slides.
-- Bottom bar (hidden in print): previous chevron button, 12 clickable progress segments (current
-  segment highlighted indigo, earlier segments filled or softly filled indigo), monospace `01/12`
-  counter, and next chevron button; add a slim continuous indigo progress rail along the very bottom
-  edge of the viewport. Show a subtle brand/course label and `01 / 12` inside each slide's own
-  bottom-left/right corners.
-- Keyboard support: `ArrowLeft`/`ArrowRight` navigate; `Space` advances (`Shift+Space` goes back);
-  `Home`/`End` jump to first and last slide; `G` toggles overview; `N` toggles instructor drawer;
-  `F` toggles fullscreen; `Escape` closes overlays. Do not hijack keys with Ctrl/Meta/Alt modifiers,
-  arrow keys while a range slider has focus, or Space when a button, link, checkbox, or role-button
-  element is focused via keyboard (let native activation happen). Because instructors often click a
-  progress segment or poll option with the mouse and then press a Spacebar presentation clicker,
-  release focus on those buttons after pointer clicks (`event.detail > 0` calls `blur()`) while
-  keeping focus on keyboard activations (`event.detail === 0`). Handle fullscreen promise rejections
-  quietly and track `fullscreenchange` so the icon stays in sync.
-- Mount all 12 slides in the DOM at all times, hiding inactive slides with `display: none` and
-  marking them `aria-hidden`. This ensures the breakout timer keeps ticking when instructors jump to
-  another slide and that printing exports all 12 pages. Add a polite `aria-live` region announcing
-  the current slide number and title.
+## Chrome, keyboard, touch and scaling
 
-## Slide-by-slide requirements
+- **Single bottom dock** (`.no-print`, moss with pollen top border, no top bar): fern mark and school name; `Prev`/`Next` and `01 / 12` Courier Prime counter; **12 specimen-leaf tabs** with `title`/`aria-label` like `Slide 3: Leaf Architecture` and `aria-current="step"`; right buttons `Overview`, `Facilitator notes`, `Fullscreen`, `Print handout`.
+- **Keyboard**: `ArrowRight`/`PageDown` next, `ArrowLeft`/`PageUp` prev, `Space` next, `Shift+Space` prev, `Home`/`End` first/last, `G` overview, `N` notes, `F` fullscreen (promises caught), `Escape` closes modal/overview/drawer. Ignore text inputs, textareas, selects, contentEditable; range slider keeps arrows/`Home`/`End`. Modal or overview blocks background paging; Space on buttons activates them.
+- **Focus & touch**: blur buttons after pointer clicks (`detail > 0`) so Space pages slides; keep focus on keyboard clicks. Swipe (`|deltaX| > 50`, horizontal dominant) pages slides, ignoring `data-no-swipe` regions.
+- **Mounting & state**: keep all 12 `<section className="slide-page">` mounted, hidden by CSS class (never inline `display: none`); timer state in `App`. No `localStorage`/`sessionStorage`; memory state resets on reload.
+- **Desktop (`>=1024px`)**: `1440×810` `.slide-canvas` uniformly scaled (`ResizeObserver`) above dock; fits 1440×900 with no scrollbar or cut-off.
+- **Below `1024px`**: natural-height single-column flow with page scroll; sticky bottom dock in at most two compact rows on phones (icon-only `aria-label` buttons). Zero horizontal overflow at 1440, 768 and 390 px on all slides.
 
-1. **Cover**: blueprint grid background, brand eyebrow with monogram and workshop label, large
-   course title headline, concise framing sentence, an amber `3-HOUR AGENDA` badge beside four
-   monospace topic chips, and a right-hand white card headed `BY THE END YOU CAN` listing four
-   numbered learning outcomes plus a divider and an `LED BY` instructor block with Priya Nair's name
-   and role.
-2. **Session Agenda & Live Lab Rules**: four horizontal timed module rows — Foundations (45 min,
-   `00:00–00:45`, Slides 01–04), Failure Modes (40 min, `00:45–01:25`, Slides 05–06), Hands-On
-   Breakout (50 min, `01:25–02:15`, Slides 07–09), Production Checklist (45 min, `02:15–03:00`,
-   Slides 10–12). Show each module's minute count, color accent bar, description, deliverable tag,
-   and a `startSlideIndex` jump button that navigates to its first slide. Show a live elapsed-time
-   cursor against the 180-minute plan driven by the session clock. Beside them, a dark-ink or
-   blueprint-tinted lab-rules card with 4–5 crisp working agreements (e.g. pair up, use simulated
-   budgets, narrate failure assumptions, checkpoint at timer cues) and a module time-summary bar.
-3. **Anatomy of a Resilient API Request**: large white SVG card showing the lifecycle
-   `Edge → Rate Limiter → Idempotency Key → Worker → Store` with left-to-right request arrows,
-   dashed response/acknowledgment arrows, a retry loop back toward the rate limiter guarded by a
-   backoff/jitter budget, and an edge throttle-drop branch. Each of the five nodes is keyboard- and
-   mouse-activatable (`<g role="button" tabIndex={0}>`) and updates an inspector panel beneath or
-   beside the diagram explaining that stage's budget and failure mode. Below, three principle cards
-   (budgets, idempotency, graceful shedding — with concrete numbers).
-4. **Knowledge Check #1 — Retry Storms & Exponential Backoff**: a clickable 4-option multiple-choice
-   poll (four radio-like option buttons with letter badges A–D). Scenario: a downstream store slows
-   from 40ms to 900ms P99 and 2,400 callers immediately retry on fixed 300ms timeouts with 5 retries
-   each and zero jitter. Selecting an option marks it as the user's vote, increments that option's
-   simulated room tally by 1 relative to its seeded baseline, recalculates percentages, and displays
-   inline per-option feedback (correct in emerald, incorrect in amber/ink explaining why that policy
-   fails). Bars animate smoothly. Include a `Reveal Rationale` button that opens a crisp callout
-   with the correct answer highlighted in emerald, the full technical rationale (exponential
-   backoff with full jitter plus a retry budget, not blind retries), and a `Reset poll` button.
-   While neither a vote nor a reveal is active, show a dashed-border `How this live poll runs` card
-   with three short facilitator steps (cast vote → compare bars → or reveal cold for discussion)
-   between the vote bars and the Reveal button so the right card has no dead gap. Clicking an option
-   also reveals the rationale callout and marks the option with a `YOUR VOTE` badge and swaps the
-   button label to Hide Rationale. In print, all four options and a `.print-only` answer key appear
-   cleanly with buttons hidden.
-5. **Idempotency & Exactly-Once Semantics**: two side-by-side white sequence cards, each with header
-   dot, title (`Naive Retry` amber vs `Idempotent Ledger` emerald), monospace tag (`NO KEY · DUPLICATE
-   EFFECT` vs `DURABLE KEY · ONE EFFECT`), and an SVG sequence diagram with three lifelines
-   (`Client`, `API / Worker`, `Store`) and numbered message labels beside the arrows. Left shows
-   `POST /charge ($50) · no key` → `INSERT ledger row` → `COMMIT ok · row #1` → dashed amber
-   `201 response lost (timeout)` → amber `RETRY POST /charge ($50)` → `INSERT ledger row again`,
-   ending in an amber outcome box (`Duplicate write committed twice` + detail that the commit
-   succeeded and only the 201 response was lost). Right shows `POST + Idempotency-Key: k_91f` →
-   `Atomic insert key k_91f + hash` → `COMMIT ok · store response` → dashed `201 response lost
-   (timeout)` → `RETRY + same key k_91f` → `Lookup k_91f → unique hit`, ending in an emerald outcome
-   box (`One stored effect, same 201 replayed` + detail that the unique key hit skips the write).
-   Below the two cards place a 3-column row of numbered semantic rule cards (durable keys, atomic
-   constraint, TTL scope).
-6. **Interactive Architecture Trade-Off Simulator**: two-column lab module. Left control card: three
-   large selectable mode pills — **Synchronous Direct**, **Async Queue Buffer**, **Adaptive Circuit
-   Breaker** — each with a one-line mechanism summary; a large monospace Traffic Spike Multiplier
-   readout with a `1×`–`10×` range slider (step `0.5`) and preset chips (`1×`, `2×`, `4×`, `10×` or
-   normal/busy/surge/meltdown labels); and a "What changes here" explanation box specific to the mode.
-   Right panel: three live SVG arc gauges for **P99 Latency (ms)**, **Error Rate (%)**, and **Queue
-   Depth (requests)** whose arc fills, tick scales, numeric values, and health colors
-   (emerald → amber → red/ink critical) transform immediately as mode or multiplier changes. Below
-   the gauges, an SVG offered-vs-served request trace chart with shaded queue/buffer or shed area,
-   and a status banner describing the active regime. Under the status banner, place a 3-column row
-   of compact white diagnostic readout cards computed from `computeReliability`:
-   `PRIMARY BOTTLENECK`, `WHAT PAYS THE PRICE`, and `NEXT KNOB TO TUNE` (blueprint-tinted third card),
-   so the simulator bench fills the 16:9 height with actionable engineering context. The deterministic
-   `computeReliability` model (baseline 1× = 1,000 rps offered) should behave sensibly:
-   - `sync`: baseline P99 ~100ms at 1×, little headroom above 1.5× service capacity, then P99 climbs
-     steeply (quadratic+ power term) toward multi-second timeouts (~9,800ms at 10×) and error rate
-     climbs up to ~58% at 10×; unbuffered socket backlog grows and caps at 1,800 sockets, labelled
-     plainly as socket backlog (`Socket backlog (hard cap 1,800)`).
-   - `queue`: absorbs bursts into a bounded buffer (e.g. capacity 20,000); queue depth grows with
-     offered-minus-drain rate, P99 grows smoothly with drain time while buffer holds, error rate
-     stays very low until buffer saturation, where excess overflows fail cleanly. Label buffer
-     capacity plainly.
-   - `breaker`: below failure threshold (~2.5×–3×) behaves near baseline with small latency rise;
-     past threshold opens the breaker to shed load fast (fast-fail 503 responses in a few ms, P99
-     stays low on served requests or clearly labeled including fast-fails, error rate reflects
-     **intentional fast-fail shedding** with an explicit caption so learners understand shedding vs
-     crashes); show circuit state pill (`CLOSED`, `HALF-OPEN`, or `OPEN`) and recovery probing note.
-7. **Timed Breakout Exercise Countdown**: real working countdown timer in a white card (left column
-   ~420px wide on desktop) with a large monospace `MM:SS` readout inside an SVG progress ring and a
-   status pill (`READY TO START`, `BREAKOUT IN PROGRESS`, `PAUSED`, `TIME'S UP — PENS DOWN`). Directly
-   beneath the ring show a 3-box phase milestone strip (Map / Numbers / Stress with exact minute
-   windows derived from the active preset so the windows always sum to the selected duration, e.g.
-   `0–3m`, `3–7m`, `7–10m` at 10m). Group ring and milestones into one centered unit so there is no
-   dead gap above or below. Three preset buttons **5m**, **10m**, **15m** (10m default active); **Start /
-   Pause** toggle button (swaps icon and label) and **Reset** button. Preset changes reset and pause
-   to the new duration. Use a wall-clock deadline (`Date.now()` delta, `Math.ceil` for display) rather
-   than counting interval ticks so background-tab throttling never slows the workshop clock, and keep
-   the timer ticking when navigating away to another slide and back (slides stay mounted). Right/beside
-   card: 3-step partner design prompt with numbered steps, concrete deliverable chips per step, and a
-   3-box format/artifact/share-out strip.
-8. **Group Debrief: Common Pitfalls & Anti-Patterns**: 2×2 grid of four card pairs (each pairing an
-   amber/warning "Anti-pattern" half with an emerald "Ship instead" half): **Unbounded Retries**,
-   **Missing Timeouts**, **Shared Pools**, **Blind Caches**. Each half gives a short concrete monospace
-   snippet or failure chain (`retries: Infinity // no backoff, no jitter` vs
-   `max 3 tries · backoff+jitter · budget ≤10%`) and a specific rule, plus a bottom-pinned
-   `Watch:` (anti-pattern side) or `Target:` (fix side) metric tag chip so both halves align cleanly.
-9. **Knowledge Check #2 — Circuit Breaker Half-Open Probing**: second independent quiz instance on
-   the same poll mechanics and print behavior as slide 04. Scenario: a circuit breaker tripped OPEN
-   after 42% failures over 30s, its 20s cool-down just elapsed, and it is ready to enter HALF-OPEN
-   (`Which probing policy lets traffic recover without re-tripping the breaker?`). Correct answer:
-   allow a small bounded number of trial requests (probe budget) through and close only after
-   consecutive successes, re-opening immediately on failure — with distractors about releasing
-   100% of buffered traffic on first 200 OK, sending real traffic with 30s timeouts, or never
-   closing the breaker. Provide instant technical explanation on reveal.
-10. **Observability Golden Signals Matrix**: four metric cards (Latency, Traffic, Errors,
-    Saturation) in a row on desktop, each with a small SVG sparkline, unit-tagged target/SLO value,
-    and a crisp alert hint. Below the cards, a full-width SLO error-budget SVG bar for a 99.9%
-    availability target showing the monthly budget (43.2 minutes of allowed downtime/bad-event
-    budget out of 30 days), consumed vs remaining segments, burn-rate markers, and 2–3 short policy
-    notes explaining how teams act when burn rate spikes.
-11. **Production Readiness Cheat-Sheet**: an 8-item grid (`repeat(4, minmax(0, 1fr))` × 2 rows on
-    desktop AND print via `.checklist-grid`, 2 columns on tablets, 1 column on phones) covering timeouts, bounded retries with jitter and budgets, idempotency keys on writes,
-    circuit breakers + load shedding, bounded queues with backpressure, connection/worker pool
-    isolation with bulkheads, golden-signal alerts tied to SLO burn, and load + chaos game days with
-    rollback runbooks. Each item shows a number badge, short title, and one-sentence actionable rule.
-    On screen items can be clicked to toggle a checked state (with progress counter and bar); in
-    print render them all cleanly with crisp checkbox squares.
-12. **Closing Q&A, Lab Repo & Takeaway Handout**: left block with closing takeaway headline, three
-    short recap points, contact block showing `workshops@systemsguild.example` as a working
-    `mailto:workshops@systemsguild.example` link plus a copy-to-clipboard button (with graceful
-    fallback and "Copied" confirmation), and a link `href="#lab-pack"` that opens an in-page lab
-    pack modal offering downloadable client-generated `.md` files (starter README, reliability
-    adapter interface sketch, incident runbook skeleton, three post-workshop lab exercises) created
-    via `Blob` URLs with no network calls. Right/beside block features a prominent indigo
-    **Print Takeaway Handout PDF** button calling `window.print()` plus brief print instructions
-    (landscape 16:9, background graphics on).
+## Overlays
 
-## Overlays: Overview Grid (G) and Instructor Drawer (N)
+- **Overview (`G`)**: `.no-print` modal (`role="dialog"`, `aria-modal="true"`) with 4×3 index cards (2 columns on phones) bearing 12 distinct mini SVG motifs, numbers and titles. Click jumps and closes; `Esc`/backdrop close; focus close button on open, trap `Tab`, restore focus on close.
+- **Facilitator notes (`N`)**: `.no-print` right drawer (`role="dialog"`, `aria-modal="true"`) with `MM:SS` session elapsed clock, 180-minute pacing bar (`25/45/65/50` in moss/fern/ochre/terracotta, current segment highlighted), 3–4 naturalist talking points per slide, `Ask the group` prompt, and prev/next buttons.
+- **Journal starter modal**: `.no-print` dialog with `<pre>` Markdown preview (species account card template, 1 m² quadrat log table, five weekend missions, safety reminders), `Download .md` (Blob download `reading-the-understory-field-journal.md`, `try/catch` guarded), `Copy Markdown` with `aria-live` feedback, close button, `Esc` and backdrop close and focus restoration.
 
-- **Overview (`G`)**: light/slate backdrop overlay (`role="dialog"`, `aria-modal="true"`, Escape or
-  backdrop click closes) containing a clean **4×3 grid** on desktop (`grid-cols-4` at large widths,
-  collapsing to 3 and 2 columns on smaller screens) of all 12 slides. Each tile shows slide number,
-  short title, and a small code-drawn SVG thumbnail representing that slide's layout. Clicking a
-  tile jumps to that slide and closes the overlay. Highlight the current slide with an indigo ring.
-- **Instructor drawer (`N`)**: right-side light drawer (`sm:w-102.5` = 410px on desktop, full width
-  on narrow phones, hidden in print) with:
-  - Live session clock in large monospace (`HH:MM:SS`) with Pause/Resume and Reset buttons, plus a
-    180-minute pacing progress bar and text indicating which agenda module the clock currently falls
-    in.
-  - Current slide's facilitation note from `content.ts`: suggested minutes for this slide and target
-    window label, one-line key message, 2–3 concise talking points, a question to ask the room, and
-    a "watch for" common misconception. Include Prev/Next buttons at the bottom of the drawer.
-  - Drawer slides with the deck or jumps slides without closing itself, and closes via `N`, `Esc`,
-    or its close button.
+## 16:9 print handout
 
-## Print handout rules (`src/index.css`)
+Set `@page { size: 16in 9in; margin: 0; }` and scope all mobile rules to `@media screen and (max-width: 1023.98px)`. In `@media print`: hide `.no-print`; force `.print-only` and `.reveal-collapsible` `display: block !important` and `.only-collapsed` hidden. Force every `.slide-page` to `display: block !important; position: relative !important; width: 16in !important; height: 9in !important; overflow: hidden !important; break-after: page !important` (`auto` on `:last-child`) and inner `.slide-canvas` (`1440px × 810px`, absolute `0,0`) to `transform: scale(1.0666666667) !important; transform-origin: top left` (`16in = 1536px`), `print-color-adjust: exact`, animations off. Result: **12 pages of `1152 × 648` pt** (`MediaBox [0 0 1152 648]`) with answer keys and packed labels visible and no footer overlap.
 
-- `@page { size: 16in 9in; margin: 0; }`. (16in is 1536px at 96dpi, so a 1440×810 canvas scaled by
-  `1536 / 1440` fills every page exactly with no white margin.)
-- Hide top bar, bottom bar, continuous progress rail, overlays, and all in-slide interactive control
-  buttons via `.no-print` (`display: none !important`).
-- Override screen `display: none` on `.slide-page`: force every `.slide-page` to `display: block
-  !important`, `break-after: page` (and `page-break-after: always`), with `:last-child` avoiding an
-  extra blank trailing page.
-- In print, each `.slide-canvas` returns to fixed `1440px × 810px` with
-  `transform: scale(1.0666666667)` (`transform-origin: top left`, `!important`) regardless of
-  viewport width, and inner scroll containers show full diagrams without scrollbars.
-- Add a `.print-only` class (`display: none` on screen, `display: block !important` in print) to
-  reveal quiz correct-answer keys and any essential static summary that screen-only controls
-  otherwise provide. Set `print-color-adjust: exact` on body so indigo/emerald/amber fills print
-  faithfully.
+## Tech, accessibility and placeholders
 
-## Quality constraints
+React 19, strict TypeScript (`noUnusedLocals`, `noUnusedParameters`), Vite 8 (`tsc --noEmit && vite build`), Tailwind CSS 4, `lucide-react`. Use canonical Tailwind utilities (`w-px`, `max-w-300`, `-rotate-6`, `/6`, `z-50`) and plain CSS classes for `1440px`/`810px`. Visible `:focus-visible` outlines, `aria-pressed` on toggles, `aria-live` readouts. Under `prefers-reduced-motion: reduce` disable animations and force `opacity: 1 !important`; gate motion under `no-preference`. Zero external runtime requests.
 
-- No console errors, uncaught promise rejections, failed asset requests, or horizontal page overflow
-  at 1440×900, 768×1024, or 390×844.
-- Internal anchor links use real section hashes (such as `href="#lab-pack"`), never bare `./` links.
-- Keep slide content within the 16:9 frame on desktop with comfortable breathing room — verify every
-  slide at 1440×900 with nothing clipped below the bottom of the card.
+Fernhollow Field School, Wren Halvorsen, the email and `example.org` are fictional placeholders. Poll tallies are simulated and the quadrat model is a classroom simulation, not field data. Safety notes are educational reminders, not a substitute for professional training or local safety guidance.

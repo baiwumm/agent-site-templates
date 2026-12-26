@@ -67,3 +67,5 @@ export function useCountdown(initialSeconds: number) {
     reset,
   };
 }
+
+export type CountdownController = ReturnType<typeof useCountdown>;

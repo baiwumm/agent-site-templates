@@ -2,25 +2,12 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Formats seconds as HH:MM:SS (e.g. 00:06:41). */
-export function formatHMS(totalSeconds: number): string {
-  const s = Math.max(0, Math.floor(totalSeconds));
-  const hours = Math.floor(s / 3600);
-  const minutes = Math.floor((s % 3600) / 60);
-  const seconds = s % 60;
-  return [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':');
-}
-
-/** Formats seconds as MM:SS (e.g. 09:59). */
+/** Formats a whole-second count as MM:SS (e.g. 09:05). */
 export function formatMS(totalSeconds: number): string {
-  const s = Math.max(0, Math.ceil(totalSeconds));
+  const s = Math.max(0, Math.floor(totalSeconds));
   const minutes = Math.floor(s / 60);
   const seconds = s % 60;
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-}
-
-export function formatInt(value: number): string {
-  return Math.round(value).toLocaleString('en-US');
 }
 
 /**
@@ -32,5 +19,50 @@ export function releasePointerFocus(event: { detail: number; currentTarget: unkn
   if (event.detail > 0) {
     const el = event.currentTarget as { blur?: () => void } | null;
     el?.blur?.();
+  }
+}
+
+/**
+ * Clipboard write that survives sandboxed iframes and denied clipboard permissions
+ * without ever throwing an uncaught error.
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall back to the legacy execCommand path below.
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    textarea.style.top = '0';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+export function printWhenFontsReady(): void {
+  try {
+    const ready = document.fonts?.ready;
+    if (ready && typeof ready.then === 'function') {
+      ready.then(() => window.print()).catch(() => window.print());
+    } else {
+      window.print();
+    }
+  } catch {
+    window.print();
   }
 }
