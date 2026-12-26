@@ -1,9 +1,9 @@
 import { X } from 'lucide-react'
-import { copy } from '../content'
+import { brandConfig, copy } from '../content'
 import type { GameAction, GameState } from '../game/engine'
 import { Dialog } from './Dialog'
-import { CoinsLine, SeedShopRows } from './SeedShop'
-import { SeedPouch } from './SeedPouch'
+import { CoinsLine, MarketList } from './SeedShop'
+import { CuttingTray } from './SeedPouch'
 
 export interface HelpDialogProps {
   onClose: () => void
@@ -18,23 +18,26 @@ export function HelpDialog({ onClose, reducedMotion }: HelpDialogProps) {
       {(requestClose) => (
         <>
           <div className="dialog-head">
-            <h2 id={titleId} className="dialog-title">
-              {copy.help.title}
-            </h2>
+            <div>
+              <p className="dialog-kicker">{brandConfig.brand}</p>
+              <h2 id={titleId} className="dialog-title">
+                {copy.help.title}
+              </h2>
+            </div>
             <button type="button" className="icon-btn dialog-close" onClick={requestClose} aria-label={copy.common.close}>
               <X size={20} strokeWidth={2.2} aria-hidden="true" />
             </button>
           </div>
-          <ul className="help-steps">
+          <ol className="help-steps">
             {copy.help.steps.map((step, index) => (
               <li key={step}>
-                <span className="help-num" aria-hidden="true">
+                <span className="help-num mono" aria-hidden="true">
                   {index + 1}
                 </span>
                 <span>{step}</span>
               </li>
             ))}
-          </ul>
+          </ol>
           <p className="help-controls">{copy.help.controls}</p>
           <button type="button" className="btn btn--primary dialog-primary" data-autofocus onClick={requestClose}>
             {copy.help.close}
@@ -59,16 +62,19 @@ export function ResetDialog({ onClose, onConfirm, reducedMotion }: ResetDialogPr
       {(requestClose) => (
         <>
           <div className="dialog-head">
-            <h2 id={titleId} className="dialog-title">
-              {copy.reset.title}
-            </h2>
+            <div>
+              <p className="dialog-kicker">{brandConfig.rooftopName}</p>
+              <h2 id={titleId} className="dialog-title">
+                {copy.reset.title}
+              </h2>
+            </div>
             <button type="button" className="icon-btn dialog-close" onClick={requestClose} aria-label={copy.common.close}>
               <X size={20} strokeWidth={2.2} aria-hidden="true" />
             </button>
           </div>
           <p className="dialog-body">{copy.reset.body}</p>
           <div className="dialog-actions">
-            <button type="button" className="btn btn--primary" data-autofocus onClick={requestClose}>
+            <button type="button" className="btn btn--ghost" data-autofocus onClick={requestClose}>
               {copy.reset.keep}
             </button>
             <button type="button" className="btn btn--danger" onClick={onConfirm}>
@@ -97,7 +103,7 @@ export function ShopSheet({ state, dispatch, pulseCropId, onClose, reducedMotion
       labelledBy={titleId}
       onClose={onClose}
       variant="sheet"
-      exitMs={120}
+      exitMs={140}
       reducedMotion={reducedMotion}
       className="shop-sheet"
     >
@@ -105,6 +111,7 @@ export function ShopSheet({ state, dispatch, pulseCropId, onClose, reducedMotion
         <>
           <div className="sheet-head">
             <div className="sheet-head-text">
+              <p className="dialog-kicker">{copy.sheet.kicker}</p>
               <h2 id={titleId} className="dialog-title">
                 {copy.sheet.title}
               </h2>
@@ -116,14 +123,10 @@ export function ShopSheet({ state, dispatch, pulseCropId, onClose, reducedMotion
             </button>
           </div>
           <div className="sheet-body">
-            <SeedPouch state={state} dispatch={dispatch} pulseCropId={pulseCropId} embedded headingId="sheet-pouch-title" />
-            <section className="sheet-shop" aria-labelledby="sheet-shop-title">
-              <h3 id="sheet-shop-title" className="sheet-subtitle">
-                {copy.shop.title}
-              </h3>
-              <p className="panel-sub">{copy.shop.subtitle}</p>
-              <SeedShopRows state={state} dispatch={dispatch} idPrefix="sheet" />
+            <section className="sheet-market" aria-label={copy.shop.title}>
+              <MarketList state={state} dispatch={dispatch} idPrefix="sheet" />
             </section>
+            <CuttingTray state={state} dispatch={dispatch} pulseCropId={pulseCropId} variant="sheet" headingId="sheet-tray-title" />
           </div>
         </>
       )}

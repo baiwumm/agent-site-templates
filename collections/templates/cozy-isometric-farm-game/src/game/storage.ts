@@ -1,6 +1,6 @@
-// Persistence helpers: a single versioned localStorage key derived from the brand
-// slug, strict validation of everything read back, and safe fallbacks when storage
-// is empty, corrupt or unavailable.
+// Persistence helpers: one versioned localStorage key derived from the brand slug
+// ("skyline-leafworks-tea-v1"), strict validation of everything read back, and safe
+// fallbacks when storage is empty, corrupt or unavailable. Every access is guarded.
 
 import { STORAGE_KEY, STORAGE_VERSION, copy, crops, type PhaseId, type ToolId } from '../content'
 import {
@@ -80,15 +80,15 @@ export function parsePersisted(raw: string): PersistedGame | null {
     }
 
     if (item.kind === 'grass') {
-      // Grass must be untouched: no crop, no progress, never watered.
+      // Unbuilt roof pavers must be empty, unprogressed and dry.
       if (crop !== null || item.progress !== 0 || item.watered) return null
     } else if (crop === null) {
-      // Empty tilled soil cannot carry progress or a watered flag.
+      // An empty planter bed cannot carry progress or a misted flag.
       if (item.progress !== 0 || item.watered) return null
     } else {
       const growDays = crops[crop].growDays
       if (item.progress > growDays) return null
-      // Ripe crops are never watered: watering stops once a crop is ready.
+      // Ripe flushes are never misted: misting stops once a cultivar is ready.
       if (item.watered && item.progress >= growDays) return null
     }
 
@@ -119,7 +119,7 @@ export function parsePersisted(raw: string): PersistedGame | null {
   }
 }
 
-/** Loads saved progress, falling back to the specified initial farm on corrupt data. */
+/** Loads saved progress, falling back to a fresh initial rooftop on corrupt data. */
 export function loadGame(storage: StorageLike | null = defaultStorage()): LoadResult {
   if (!storage) {
     return {
