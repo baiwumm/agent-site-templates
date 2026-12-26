@@ -28,7 +28,7 @@ body:
         - Gallery page (search, filters, layout, links)
         - Item demo (a built demo under /<type>/<slug>/)
         - Validation or build scripts
-        - GitHub Pages deployment
+        - EdgeOne Makers deployment
         - Documentation
         - GitHub configuration (issue forms, PR template, workflows)
     validations:

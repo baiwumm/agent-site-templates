@@ -86,42 +86,13 @@ jobs:
           npm run check:gallery
 
       # The build installs and runs template code, so this job must not hold deploy
-      # rights; the artifact is the only thing the deploy jobs receive from it.
-      - name: Upload Pages artifact
-        if: github.event_name == 'push'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
-          include-hidden-files: true
-
-      # The same output as plain files: EdgeOne Makers takes a folder, not the tarball
-      # deploy-pages expects.
+      # rights; the artifact is the only thing the deploy job receives from it.
       - name: Upload site artifact
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v7
         with:
           name: site
           path: _site
-
-  deploy:
-    name: Deploy gallery
-    needs: verify
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Configure Pages
-        uses: actions/configure-pages@v6
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
 
   deploy-edgeone:
     name: Deploy to EdgeOne Makers
@@ -131,6 +102,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: edgeone
+      url: https://vibe.baiwumm.com/
     steps:
       # No checkout: only the verified artifact and the official CLI run in this job.
       - name: Download site artifact
