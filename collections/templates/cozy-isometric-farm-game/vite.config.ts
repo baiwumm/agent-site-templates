@@ -19,7 +19,7 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'farm-document-title',
+      name: 'rooftop-document-title',
       transformIndexHtml(html) {
         return html.replace('<title></title>', `<title>${escapeHtml(brandConfig.brand)}</title>`)
       },

@@ -1,45 +1,39 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { ArrowUpRight, Mail } from 'lucide-react'
 import { content } from '../content'
-import { EASE } from '../lib/motion'
-import SocialChip from './SocialChip'
 
-/** Hairline-topped micro-footer: sample social chips on the left, copyright and credit on the right. */
+/** Hairline-topped studio footer: collective copyright, browser privacy note and IANA-only links. */
 export default function MicroFooter() {
-  const reduce = Boolean(useReducedMotion())
   const { footer } = content
 
   return (
-    <motion.footer
-      initial={reduce ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={reduce ? { duration: 0 } : { duration: 0.55, delay: 0.62, ease: EASE }}
-      className="mt-auto"
-    >
-      <div className="mx-auto w-full max-w-shell px-6">
-        <div className="border-t border-line/80 pb-5 pt-4 sm:pb-6 sm:pt-5">
-          <div className="flex flex-col gap-3 min-[640px]:flex-row min-[640px]:items-center min-[640px]:justify-between min-[640px]:gap-6">
-            <ul className="flex flex-wrap items-center gap-2.5">
-              {footer.socials.map((social) => (
-                <li key={social.label}>
-                  <SocialChip social={social} />
-                </li>
-              ))}
-            </ul>
-
-            <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px] leading-[1.5] text-mist">
-              <span>{footer.copyright}</span>
-              <a
-                href={footer.credit.href}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-sm text-mist/70 transition-colors duration-160 ease-out hover:text-bone"
-              >
-                {footer.credit.text}
-              </a>
-            </p>
-          </div>
+    <footer className="relative z-10 mt-auto border-t border-hairline">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-3 px-6 py-4 sm:flex-row sm:items-center lg:px-10">
+        <div>
+          <p className="text-xs leading-snug text-muted">{footer.copyright}</p>
+          <p className="mt-1 font-mono text-[10px] leading-snug text-muted/85">{footer.privacy}</p>
         </div>
+
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+          {footer.links.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                className="inline-flex items-center gap-1 rounded-sm text-muted underline-offset-4 transition-colors hover:text-cream hover:underline"
+              >
+                {!link.external && <Mail size={12} strokeWidth={1.75} aria-hidden="true" className="text-copper" />}
+                <span>{link.label}</span>
+                {link.external && (
+                  <>
+                    <ArrowUpRight size={12} strokeWidth={1.75} aria-hidden="true" className="text-copper" />
+                    <span className="sr-only"> {footer.newWindowNote}</span>
+                  </>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-    </motion.footer>
+    </footer>
   )
 }

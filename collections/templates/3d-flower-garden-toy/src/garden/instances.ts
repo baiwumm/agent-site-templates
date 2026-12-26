@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { FLOWER_SET, palette } from '../content';
+import { FLOWER_SET } from '../content';
 import {
-  createBellGeometry,
-  createCenterGeometry,
-  createGrassGeometry,
-  createLeafGeometry,
-  createPetalGeometry,
+  PLINTH_SCALE,
+  TABLETOP_Y,
+  TICK_ANNULUS_Y,
+  createAccentGeometry,
+  createHeadGeometry,
+  createMicroCogGeometry,
+  createRivetGeometry,
   createStemGeometry,
   heightAt,
-  islandPoint,
   mulberry32,
 } from './geometry';
 
@@ -52,7 +53,7 @@ export interface GardenState {
   toast: { message: string; id: number } | null;
 }
 
-interface WindUniforms {
+interface DraftUniforms {
   uTime: { value: number };
   uWind: { value: number };
   uReducedMotion: { value: number };
@@ -65,21 +66,21 @@ interface InstanceAttributes {
   growth: THREE.InstancedBufferAttribute;
 }
 
-const petalCounts = [10, 6, 5, 8] as const;
+const HEAD_SCALE = [1.05, 1.05, 1.1, 1.08] as const;
+const BASE_HEIGHT = [0.98, 0.88, 0.8, 0.96] as const;
 const scratchMatrix = new THREE.Matrix4();
 const scratchPosition = new THREE.Vector3();
 const scratchScale = new THREE.Vector3();
 const scratchEuler = new THREE.Euler();
 const stemQuaternion = new THREE.Quaternion();
+const headQuaternion = new THREE.Quaternion();
 const yawQuaternion = new THREE.Quaternion();
 const tiltQuaternion = new THREE.Quaternion();
-const partQuaternion = new THREE.Quaternion();
 const localOffset = new THREE.Vector3();
-const headOffset = new THREE.Vector3();
-const bellOffset = new THREE.Vector3();
+const headPosition = new THREE.Vector3();
+const accentPosition = new THREE.Vector3();
 const yAxis = new THREE.Vector3(0, 1, 0);
-const zAxis = new THREE.Vector3(0, 0, 1);
-const hiddenMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+const xAxis = new THREE.Vector3(1, 0, 0);
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -96,17 +97,7 @@ function easeOutBackCapped(value: number): number {
   return Math.min(1, 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2));
 }
 
-function createWindMaterial(
-  color: string,
-  uniforms: WindUniforms,
-  doubleSide = false,
-): THREE.MeshStandardMaterial {
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.88,
-    metalness: 0,
-    side: doubleSide ? THREE.DoubleSide : THREE.FrontSide,
-  });
+function applyDraftShader<T extends THREE.MeshStandardMaterial>(material: T, uniforms: DraftUniforms): T {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uniforms.uTime;
     shader.uniforms.uWind = uniforms.uWind;
@@ -126,12 +117,11 @@ function createWindMaterial(
         vec4 mvPosition = vec4(transformed, 1.0);
         #ifdef USE_INSTANCING
           mvPosition = instanceMatrix * mvPosition;
-          float windWeight = smoothstep(0.015, 1.15, max(mvPosition.y, 0.0));
-          float broadWave = sin(uTime * 1.35 + aPhase + mvPosition.x * 0.31 + mvPosition.z * 0.23);
-          float smallWave = sin(uTime * 2.15 + aPhase * 1.71 + mvPosition.z * 0.43);
-          float movingLean = uWind * 0.32 * (broadWave * 0.68 + smallWave * 0.32) * windWeight;
-          float restingLean = uWind * 0.14 * windWeight;
-          float lean = mix(movingLean, restingLean, step(0.5, uReducedMotion));
+          float windWeight = smoothstep(0.02, 1.45, max(mvPosition.y, 0.0));
+          float broadWave = sin(uTime * 1.25 + aPhase + mvPosition.x * 0.28 + mvPosition.z * 0.21);
+          float smallWave = sin(uTime * 2.05 + aPhase * 1.71 + mvPosition.z * 0.39);
+          float movingLean = uWind * 0.24 * (broadWave * 0.68 + smallWave * 0.32) * windWeight;
+          float lean = movingLean * (1.0 - step(0.5, uReducedMotion));
           mvPosition.x += lean * 0.866;
           mvPosition.z += lean * 0.5;
         #endif
@@ -139,7 +129,7 @@ function createWindMaterial(
         gl_Position = projectionMatrix * mvPosition;
       `);
   };
-  material.customProgramCacheKey = () => 'garden-shared-wind-v1';
+  material.customProgramCacheKey = () => 'clockwork-shared-draft-v1';
   return material;
 }
 
@@ -172,10 +162,7 @@ class PartPool {
   }
 
   clear(): void {
-    for (let index = 0; index < this.capacity; index += 1) {
-      this.mesh.setMatrixAt(index, hiddenMatrix);
-    }
-    this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.count = 0;
     for (const attribute of Object.values(this.attributes)) {
       attribute.array.fill(0);
       attribute.needsUpdate = true;
@@ -187,6 +174,7 @@ class PartPool {
     this.attributes.phase.setX(index, flower.phase);
     this.attributes.height.setX(index, flower.height);
     this.attributes.growth.setX(index, growth);
+    if (this.mesh.count <= index) this.mesh.count = index + 1;
   }
 
   markDataDirty(): void {
@@ -201,16 +189,15 @@ class PartPool {
 
 interface TypePools {
   stem: PartPool;
-  leaf: PartPool;
-  petal: PartPool;
-  center: PartPool;
+  head: PartPool;
+  accent: PartPool;
 }
 
 export class FlowerInstances {
   readonly group = new THREE.Group();
-  readonly uniforms: WindUniforms = {
+  readonly uniforms: DraftUniforms = {
     uTime: { value: 0 },
-    uWind: { value: 0.35 },
+    uWind: { value: 0.25 },
     uReducedMotion: { value: 0 },
   };
   private readonly pools: TypePools[] = [];
@@ -218,55 +205,72 @@ export class FlowerInstances {
   private readonly growing = new Set<Clump>();
 
   constructor() {
-    this.group.name = 'Instanced botanical pools';
-    const stemBase = createStemGeometry();
-    const leafBase = createLeafGeometry();
-    const centerBase = createCenterGeometry();
-    const petalBases = [
-      createPetalGeometry(0.36, 0.055),
-      createPetalGeometry(0.42, 0.15),
-      createBellGeometry(),
-      createPetalGeometry(0.36, 0.105, true),
-    ];
+    this.group.name = 'Instanced mechanical bloom pools';
+    const stemBases = [0, 1, 2, 3].map((type) => createStemGeometry(type));
+    const headBases = [0, 1, 2, 3].map((type) => createHeadGeometry(type));
+    const accentBases = [0, 1, 2, 3].map((type) => createAccentGeometry(type));
 
     for (let type = 0; type < 4; type += 1) {
       const spec = FLOWER_SET[type];
+      const stemMaterial = applyDraftShader(new THREE.MeshStandardMaterial({
+        color: spec.stem,
+        metalness: type === 0 ? 0.85 : type === 1 ? 0.9 : type === 2 ? 0.9 : 0.88,
+        roughness: type === 3 ? 0.32 : type === 0 ? 0.3 : 0.28,
+      }), this.uniforms);
+      const headMaterial = type === 1
+        ? applyDraftShader(new THREE.MeshPhysicalMaterial({
+          color: spec.petal,
+          metalness: 0.05,
+          roughness: 0.18,
+          clearcoat: 0.65,
+          clearcoatRoughness: 0.16,
+          side: THREE.DoubleSide,
+        }), this.uniforms)
+        : applyDraftShader(new THREE.MeshStandardMaterial({
+          color: spec.petal,
+          metalness: type === 0 ? 0.92 : type === 2 ? 0.9 : 0.93,
+          roughness: type === 0 ? 0.26 : type === 2 ? 0.27 : 0.24,
+        }), this.uniforms);
+      const accentMaterial = type === 0
+        ? applyDraftShader(new THREE.MeshStandardMaterial({
+          color: spec.accent,
+          metalness: 0.2,
+          roughness: 0.16,
+          emissive: '#7A1A10',
+          emissiveIntensity: 0.45,
+        }), this.uniforms)
+        : type === 3
+          ? applyDraftShader(new THREE.MeshStandardMaterial({
+            color: spec.accent,
+            emissive: '#E0913A',
+            emissiveIntensity: 0.75,
+            metalness: 0.12,
+            roughness: 0.2,
+          }), this.uniforms)
+          : applyDraftShader(new THREE.MeshStandardMaterial({
+            color: spec.accent,
+            metalness: type === 2 ? 0.94 : 0.92,
+            roughness: type === 2 ? 0.22 : 0.25,
+          }), this.uniforms);
+
       const pools: TypePools = {
-        stem: new PartPool(
-          stemBase,
-          createWindMaterial(palette.moss, this.uniforms),
-          MAX_FLOWERS_PER_TYPE,
-        ),
-        leaf: new PartPool(
-          leafBase,
-          createWindMaterial(type % 2 === 0 ? '#668A55' : '#5F8054', this.uniforms, true),
-          MAX_FLOWERS_PER_TYPE * 2,
-        ),
-        petal: new PartPool(
-          petalBases[type],
-          createWindMaterial(spec.petal, this.uniforms, true),
-          MAX_FLOWERS_PER_TYPE * petalCounts[type],
-        ),
-        center: new PartPool(
-          centerBase,
-          createWindMaterial(spec.center, this.uniforms),
-          MAX_FLOWERS_PER_TYPE,
-        ),
+        stem: new PartPool(stemBases[type], stemMaterial, MAX_FLOWERS_PER_TYPE),
+        head: new PartPool(headBases[type], headMaterial, MAX_FLOWERS_PER_TYPE),
+        accent: new PartPool(accentBases[type], accentMaterial, MAX_FLOWERS_PER_TYPE),
       };
       this.pools.push(pools);
-      this.group.add(pools.stem.mesh, pools.leaf.mesh, pools.petal.mesh, pools.center.mesh);
+      this.group.add(pools.stem.mesh, pools.head.mesh, pools.accent.mesh);
     }
 
-    stemBase.dispose();
-    leafBase.dispose();
-    centerBase.dispose();
-    petalBases.forEach((geometry) => geometry.dispose());
+    stemBases.forEach((geometry) => geometry.dispose());
+    headBases.forEach((geometry) => geometry.dispose());
+    accentBases.forEach((geometry) => geometry.dispose());
   }
 
   addClump(clump: Clump, now: number, animate: boolean, reducedMotion: boolean): void {
     for (const flower of clump.flowers) {
       const slot = this.nextSlots[flower.type];
-      if (slot >= MAX_FLOWERS_PER_TYPE) throw new Error('Flower instance capacity exceeded.');
+      if (slot >= MAX_FLOWERS_PER_TYPE) throw new Error('Mechanism instance capacity exceeded.');
       flower.slot = slot;
       this.nextSlots[flower.type] += 1;
       if (!animate) flower.birth = -1000;
@@ -280,9 +284,8 @@ export class FlowerInstances {
     this.nextSlots.fill(0);
     for (const pools of this.pools) {
       pools.stem.clear();
-      pools.leaf.clear();
-      pools.petal.clear();
-      pools.center.clear();
+      pools.head.clear();
+      pools.accent.clear();
     }
   }
 
@@ -292,14 +295,14 @@ export class FlowerInstances {
   }
 
   update(time: number, reducedMotion: boolean): void {
-    this.uniforms.uTime.value = time;
+    this.uniforms.uTime.value = reducedMotion ? 0 : time;
     this.uniforms.uReducedMotion.value = reducedMotion ? 1 : 0;
     if (this.growing.size === 0) return;
 
     for (const clump of this.growing) {
       let complete = true;
       for (const flower of clump.flowers) {
-        if ((time - flower.birth) * 1000 < 840) complete = false;
+        if ((time - flower.birth) * 1000 < 900) complete = false;
         this.writeFlower(flower, time, reducedMotion);
       }
       if (complete || reducedMotion) this.growing.delete(clump);
@@ -308,163 +311,157 @@ export class FlowerInstances {
 
   private writeFlower(flower: PlantedFlower, now: number, immediate: boolean): void {
     const pools = this.pools[flower.type];
-    const elapsed = immediate ? 1000 : Math.max(0, (now - flower.birth) * 1000);
-    const stemGrowth = easeOutCubic(elapsed / 480);
-    const petalGrowth = easeOutBackCapped((elapsed - 480) / 360);
+    const scale = HEAD_SCALE[flower.type];
+    const elapsed = immediate ? 2000 : Math.max(0, (now - flower.birth) * 1000);
+    const stemGrowth = easeOutCubic(elapsed / 520);
+    const headGrowth = easeOutBackCapped((elapsed - 420) / 420);
     const headHeight = flower.height * stemGrowth;
     const base = scratchPosition.set(flower.x, flower.y, flower.z);
 
-    scratchEuler.set(flower.lean * 0.3, flower.yaw, flower.lean * 0.5, 'XYZ');
+    scratchEuler.set(flower.lean * 0.24, flower.yaw, flower.lean * 0.36, 'XYZ');
     stemQuaternion.setFromEuler(scratchEuler);
 
-    scratchScale.set(Math.min(1, stemGrowth * 2), Math.max(0.0001, headHeight), Math.min(1, stemGrowth * 2));
+    const stemWidth = Math.max(0.0001, Math.min(1, stemGrowth * 2));
+    scratchScale.set(stemWidth, Math.max(0.0001, headHeight), stemWidth);
     scratchMatrix.compose(base, stemQuaternion, scratchScale);
     pools.stem.mesh.setMatrixAt(flower.slot, scratchMatrix);
-
-    for (let leaf = 0; leaf < 2; leaf += 1) {
-      const fraction = leaf === 0 ? 0.34 : 0.57;
-      localOffset.set(0, headHeight * fraction, 0).applyQuaternion(stemQuaternion).add(base);
-      yawQuaternion.setFromAxisAngle(yAxis, flower.yaw + leaf * Math.PI * 0.92 + 0.45);
-      tiltQuaternion.setFromAxisAngle(zAxis, leaf === 0 ? 0.24 : -0.06);
-      partQuaternion.copy(stemQuaternion).multiply(yawQuaternion).multiply(tiltQuaternion);
-      scratchScale.setScalar(stemGrowth);
-      scratchMatrix.compose(localOffset, partQuaternion, scratchScale);
-      const index = flower.slot * 2 + leaf;
-      pools.leaf.mesh.setMatrixAt(index, scratchMatrix);
-      pools.leaf.setData(index, flower, stemGrowth);
-    }
-
-    localOffset.set(0, headHeight, 0).applyQuaternion(stemQuaternion).add(base);
-    const headPosition = headOffset.copy(localOffset);
-    const petalCount = petalCounts[flower.type];
-    for (let petal = 0; petal < petalCount; petal += 1) {
-      const angle = (petal / petalCount) * Math.PI * 2 + flower.yaw * 0.35;
-      const petalPosition = scratchPosition.copy(headPosition);
-      let openTilt = 0;
-
-      if (flower.type === 2) {
-        const bellPosition = bellOffset.set(
-          Math.cos(angle) * 0.13,
-          -0.02 - (petal % 2) * 0.055,
-          Math.sin(angle) * 0.13,
-        ).applyQuaternion(stemQuaternion);
-        petalPosition.add(bellPosition);
-        openTilt = 0.08 + (1 - petalGrowth) * 0.5;
-      } else {
-        openTilt = flower.type === 1
-          ? 0.8 + (1 - petalGrowth) * 0.62
-          : (flower.type === 0 ? 0.06 : 0.015) + (1 - petalGrowth) * 1.1;
-      }
-
-      yawQuaternion.setFromAxisAngle(yAxis, -angle);
-      tiltQuaternion.setFromAxisAngle(zAxis, openTilt);
-      partQuaternion.copy(stemQuaternion).multiply(yawQuaternion).multiply(tiltQuaternion);
-      scratchScale.setScalar(Math.max(0.0001, petalGrowth));
-      scratchMatrix.compose(petalPosition, partQuaternion, scratchScale);
-      const index = flower.slot * petalCount + petal;
-      pools.petal.mesh.setMatrixAt(index, scratchMatrix);
-      pools.petal.setData(index, flower, petalGrowth);
-    }
-
-    const centerPosition = scratchPosition.copy(headPosition);
-    if (flower.type === 1) {
-      localOffset.set(0, 0.08 * petalGrowth, 0).applyQuaternion(stemQuaternion);
-      centerPosition.add(localOffset);
-    } else if (flower.type !== 2) {
-      localOffset.set(0, 0.035 * petalGrowth, 0).applyQuaternion(stemQuaternion);
-      centerPosition.add(localOffset);
-    }
-    const centerScale = flower.type === 2 ? 0.55 : 1;
-    scratchScale.set(
-      Math.max(0.0001, petalGrowth * centerScale),
-      Math.max(0.0001, petalGrowth * (flower.type === 2 ? 0.7 : 0.48)),
-      Math.max(0.0001, petalGrowth * centerScale),
-    );
-    scratchMatrix.compose(centerPosition, stemQuaternion, scratchScale);
-    pools.center.mesh.setMatrixAt(flower.slot, scratchMatrix);
-
     pools.stem.setData(flower.slot, flower, stemGrowth);
-    pools.center.setData(flower.slot, flower, petalGrowth);
-    pools.stem.mesh.instanceMatrix.needsUpdate = true;
-    pools.leaf.mesh.instanceMatrix.needsUpdate = true;
-    pools.petal.mesh.instanceMatrix.needsUpdate = true;
-    pools.center.mesh.instanceMatrix.needsUpdate = true;
-    pools.stem.markDataDirty();
-    pools.leaf.markDataDirty();
-    pools.petal.markDataDirty();
-    pools.center.markDataDirty();
+
+    const headScale = Math.max(0.0001, headGrowth * scale);
+    let accentLocalY = 0;
+    let useHeadQuatForAccent = false;
+
+    if (flower.type === 0) {
+      localOffset.set(0, headHeight + 0.05 * headGrowth, 0).applyQuaternion(stemQuaternion).add(base);
+      headPosition.copy(localOffset);
+      const openTilt = 0.68 + (1 - headGrowth) * 0.5;
+      yawQuaternion.setFromAxisAngle(yAxis, flower.yaw);
+      tiltQuaternion.setFromAxisAngle(xAxis, openTilt);
+      headQuaternion.copy(stemQuaternion).multiply(yawQuaternion).multiply(tiltQuaternion);
+      accentLocalY = 0.078 * scale * headGrowth;
+      useHeadQuatForAccent = true;
+    } else if (flower.type === 1) {
+      localOffset.set(0, headHeight + 0.018, 0).applyQuaternion(stemQuaternion).add(base);
+      headPosition.copy(localOffset);
+      headQuaternion.copy(stemQuaternion);
+      accentLocalY = 0.355 * scale * headGrowth;
+    } else if (flower.type === 2) {
+      localOffset.set(0, headHeight + 0.01, 0).applyQuaternion(stemQuaternion).add(base);
+      headPosition.copy(localOffset);
+      yawQuaternion.setFromAxisAngle(yAxis, flower.phase);
+      headQuaternion.copy(stemQuaternion).multiply(yawQuaternion);
+      accentLocalY = 0.022 * scale * headGrowth;
+    } else {
+      const centerOffset = 0.35 * scale * headGrowth + 0.012;
+      localOffset.set(0, headHeight + centerOffset, 0).applyQuaternion(stemQuaternion).add(base);
+      headPosition.copy(localOffset);
+      yawQuaternion.setFromAxisAngle(yAxis, flower.yaw * 0.5);
+      headQuaternion.copy(stemQuaternion).multiply(yawQuaternion);
+      accentLocalY = 0;
+    }
+
+    scratchScale.setScalar(headScale);
+    scratchMatrix.compose(headPosition, headQuaternion, scratchScale);
+    pools.head.mesh.setMatrixAt(flower.slot, scratchMatrix);
+    pools.head.setData(flower.slot, flower, headGrowth);
+
+    accentPosition.set(0, accentLocalY, 0)
+      .applyQuaternion(useHeadQuatForAccent ? headQuaternion : stemQuaternion)
+      .add(headPosition);
+    scratchScale.setScalar(Math.max(0.0001, headGrowth * scale));
+    scratchMatrix.compose(accentPosition, useHeadQuatForAccent ? headQuaternion : stemQuaternion, scratchScale);
+    pools.accent.mesh.setMatrixAt(flower.slot, scratchMatrix);
+    pools.accent.setData(flower.slot, flower, headGrowth);
+
+    for (const pool of [pools.stem, pools.head, pools.accent]) {
+      pool.mesh.instanceMatrix.needsUpdate = true;
+      pool.markDataDirty();
+    }
   }
 
   dispose(): void {
     for (const pools of this.pools) {
       pools.stem.dispose();
-      pools.leaf.dispose();
-      pools.petal.dispose();
-      pools.center.dispose();
+      pools.head.dispose();
+      pools.accent.dispose();
     }
   }
 }
 
-export class GrassInstances {
-  readonly mesh: THREE.InstancedMesh;
-  private readonly desktopCount = 1800;
-  private readonly mobileCount = 900;
-  private visibleCount: number;
+export class ScatterInstances {
+  readonly group = new THREE.Group();
+  readonly cogs: THREE.InstancedMesh;
+  readonly rivets: THREE.InstancedMesh;
+  private readonly cogCapacity = 102;
+  private readonly rivetCapacity = 72;
 
-  constructor(mobile: boolean, uniforms: WindUniforms) {
-    const geometry = createGrassGeometry();
-    const capacity = this.desktopCount;
-    const attributes: InstanceAttributes = {
-      birth: new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1),
-      phase: new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1),
-      height: new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1),
-      growth: new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1),
-    };
-    geometry.setAttribute('aBirth', attributes.birth);
-    geometry.setAttribute('aPhase', attributes.phase);
-    geometry.setAttribute('aHeight', attributes.height);
-    geometry.setAttribute('aGrowth', attributes.growth);
-    const material = createWindMaterial('#FFFFFF', uniforms, true);
-    this.mesh = new THREE.InstancedMesh(geometry, material, capacity);
-    this.mesh.name = 'Shared-wind grass blades';
-    this.mesh.frustumCulled = false;
-    this.mesh.receiveShadow = true;
-    this.visibleCount = mobile ? this.mobileCount : this.desktopCount;
-    this.mesh.count = this.visibleCount;
-
-    const random = mulberry32(91207);
-    const dummy = new THREE.Object3D();
-    const baseColor = new THREE.Color('#759B60');
-    for (let index = 0; index < capacity; index += 1) {
-      const angle = random() * Math.PI * 2;
-      const radius = Math.sqrt(random()) * 0.96;
-      const { x, z } = islandPoint(angle, radius);
-      const height = 0.65 + random() * 0.75;
-      dummy.position.set(x, heightAt(x, z) + 0.006, z);
-      dummy.rotation.set(0, random() * Math.PI * 2, 0);
-      dummy.scale.set(0.75 + random() * 0.55, height, 0.75 + random() * 0.55);
-      dummy.updateMatrix();
-      this.mesh.setMatrixAt(index, dummy.matrix);
-      attributes.birth.setX(index, -1000);
-      attributes.phase.setX(index, random() * Math.PI * 2);
-      attributes.height.setX(index, height * 0.34);
-      attributes.growth.setX(index, 1);
-      const color = baseColor.clone().offsetHSL((random() - 0.5) * 0.025, 0, (random() - 0.5) * 0.075);
-      this.mesh.setColorAt(index, color);
+  constructor() {
+    this.group.name = 'Micro-cogs and brass rivet scatter';
+    const cogMaterial = new THREE.MeshStandardMaterial({
+      color: '#FFFFFF',
+      metalness: 0.9,
+      roughness: 0.28,
+    });
+    const rivetMaterial = new THREE.MeshStandardMaterial({
+      color: '#D8AE64',
+      metalness: 0.94,
+      roughness: 0.24,
+    });
+    this.cogs = new THREE.InstancedMesh(createMicroCogGeometry(), cogMaterial, this.cogCapacity);
+    this.rivets = new THREE.InstancedMesh(createRivetGeometry(), rivetMaterial, this.rivetCapacity);
+    for (const mesh of [this.cogs, this.rivets]) {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      this.group.add(mesh);
     }
-    this.mesh.instanceMatrix.needsUpdate = true;
-    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
-    for (const attribute of Object.values(attributes)) attribute.needsUpdate = true;
+
+    const random = mulberry32(88421);
+    const dummy = new THREE.Object3D();
+    const brass = new THREE.Color('#C89B54');
+    const copper = new THREE.Color('#C46F45');
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const color = new THREE.Color();
+
+    for (let index = 0; index < this.cogCapacity; index += 1) {
+      const onBench = index >= 78;
+      const bandT = ((index * 0.6180339887) % 1);
+      const radius = onBench ? 11.5 + bandT * 3.6 : 8.08 + bandT * 0.18;
+      const angle = index * goldenAngle + random() * 0.35;
+      const scale = onBench ? 1.7 + random() * 0.8 : 1.25 + random() * 0.6;
+      dummy.position.set(Math.cos(angle) * radius, onBench ? TABLETOP_Y : heightAt(Math.cos(angle) * radius, Math.sin(angle) * radius), Math.sin(angle) * radius);
+      dummy.rotation.set(0, random() * Math.PI * 2, 0);
+      dummy.scale.setScalar(scale);
+      dummy.updateMatrix();
+      this.cogs.setMatrixAt(index, dummy.matrix);
+      color.copy(random() < 0.28 ? copper : brass).offsetHSL(0, 0, (random() - 0.5) * 0.06);
+      this.cogs.setColorAt(index, color);
+    }
+    this.cogs.instanceMatrix.needsUpdate = true;
+    if (this.cogs.instanceColor) this.cogs.instanceColor.needsUpdate = true;
+
+    for (let index = 0; index < this.rivetCapacity; index += 1) {
+      const radius = (6.3 + ((index * 0.381966) % 1) * 0.05) * PLINTH_SCALE;
+      const angle = (index / this.rivetCapacity) * Math.PI * 2 + random() * 0.04;
+      dummy.position.set(Math.cos(angle) * radius, TICK_ANNULUS_Y, Math.sin(angle) * radius);
+      dummy.rotation.set(0, random() * Math.PI, 0);
+      dummy.scale.setScalar(0.9 + random() * 0.35);
+      dummy.updateMatrix();
+      this.rivets.setMatrixAt(index, dummy.matrix);
+    }
+    this.rivets.instanceMatrix.needsUpdate = true;
   }
 
   reduce(): void {
-    this.visibleCount = Math.max(1, Math.floor(this.visibleCount * (2 / 3)));
-    this.mesh.count = this.visibleCount;
+    this.cogs.count = Math.max(24, Math.floor(this.cogs.count * (2 / 3)));
+    this.rivets.count = Math.max(16, Math.floor(this.rivets.count * (2 / 3)));
   }
 
   dispose(): void {
-    this.mesh.geometry.dispose();
-    (this.mesh.material as THREE.Material).dispose();
+    for (const mesh of [this.cogs, this.rivets]) {
+      mesh.geometry.dispose();
+      (mesh.material as THREE.Material).dispose();
+    }
   }
 }
 
@@ -479,20 +476,21 @@ export function createClump(
 ): Clump {
   const clump: Clump = { id, type, x, z, flowers: [] };
   for (let index = 0; index < FLOWERS_PER_CLUMP; index += 1) {
-    const angle = index === 0 ? 0 : ((index - 1) / 5) * Math.PI * 2 + (random() - 0.5) * 0.48;
-    const radius = index === 0 ? 0 : 0.32 + random() * 0.16;
+    const angle = index === 0 ? 0 : ((index - 1) / 5) * Math.PI * 2 + (random() - 0.5) * 0.42;
+    const radius = index === 0 ? 0 : 0.48 + random() * 0.12;
     const flowerX = x + Math.cos(angle) * radius;
     const flowerZ = z + Math.sin(angle) * radius;
+    const height = BASE_HEIGHT[type] + (index === 0 ? 0.14 : -0.04) + random() * 0.26;
     clump.flowers.push({
       type,
       slot: -1,
       x: flowerX,
       y: heightAt(flowerX, flowerZ),
       z: flowerZ,
-      height: 0.65 + random() * 0.55,
+      height,
       phase: random() * Math.PI * 2,
       yaw: random() * Math.PI * 2,
-      lean: (random() - 0.5) * 0.2,
+      lean: (random() - 0.5) * 0.16,
       birth: animate ? now + index * 0.055 : -1000,
     });
   }

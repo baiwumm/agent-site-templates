@@ -1,2 +1,2 @@
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/jetbrains-mono';

@@ -24,7 +24,7 @@ export type TileKind = 'grass' | 'tilled'
 
 export interface Tile {
   kind: TileKind
-  /** Index into `crops`, or null when the tilled soil is empty. */
+  /** Index into `crops`, or null when the planter bed is empty. */
   crop: number | null
   /** Growth points earned so far, 0..growDays. */
   progress: number
@@ -45,7 +45,7 @@ export interface Delta {
   id: number
   text: string
   tone: 'spend' | 'earn'
-  /** Crop whose pouch count should pulse after a purchase. */
+  /** Cultivar whose cutting-tray count should pulse after an order. */
   crop: number | null
 }
 
@@ -148,7 +148,7 @@ export function createInitialState(): GameState {
   }
 }
 
-/** Rebuilds a live state from validated saved data. Any mid-transition phase settles to morning. */
+/** Rebuilds a live state from validated saved data. Any mid-transition sky phase settles to First light. */
 export function hydrateState(saved: PersistedGame, notice: Notice | null = null): GameState {
   const base = createInitialState()
   return {
@@ -251,7 +251,7 @@ export function isLegalTile(
 // Day rollover
 // ---------------------------------------------------------------------------
 
-/** Adds one growth point to every watered, not-yet-ready crop and clears all watered flags. */
+/** Adds one growth point to every misted, not-yet-ready tea bush and clears misted flags. */
 export function growOvernight(tiles: ReadonlyArray<Tile>): { tiles: Tile[]; grown: number } {
   let grown = 0
 
@@ -293,7 +293,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.dayEnding) return state
       const seed = action.seed
       if (!Number.isInteger(seed) || seed < 0 || seed >= crops.length) return state
-      // Choosing a seed that is in stock also switches to the Plant tool.
+      // Choosing a cultivar with cuttings in stock also switches to the Plant tool.
       const nextTool: ToolId = (state.inventory[seed] ?? 0) > 0 ? 'plant' : state.selectedTool
       if (state.selectedSeed === seed && state.selectedTool === nextTool) return state
       return { ...state, selectedSeed: seed, selectedTool: nextTool }

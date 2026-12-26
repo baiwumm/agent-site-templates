@@ -2,21 +2,21 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "cozy-isometric-farm-game",
-  "title": "Mossy Acres — Cozy Isometric Farm Game",
-  "description": "A calm, code-drawn isometric farming game: till, plant, water and harvest a 6×6 field across player-controlled days, with a seed shop, keyboard support and local saving.",
-    "i18n": {
-      "zh": {
-        "title": "Mossy Acres 治愈系等距农场小游戏",
-        "description": "安静、纯代码绘制的等距视角农场游戏：在 6×6 地块上随天数推进翻土、播种、浇水与收获，附种子商店、键盘支持与本地存档。"
-      }
-    },
+  "title": "Skyline Leafworks — Rooftop Tea Garden Game",
+  "description": "A calm isometric rooftop tea garden game: frame timber planters on a 6×6 city roof, cultivate three tea cultivars, mist and pluck flushes, trade in the tea market, and advance sky phases with local saving.",
+  "i18n": {
+    "zh": {
+      "title": "Skyline Leafworks 屋顶茶园等距小游戏",
+      "description": "宁静的城市屋顶茶园经营小游戏：在 6×6 屋顶水泥砖上搭建木框种植床，扦插三种茶苗，喷雾养护、采摘鲜叶，在茶叶市集交易并推进天色阶段，支持本地自动存档。"
+    }
+  },
   "category": "interactive",
   "style": "isometric",
   "tags": [
     "game",
     "isometric",
     "svg",
-    "farming",
+    "tea-garden",
     "local-first",
     "react"
   ],
@@ -32,8 +32,7 @@
     "WorkBuddy:DeepSeek-V4.1-Flash"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/cozy-isometric-farm-game"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

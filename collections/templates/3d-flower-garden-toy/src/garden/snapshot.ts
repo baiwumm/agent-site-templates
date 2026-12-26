@@ -4,6 +4,7 @@ export async function downloadGardenSnapshot(
   renderer: THREE.WebGLRenderer,
   filename: string,
   render: () => void,
+  restore: () => void = render,
 ): Promise<void> {
   const canvas = renderer.domElement;
   const previousSize = renderer.getSize(new THREE.Vector2());
@@ -28,7 +29,7 @@ export async function downloadGardenSnapshot(
   } finally {
     renderer.setPixelRatio(previousPixelRatio);
     renderer.setSize(previousSize.x, previousSize.y, false);
-    render();
+    restore();
   }
 
   const blob = await blobPromise;

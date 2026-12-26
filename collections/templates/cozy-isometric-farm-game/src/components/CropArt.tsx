@@ -1,6 +1,6 @@
-// Original code-drawn crop artwork: four growth stages for each of the three crops.
-// Everything is inline SVG in the tile's local coordinate space (origin at the tile
-// centre, ground around y = +2). No sprites, images or icon-font glyphs are used.
+// Original code-drawn tea cultivar artwork: four growth stages (cutting, young shoot,
+// established bush, ripe flush) for Silver Needle, Iron Goddess and Golden Tips.
+// Tile-local coordinates: origin at the planter centre, soil surface around y = 2.
 
 import type { CSSProperties } from 'react'
 import { crops, palette } from '../content'
@@ -9,382 +9,471 @@ import type { CropStage } from '../game/describe'
 interface CropArtProps {
   crop: number
   stage: CropStage
-  /** Ready crops bob gently and carry a twinkling sparkle. */
+  watered?: boolean
   animated?: boolean
-  /** Stagger for the bobbing loop, in seconds. */
   bobDelay?: number
-  /** Plays the 220ms seed-mound scale-in after planting. */
   justPlanted?: boolean
+  showBasket?: boolean
 }
 
 const SPARKLE_PATH =
-  'M0 -4.8 C0.6 -1.5 1.5 -0.6 4.8 0 C1.5 0.6 0.6 1.5 0 4.8 C-0.6 1.5 -1.5 0.6 -4.8 0 C-1.5 -0.6 -0.6 -1.5 0 -4.8 Z'
+  'M0 -4.6 C0.55 -1.4 1.4 -0.55 4.6 0 C1.4 0.55 0.55 1.4 0 4.6 C-0.55 1.4 -1.4 0.55 -4.6 0 C-1.4 -0.55 -0.55 -1.4 0 -4.6 Z'
 
-function GroundShadow() {
-  return <ellipse cx="0" cy="2.4" rx="10.5" ry="3.6" fill={palette.ink} opacity="0.17" />
+/** Pointed lanceolate tea leaf path with optional serrated margin, base at (0,0), tip at (0,-length). */
+function teaLeafPath(length: number, width: number, serrate = false): string {
+  if (!serrate) {
+    return `M0 0 C${width} ${(-length * 0.24).toFixed(2)} ${(width * 1.12).toFixed(2)} ${(-length * 0.72).toFixed(2)} 0 ${-length} C${(-width * 1.12).toFixed(2)} ${(-length * 0.72).toFixed(2)} ${-width} ${(-length * 0.24).toFixed(2)} 0 0 Z`
+  }
+  const steps = 6
+  const parts = ['M0 0']
+  for (let i = 1; i <= steps; i += 1) {
+    const t = i / (steps + 1)
+    const w = Math.sin(Math.PI * t) * width
+    const y = -length * t
+    parts.push(`L${(w * 1.14).toFixed(2)} ${y.toFixed(2)}`)
+    parts.push(`L${(w * 0.9).toFixed(2)} ${(y - length * 0.035).toFixed(2)}`)
+  }
+  parts.push(`L0 ${-length}`)
+  for (let i = steps; i >= 1; i -= 1) {
+    const t = i / (steps + 1)
+    const w = Math.sin(Math.PI * t) * width
+    const y = -length * t
+    parts.push(`L${(-w * 0.9).toFixed(2)} ${(y - length * 0.035).toFixed(2)}`)
+    parts.push(`L${(-w * 1.14).toFixed(2)} ${y.toFixed(2)}`)
+  }
+  return `${parts.join(' ')} Z`
 }
 
-function SeedMound({ accent, justPlanted }: { accent: string; justPlanted?: boolean }) {
-  return (
-    <g className={justPlanted ? 'crop-planted' : undefined}>
-      <ellipse cx="0" cy="0.6" rx="11" ry="4.8" fill={palette.furrow} />
-      <ellipse cx="0" cy="-1.6" rx="8.8" ry="3.6" fill={palette.earth} />
-      <ellipse cx="-2.4" cy="-2.8" rx="3.2" ry="1.3" fill="#B77C5F" opacity="0.8" />
-      <circle cx="3.4" cy="-1.2" r="1.5" fill={accent} />
-      <circle cx="-3.6" cy="-0.4" r="1.2" fill={palette.cream} opacity="0.9" />
-      <circle cx="0.2" cy="-3.2" r="1.1" fill={palette.cream} opacity="0.7" />
-    </g>
-  )
+interface LeafProps {
+  x: number
+  y: number
+  angle: number
+  length: number
+  width: number
+  fill: string
+  vein?: string
+  serrate?: boolean
+  gloss?: boolean
+  scale?: number
 }
 
-function Sprout({
-  leaf,
-  leafLight,
-}: {
-  leaf: string
-  leafLight: string
-}) {
+function TeaLeaf({ x, y, angle, length, width, fill, vein, serrate, gloss, scale = 1 }: LeafProps) {
   return (
-    <g>
-      <path
-        d="M0 2 C0 -1.5 0 -4.5 0 -7"
-        stroke={leaf}
-        strokeWidth="2"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M0 -5.4 C-4.4 -12 -11 -10.4 -10 -5.2 C-6 -3 -2 -4 0 -5.4 Z"
-        fill={leafLight}
-      />
-      <path
-        d="M0 -6.4 C4.4 -13 11 -11.4 10 -6.2 C6 -4 2 -5 0 -6.4 Z"
-        fill={leaf}
-      />
-      <path
-        d="M-6.8 -6.6 C-5 -8.2 -3.2 -7.4 -1.6 -6.2"
-        stroke={palette.cream}
-        strokeWidth="0.9"
-        strokeLinecap="round"
-        opacity="0.55"
-        fill="none"
-      />
-      <circle cx="0" cy="-7.6" r="1.5" fill={leafLight} />
-    </g>
-  )
-}
-
-function Leafy({
-  crop,
-  leaf,
-  leafLight,
-  produce,
-  produceDark,
-}: {
-  crop: number
-  leaf: string
-  leafLight: string
-  produce: string
-  produceDark: string
-}) {
-  return (
-    <g>
-      <path d="M0 2 L0 -13" stroke={leaf} strokeWidth="2.4" strokeLinecap="round" />
-      <path
-        d="M0 -2.5 C-8 -8 -15 -5 -14 1 C-8 1 -3 -1 0 -2.5 Z"
-        fill={leaf}
-      />
-      <path
-        d="M0 -4.5 C8 -10 15 -7 14 -1 C8 -1 3 -3 0 -4.5 Z"
-        fill={leafLight}
-      />
-      <path
-        d="M0 -9.5 C-6 -15.5 -12 -14.5 -12 -9.5 C-7 -7.5 -3 -8.5 0 -9.5 Z"
-        fill={leafLight}
-      />
-      <path
-        d="M0 -11.5 C6 -17.5 12 -16.5 12 -11.5 C7 -9.5 3 -10.5 0 -11.5 Z"
-        fill={leaf}
-      />
-      <path
-        d="M-9 -2.4 C-6.5 -3.4 -4 -3 -1.8 -2.2"
-        stroke={palette.cream}
-        strokeWidth="0.8"
-        strokeLinecap="round"
-        opacity="0.4"
-        fill="none"
-      />
-      {crop === 0 && (
+    <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
+      <path d={teaLeafPath(length, width, serrate)} fill={fill} />
+      {gloss && (
         <path
-          d="M0 -13 C-1.6 -18 1 -21 0 -24 M0 -13 C2.2 -17 4.4 -18.4 5.6 -20.6"
-          stroke={leafLight}
-          strokeWidth="1.7"
+          d={`M${(-width * 0.28).toFixed(2)} ${(-length * 0.24).toFixed(2)} Q${(-width * 0.5).toFixed(2)} ${(-length * 0.55).toFixed(2)} ${(-width * 0.1).toFixed(2)} ${(-length * 0.82).toFixed(2)}`}
+          stroke="#EAF7EE"
+          strokeWidth={Math.max(0.8, width * 0.22)}
           strokeLinecap="round"
           fill="none"
+          opacity="0.45"
         />
       )}
-      {crop === 1 && (
-        <ellipse
-          cx="0"
-          cy="0.4"
-          rx="5.4"
-          ry="3.6"
-          fill={produce}
-          stroke={produceDark}
-          strokeWidth="0.8"
-        />
-      )}
-      {crop === 2 && (
-        <>
-          <circle cx="-3" cy="-12" r="2.2" fill={produce} />
-          <circle cx="3.2" cy="-13.4" r="1.9" fill={produce} />
-          <circle cx="0" cy="-15.4" r="1.6" fill={produceDark} opacity="0.7" />
-        </>
-      )}
-    </g>
-  )
-}
-
-function RipeCarrot({
-  leaf,
-  leafLight,
-  produce,
-  produceDark,
-}: {
-  leaf: string
-  leafLight: string
-  produce: string
-  produceDark: string
-}) {
-  return (
-    <g>
-      <g fill="none" strokeLinecap="round">
-        <path d="M0 -11 C-2 -17 -7 -21 -11 -25" stroke={leafLight} strokeWidth="3.4" />
-        <path d="M0 -11 C-1 -18 -2 -24 -3 -30" stroke={leaf} strokeWidth="3.6" />
-        <path d="M0 -11 C1 -18 3 -25 5 -30" stroke={leafLight} strokeWidth="3.2" />
-        <path d="M0 -11 C3 -16 7 -20 11 -23" stroke={leaf} strokeWidth="3.2" />
-        <path d="M0 -11 C-4 -14 -8 -15 -12 -16" stroke={leaf} strokeWidth="2.8" />
-        <path d="M0 -11 C4 -14 8 -15 12 -15" stroke={leafLight} strokeWidth="2.8" />
-      </g>
       <path
-        d="M-8.5 1.5 C-9.5 -4 -6.5 -9.5 0 -11.5 C6.5 -9.5 9.5 -4 8.5 1.5 C6.5 5.5 -6.5 5.5 -8.5 1.5 Z"
-        fill={produce}
-      />
-      <path
-        d="M1.5 -10.5 C6.8 -8 9.3 -3.5 8 1.6 C6 5 2 4.4 2.4 1.2 C3.4 -2 3 -6 1.5 -10.5 Z"
-        fill={produceDark}
-        opacity="0.55"
-      />
-      <ellipse
-        cx="-3.6"
-        cy="-4.4"
-        rx="2.2"
-        ry="3.6"
-        fill="#F5B57F"
-        opacity="0.62"
-        transform="rotate(-14 -3.6 -4.4)"
-      />
-      <g stroke={produceDark} strokeWidth="1.1" strokeLinecap="round" opacity="0.8">
-        <path d="M-4.5 -6.4 L-1 -6.2" />
-        <path d="M2.6 -2.2 L5.4 -2" />
-        <path d="M-2.4 1.4 L0.8 1.6" />
-      </g>
-    </g>
-  )
-}
-
-function RipeTurnip({
-  leaf,
-  leafLight,
-  produce,
-  produceDark,
-}: {
-  leaf: string
-  leafLight: string
-  produce: string
-  produceDark: string
-}) {
-  return (
-    <g>
-      <path d="M0 -13 C-5 -20 -4 -27 0 -31 C4 -27 5 -20 0 -13 Z" fill={leafLight} />
-      <path d="M-1 -12 C-8 -17 -13 -22 -14 -27 C-8 -25 -4 -20 -1 -12 Z" fill={leaf} />
-      <path d="M1 -12 C8 -17 13 -22 14 -27 C8 -25 4 -20 1 -12 Z" fill={leaf} />
-      <path d="M0 -13 L0 -29" stroke={leaf} strokeWidth="1" opacity="0.5" />
-      <path
-        d="M-10 -1 C-11 -9 -6 -14.5 0 -14.5 C6 -14.5 11 -9 10 -1 C9 5.5 4.5 8.5 0 9.5 C-4.5 8.5 -9 5.5 -10 -1 Z"
-        fill={produce}
-      />
-      <path
-        d="M-10 -4 C-9.5 -11 -5.5 -14.5 0 -14.5 C5.5 -14.5 9.5 -11 10 -4 C5 -7.5 -5 -7.5 -10 -4 Z"
-        fill={produceDark}
-        opacity="0.82"
-      />
-      <ellipse
-        cx="-3.8"
-        cy="0.6"
-        rx="2.3"
-        ry="4"
-        fill={palette.cream}
-        opacity="0.7"
-        transform="rotate(14 -3.8 0.6)"
-      />
-      <path
-        d="M0 9.5 C0.6 12 2 13.6 1.4 15.6"
-        stroke={produceDark}
-        strokeWidth="2"
+        d={`M0 -0.8 L0 ${(-length + 1.6).toFixed(2)}`}
+        stroke={vein ?? '#DCEBE0'}
+        strokeWidth="0.7"
         strokeLinecap="round"
-        fill="none"
+        opacity="0.42"
       />
     </g>
   )
 }
 
-function RipeStrawberry({
-  leaf,
-  leafLight,
-  produce,
-  produceDark,
-  accent,
-}: {
-  leaf: string
-  leafLight: string
-  produce: string
-  produceDark: string
-  accent: string
-}) {
+function SilverBud({ x, y, angle = 0, scale = 1 }: { x: number; y: number; angle?: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
+      <path d="M0 1.5 C3.2 -0.5 3.5 -7.2 0 -11.5 C-3.5 -7.2 -3.2 -0.5 0 1.5 Z" fill="#F1EFE6" />
+      <path d="M0 1.5 C-3.2 -0.5 -3.5 -7.2 0 -11.5 C-1.1 -7 -0.9 -2 0 1.5 Z" fill="#C9CBBD" opacity="0.72" />
+      <g stroke="#FFFFFF" strokeWidth="0.55" strokeLinecap="round" opacity="0.95">
+        <path d="M-1.5 -3.2 L-2.9 -4.1" />
+        <path d="M1.6 -4.5 L3 -5.4" />
+        <path d="M-1.4 -6.6 L-2.7 -7.5" />
+        <path d="M1.3 -7.8 L2.6 -8.8" />
+        <path d="M-0.4 -9.6 L-1.2 -10.7" />
+      </g>
+    </g>
+  )
+}
+
+function GoldenTipBud({ x, y, angle = 0, scale = 1 }: { x: number; y: number; angle?: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
+      <path d="M0 1 C-4 -2 -5.5 -6 -4 -9 C-1.8 -7.5 -0.6 -4 0 1 Z" fill="#D9943B" />
+      <path d="M0 1 C4 -2 5.5 -6 4 -9 C1.8 -7.5 0.6 -4 0 1 Z" fill="#C27A2E" />
+      <path d="M0 1 C2.5 -2.2 2.6 -8.4 0 -12 C-2.6 -8.4 -2.5 -2.2 0 1 Z" fill="#E8A44C" />
+      <path d="M-0.4 -1 C-1 -4.5 -0.7 -8 0 -10.6" stroke="#F0D089" strokeWidth="1" strokeLinecap="round" fill="none" opacity="0.85" />
+    </g>
+  )
+}
+
+/** "One bud, two leaves" plucked flush — used for Iron Goddess tips and harvest accents. */
+function TeaFlush({ x, y, scale = 1, leaf = '#3E8A63', light = '#5E9A79' }: { x: number; y: number; scale?: number; leaf?: string; light?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d="M0 3 L0 -5" stroke="#6FAE86" strokeWidth="1.2" strokeLinecap="round" />
+      <TeaLeaf x={0} y={1} angle={-48} length={9} width={3.4} fill={leaf} vein={light} serrate gloss />
+      <TeaLeaf x={0} y={0} angle={46} length={9.5} width={3.5} fill={light} vein="#D8F0DF" serrate gloss />
+      <path d="M0 0 C1.4 -2 1.5 -5.4 0 -7.8 C-1.5 -5.4 -1.4 -2 0 0 Z" fill="#A8D7B6" />
+    </g>
+  )
+}
+
+function GroundShadow({ rx = 13 }: { rx?: number }) {
+  return <ellipse cx="0" cy="3.2" rx={rx} ry={4.2} fill={palette.ink} opacity="0.2" />
+}
+
+function CuttingBase({ justPlanted, stemColor }: { justPlanted?: boolean; stemColor: string }) {
+  return (
+    <g className={justPlanted ? 'crop-planted' : undefined}>
+      <ellipse cx="0" cy="1.4" rx="11.5" ry="4.6" fill="#3E2C22" />
+      <ellipse cx="-0.5" cy="0.2" rx="9" ry="3.2" fill="#5C4335" />
+      <circle cx="-4.5" cy="-0.2" r="0.9" fill="#7B5E4B" />
+      <circle cx="4.2" cy="0.8" r="0.8" fill="#2D2019" />
+      <path d="M-3 1 L3 -16" stroke={stemColor} strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M-1.2 -4 L1.4 -3.4 M0.6 -9 L3 -8.4" stroke="#D9C3A5" strokeWidth="0.8" strokeLinecap="round" opacity="0.7" />
+    </g>
+  )
+}
+
+function YoungCutting({ crop }: { crop: number }) {
+  const { colors } = crops[crop]
+  if (crop === 0) {
+    return (
+      <g>
+        <path d="M0 2 C0 -3 0.4 -8 0 -13" stroke="#6E9684" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+        <TeaLeaf x={0} y={-3} angle={-44} length={13} width={3.1} fill={colors.leaf} vein={colors.leafLight} />
+        <TeaLeaf x={0} y={-6} angle={42} length={13.5} width={3.1} fill={colors.leafLight} vein="#F1EFE6" />
+        <TeaLeaf x={0} y={-11} angle={-20} length={10} width={2.5} fill={colors.leafLight} />
+        <SilverBud x={0} y={-12} scale={0.58} />
+      </g>
+    )
+  }
+  if (crop === 1) {
+    return (
+      <g>
+        <path d="M0 2 C-0.5 -2 0 -6 0 -9" stroke={colors.produceDark} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+        <TeaLeaf x={0} y={-1} angle={-52} length={14} width={5.4} fill={colors.leaf} serrate gloss />
+        <TeaLeaf x={0} y={-3} angle={50} length={14.5} width={5.5} fill={colors.leafLight} serrate gloss />
+        <TeaLeaf x={0} y={-7} angle={-18} length={11} width={4.3} fill={colors.produce} serrate gloss />
+        <TeaLeaf x={0} y={-7.5} angle={24} length={10} width={4} fill={colors.leafLight} serrate />
+      </g>
+    )
+  }
   return (
     <g>
-      <g transform="translate(-8.5 -3.5) scale(0.72)">
-        <path
-          d="M0 9 C-7 6 -10 -1 -7 -6 C-4 -10 -1 -9 0 -6 C1 -9 4 -10 7 -6 C10 -1 7 6 0 9 Z"
-          fill={produceDark}
-        />
+      <path d="M0 2 L0 -15 M0 -6 L-5 -12" stroke="#7B583A" strokeWidth="2" strokeLinecap="round" fill="none" />
+      <TeaLeaf x={0} y={-2} angle={-46} length={13} width={4.1} fill={colors.leaf} />
+      <TeaLeaf x={0} y={-5} angle={48} length={13} width={4.1} fill={colors.leafLight} />
+      <TeaLeaf x={-4} y={-10} angle={-30} length={10} width={3} fill={colors.leafLight} />
+      <GoldenTipBud x={0} y={-14} scale={0.72} />
+    </g>
+  )
+}
+
+function SilverMid({ colors }: { colors: (typeof crops)[number]['colors'] }) {
+  return (
+    <g>
+      <g fill="none" stroke="#688F7D" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M-2 2 C-4 -6 -8 -12 -11 -19" />
+        <path d="M0 2 C0 -7 1 -16 0 -24" />
+        <path d="M2 2 C5 -5 9 -11 12 -17" />
       </g>
-      <g transform="translate(8.5 -4.5) scale(0.68)">
-        <path
-          d="M0 9 C-7 6 -10 -1 -7 -6 C-4 -10 -1 -9 0 -6 C1 -9 4 -10 7 -6 C10 -1 7 6 0 9 Z"
-          fill={produce}
-        />
+      <TeaLeaf x={-3} y={-4} angle={-56} length={15} width={3} fill={colors.leaf} />
+      <TeaLeaf x={-6} y={-9} angle={-28} length={14} width={2.8} fill={colors.leafLight} />
+      <TeaLeaf x={-9} y={-14} angle={-52} length={12} width={2.6} fill={colors.leaf} />
+      <TeaLeaf x={1} y={-5} angle={52} length={15} width={3} fill={colors.leafLight} />
+      <TeaLeaf x={1} y={-11} angle={-32} length={14} width={2.8} fill={colors.leaf} />
+      <TeaLeaf x={0} y={-15} angle={26} length={13} width={2.7} fill={colors.leafLight} />
+      <TeaLeaf x={6} y={-6} angle={56} length={14} width={2.9} fill={colors.leaf} />
+      <TeaLeaf x={9} y={-11} angle={30} length={12} width={2.6} fill={colors.leafLight} />
+      <SilverBud x={-11} y={-18} angle={-14} scale={0.78} />
+      <SilverBud x={0} y={-23} scale={0.88} />
+      <SilverBud x={12} y={-16} angle={14} scale={0.76} />
+      <SilverBud x={4} y={-18} angle={20} scale={0.64} />
+    </g>
+  )
+}
+
+function OolongMid({ colors }: { colors: (typeof crops)[number]['colors'] }) {
+  const leaves = [
+    { x: -11, y: -2, a: -68, l: 15, w: 6.2, f: colors.produceDark },
+    { x: 11, y: -2, a: 68, l: 15, w: 6.2, f: colors.produceDark },
+    { x: -5, y: -1, a: -28, l: 17, w: 6.6, f: colors.leaf },
+    { x: 6, y: -1, a: 30, l: 17, w: 6.6, f: colors.leaf },
+    { x: -13, y: -10, a: -62, l: 13, w: 5.6, f: colors.leaf },
+    { x: 13, y: -10, a: 62, l: 13, w: 5.6, f: colors.produceDark },
+    { x: -6, y: -13, a: -32, l: 14, w: 5.8, f: colors.leafLight },
+    { x: 6, y: -14, a: 32, l: 14, w: 5.8, f: colors.leaf },
+    { x: 0, y: -11, a: 4, l: 16, w: 6.2, f: colors.produce },
+  ]
+  return (
+    <g>
+      <ellipse cx="0" cy="-5" rx="15" ry="8" fill={colors.produceDark} opacity="0.9" />
+      {leaves.map((leaf, index) => (
+        <TeaLeaf key={index} x={leaf.x} y={leaf.y} angle={leaf.a} length={leaf.l} width={leaf.w} fill={leaf.f} serrate gloss />
+      ))}
+      <TeaFlush x={0} y={-21} scale={0.72} leaf={colors.produce} light={colors.leafLight} />
+    </g>
+  )
+}
+
+function GoldenMid({ colors }: { colors: (typeof crops)[number]['colors'] }) {
+  return (
+    <g>
+      <g fill="none" stroke="#7B583A" strokeWidth="2.1" strokeLinecap="round">
+        <path d="M0 3 C0 -5 -1 -14 0 -25" />
+        <path d="M-1 -7 C-6 -11 -10 -15 -13 -20" />
+        <path d="M0 -11 C5 -14 10 -17 14 -22" />
       </g>
-      <g transform="translate(0 1)">
-        <path
-          d="M0 9.5 C-7.5 6.5 -11 -1.5 -7.8 -7 C-4.5 -11.5 -1 -10 0 -6.8 C1 -10 4.5 -11.5 7.8 -7 C11 -1.5 7.5 6.5 0 9.5 Z"
-          fill={produce}
-        />
-        <path
-          d="M0 9.5 C4.5 7.4 7.6 2.4 8.2 -2.2 C5.5 2.5 3 5.6 0 7.4 Z"
-          fill={produceDark}
-          opacity="0.55"
-        />
-        <ellipse
-          cx="-4"
-          cy="-3"
-          rx="2"
-          ry="3.4"
-          fill="#F08A7E"
-          opacity="0.65"
-          transform="rotate(20 -4 -3)"
-        />
-        <g fill={accent}>
-          <circle cx="-3.2" cy="-0.4" r="0.9" />
-          <circle cx="2.8" cy="-0.8" r="0.9" />
-          <circle cx="0" cy="2.4" r="0.9" />
-          <circle cx="4.2" cy="2.8" r="0.8" />
-          <circle cx="-4.6" cy="3.2" r="0.8" />
+      <TeaLeaf x={-1} y={-2} angle={-54} length={14} width={4.2} fill={colors.leaf} />
+      <TeaLeaf x={1} y={-4} angle={56} length={14} width={4.2} fill={colors.leaf} />
+      <TeaLeaf x={-6} y={-9} angle={-48} length={12} width={3.7} fill={colors.leafLight} />
+      <TeaLeaf x={7} y={-12} angle={48} length={12} width={3.7} fill={colors.leaf} />
+      <TeaLeaf x={-12} y={-18} angle={-40} length={10} width={3.1} fill={colors.produce} />
+      <TeaLeaf x={13} y={-20} angle={38} length={10} width={3.1} fill={colors.produce} />
+      <GoldenTipBud x={0} y={-24} scale={0.88} />
+      <GoldenTipBud x={-13} y={-19} angle={-20} scale={0.75} />
+      <GoldenTipBud x={14} y={-21} angle={22} scale={0.78} />
+    </g>
+  )
+}
+
+function SilverRipe({ colors }: { colors: (typeof crops)[number]['colors'] }) {
+  return (
+    <g>
+      <g fill="none" stroke="#5F8B77" strokeWidth="1.7" strokeLinecap="round">
+        <path d="M-3 3 C-6 -6 -12 -15 -16 -27" />
+        <path d="M-1 3 C-3 -8 -5 -20 -7 -33" />
+        <path d="M1 3 C1 -10 2 -23 2 -37" />
+        <path d="M3 3 C7 -8 10 -20 12 -31" />
+        <path d="M4 3 C11 -4 17 -11 20 -22" />
+      </g>
+      {[
+        [-5, -3, -62, 18, 3.3, colors.leaf],
+        [-9, -10, -30, 17, 3.1, colors.leafLight],
+        [-12, -18, -58, 15, 2.9, colors.leaf],
+        [1, -4, 58, 18, 3.3, colors.leafLight],
+        [2, -12, -34, 17, 3.1, colors.leaf],
+        [2, -21, 34, 15, 2.9, colors.leafLight],
+        [8, -6, 60, 16, 3.1, colors.leaf],
+        [11, -15, -26, 15, 2.8, colors.leafLight],
+        [15, -11, 52, 14, 2.7, colors.leaf],
+        [-3, -22, 28, 14, 2.7, colors.leafLight],
+        [-14, -21, -24, 13, 2.5, colors.leafLight],
+      ].map(([x, y, a, l, w, f], i) => (
+        <TeaLeaf key={i} x={x as number} y={y as number} angle={a as number} length={l as number} width={w as number} fill={f as string} vein="#F4F6EE" />
+      ))}
+      <SilverBud x={-16} y={-26} angle={-14} scale={0.98} />
+      <SilverBud x={-7} y={-32} angle={-6} scale={1.08} />
+      <SilverBud x={2} y={-36} angle={4} scale={1.14} />
+      <SilverBud x={12} y={-30} angle={12} scale={1.04} />
+      <SilverBud x={20} y={-21} angle={22} scale={0.92} />
+      <SilverBud x={-12} y={-22} angle={-24} scale={0.88} />
+      <SilverBud x={7} y={-24} angle={18} scale={0.9} />
+      <SilverBud x={-2} y={-26} angle={-10} scale={0.86} />
+      <SilverBud x={16} y={-17} angle={28} scale={0.8} />
+    </g>
+  )
+}
+
+function OolongRipe({ colors }: { colors: (typeof crops)[number]['colors'] }) {
+  const leaves: Array<[number, number, number, number, number, string]> = [
+    [-14, -1, -74, 17, 7, colors.produceDark],
+    [14, -1, 74, 17, 7, colors.produceDark],
+    [-8, 0, -44, 19, 7.4, colors.leaf],
+    [9, 0, 44, 19, 7.4, colors.leaf],
+    [0, 1, -4, 20, 7.4, colors.leaf],
+    [-18, -10, -66, 15, 6.2, colors.produceDark],
+    [18, -10, 66, 15, 6.2, colors.leaf],
+    [-12, -14, -48, 17, 6.8, colors.leaf],
+    [12, -15, 48, 17, 6.8, colors.leafLight],
+    [-2, -15, -12, 19, 7, colors.leaf],
+    [-15, -23, -56, 14, 5.8, colors.leafLight],
+    [15, -24, 54, 14, 5.8, colors.leaf],
+    [-7, -25, -28, 16, 6.2, colors.produce],
+    [7, -26, 26, 16, 6.2, colors.produce],
+    [0, -24, 2, 17, 6.4, colors.leafLight],
+  ]
+  return (
+    <g>
+      <ellipse cx="0" cy="-8" rx="20" ry="11" fill={colors.produceDark} />
+      <ellipse cx="0" cy="-16" rx="15" ry="11" fill={colors.leaf} opacity="0.85" />
+      {leaves.map(([x, y, a, l, w, f], index) => (
+        <TeaLeaf key={index} x={x} y={y} angle={a} length={l} width={w} fill={f} serrate gloss />
+      ))}
+      <TeaFlush x={-12} y={-32} scale={0.92} leaf={colors.produce} light="#86C79C" />
+      <TeaFlush x={11} y={-33} scale={0.95} leaf={colors.produce} light="#86C79C" />
+      <TeaFlush x={0} y={-37} scale={1.05} leaf={colors.produce} light="#9BD5B1" />
+      <TeaFlush x={-20} y={-22} scale={0.74} leaf={colors.produce} light={colors.leafLight} />
+      <TeaFlush x={20} y={-22} scale={0.74} leaf={colors.produce} light={colors.leafLight} />
+    </g>
+  )
+}
+
+function GoldenRipe({ colors }: { colors: (typeof crops)[number]['colors'] }) {
+  return (
+    <g>
+      <g fill="none" stroke="#7B583A" strokeWidth="2.4" strokeLinecap="round">
+        <path d="M0 3 C-1 -8 -2 -22 -2 -38" />
+        <path d="M-1 -9 C-8 -15 -14 -22 -18 -32" />
+        <path d="M-1 -14 C6 -19 13 -25 18 -35" />
+        <path d="M-2 -22 C-7 -28 -10 -33 -11 -40" />
+      </g>
+      {[
+        [-2, -1, -58, 16, 4.8, colors.leaf],
+        [2, -2, 58, 16, 4.8, colors.leaf],
+        [-5, -8, -44, 16, 4.5, colors.leafLight],
+        [4, -9, 46, 16, 4.5, colors.leaf],
+        [-10, -15, -56, 14, 4, colors.leaf],
+        [9, -16, 54, 14, 4, colors.leafLight],
+        [-2, -15, 28, 14, 3.8, colors.leaf],
+        [-16, -26, -42, 12, 3.4, colors.produce],
+        [-11, -24, -18, 12, 3.3, colors.produce],
+        [15, -29, 40, 12, 3.4, colors.produce],
+        [10, -26, 18, 12, 3.3, colors.produce],
+        [-2, -32, -24, 11, 3.2, colors.leafLight],
+      ].map(([x, y, a, l, w, f], i) => (
+        <TeaLeaf key={i} x={x as number} y={y as number} angle={a as number} length={l as number} width={w as number} fill={f as string} vein="#D5DBA8" />
+      ))}
+      <GoldenTipBud x={-18} y={-31} angle={-16} scale={1.06} />
+      <GoldenTipBud x={-11} y={-39} angle={-8} scale={1} />
+      <GoldenTipBud x={-2} y={-37} angle={2} scale={1.14} />
+      <GoldenTipBud x={18} y={-34} angle={16} scale={1.08} />
+      <GoldenTipBud x={10} y={-31} angle={10} scale={0.96} />
+      <GoldenTipBud x={-12} y={-26} angle={-24} scale={0.86} />
+      <GoldenTipBud x={13} y={-25} angle={24} scale={0.88} />
+    </g>
+  )
+}
+
+function WovenBasket({ produce, leaf }: { produce: string; leaf: string }) {
+  return (
+    <g transform="translate(21 3)">
+      <ellipse cx="0" cy="3" rx="7.5" ry="2.4" fill={palette.ink} opacity="0.2" />
+      <path d="M-6.5 -5 C-6 -10 -3 -12 0 -12 C3 -12 6 -10 6.5 -5" stroke="#A77B44" strokeWidth="1.2" fill="none" />
+      <ellipse cx="-2" cy="-6" rx="4" ry="2" fill={leaf} />
+      <ellipse cx="2" cy="-6.4" rx="3.6" ry="1.8" fill={produce} />
+      <path d="M-7 -5 L7 -5 L5.2 2.5 C2.5 4 -2.5 4 -5.2 2.5 Z" fill="#C89D5E" />
+      <path d="M0 -5 L5.2 -5 L3.8 3.2 C2 4 0.5 4 0 4 Z" fill="#A87E45" opacity="0.55" />
+      <g stroke="#8A6232" strokeWidth="0.65" opacity="0.8">
+        <path d="M-6.4 -2.4 L6.4 -2.4 M-5.8 0.2 L5.8 0.2" />
+        <path d="M-3.5 -4.5 L-2.8 3 M0 -4.5 L0 3.6 M3.5 -4.5 L2.8 3" />
+      </g>
+      <ellipse cx="0" cy="-5" rx="7.2" ry="2.1" fill="#E2BD80" stroke="#8A6232" strokeWidth="0.7" />
+      <ellipse cx="0" cy="-5" rx="5.2" ry="1.2" fill={leaf} />
+    </g>
+  )
+}
+
+function MistDrops({ positions }: { positions: ReadonlyArray<readonly [number, number]> }) {
+  return (
+    <g pointerEvents="none">
+      {positions.map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <ellipse cx="0" cy="0" rx="1.5" ry="1.1" fill="#BEE4EC" stroke="#6FB2C2" strokeWidth="0.4" opacity="0.92" />
+          <circle cx="-0.45" cy="-0.35" r="0.4" fill="#FFFFFF" />
         </g>
-      </g>
-      <g fill={leaf}>
-        <path d="M0 -6 C-2 -10 -7 -11 -10 -9 C-7 -6 -3 -5 0 -6 Z" />
-        <path d="M0 -6 C2 -10 7 -11 10 -9 C7 -6 3 -5 0 -6 Z" />
-        <path d="M0 -6 C-3 -11 -2 -14 0 -16 C2 -14 3 -11 0 -6 Z" fill={leafLight} />
-        <path d="M0 -6 C-4 -5 -8 -6 -10 -8 C-6 -9 -2 -8 0 -6 Z" fill={leafLight} />
-        <path d="M0 -6 C4 -5 8 -6 10 -8 C6 -9 2 -8 0 -6 Z" fill={leafLight} />
-      </g>
-      <path
-        d="M0 -14 C0.5 -16 2 -17 1.6 -19"
-        stroke={leaf}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        fill="none"
-      />
+      ))}
     </g>
   )
 }
 
-function RipeCrop({ crop }: { crop: number }) {
-  const colors = crops[crop].colors
-  if (crop === 0) return <RipeCarrot {...colors} />
-  if (crop === 1) return <RipeTurnip {...colors} />
-  return <RipeStrawberry {...colors} />
-}
-
-function sparklePosition(crop: number): { x: number; y: number } {
-  if (crop === 0) return { x: 11.5, y: -24 }
-  if (crop === 1) return { x: 12, y: -24.5 }
-  return { x: 12, y: -21.5 }
+const MIST_POSITIONS: Record<number, ReadonlyArray<readonly [number, number]>> = {
+  0: [
+    [-8, -11],
+    [5, -13],
+    [-3, -22],
+    [11, -8],
+    [2, -30],
+  ],
+  1: [
+    [-10, -9],
+    [9, -12],
+    [-3, -17],
+    [6, -24],
+    [-15, -18],
+  ],
+  2: [
+    [-7, -11],
+    [8, -13],
+    [-13, -21],
+    [4, -22],
+    [12, -29],
+  ],
 }
 
 export function CropArt({
   crop,
   stage,
+  watered = false,
   animated = false,
   bobDelay = 0,
   justPlanted = false,
+  showBasket = true,
 }: CropArtProps) {
   const definition = crops[crop]
   if (!definition) return null
   const { colors } = definition
 
   const body = (() => {
-    switch (stage) {
-      case 'seed':
-        return <SeedMound accent={colors.accent} justPlanted={justPlanted} />
-      case 'sprout':
-        return <Sprout leaf={colors.leaf} leafLight={colors.leafLight} />
-      case 'leafy':
-        return (
-          <Leafy
-            crop={crop}
-            leaf={colors.leaf}
-            leafLight={colors.leafLight}
-            produce={colors.produce}
-            produceDark={colors.produceDark}
-          />
-        )
-      case 'ripe':
-        return <RipeCrop crop={crop} />
+    if (stage === 'seed') {
+      return (
+        <g className={justPlanted ? 'crop-planted' : undefined}>
+          <CuttingBase justPlanted={false} stemColor={crop === 2 ? '#7B583A' : '#6B947F'} />
+          <TeaLeaf x={1} y={-9} angle={crop === 1 ? 48 : -42} length={9} width={crop === 1 ? 3.6 : 2.4} fill={colors.leafLight} serrate={crop === 1} />
+          <TeaLeaf x={2} y={-13} angle={34} length={8} width={crop === 1 ? 3.2 : 2.1} fill={colors.leaf} serrate={crop === 1} />
+        </g>
+      )
     }
+    if (stage === 'sprout') return <YoungCutting crop={crop} />
+    if (stage === 'leafy') {
+      if (crop === 0) return <SilverMid colors={colors} />
+      if (crop === 1) return <OolongMid colors={colors} />
+      return <GoldenMid colors={colors} />
+    }
+    if (crop === 0) return <SilverRipe colors={colors} />
+    if (crop === 1) return <OolongRipe colors={colors} />
+    return <GoldenRipe colors={colors} />
   })()
 
-  const sparkle = sparklePosition(crop)
-
-  if (stage === 'ripe' && animated) {
-    const bobStyle = { animationDelay: `${bobDelay}s` } as CSSProperties
-    return (
-      <g>
-        <GroundShadow />
-        <g className="crop-bob" style={bobStyle}>
-          {body}
-        </g>
-        <g
-          className="crop-sparkle"
-          transform={`translate(${sparkle.x} ${sparkle.y})`}
-          style={{ animationDelay: `${(bobDelay * 0.6) % 1.8}s` }}
-        >
-          <path d={SPARKLE_PATH} fill={colors.accent} />
-          <circle cx="4.6" cy="-4.4" r="1.1" fill={colors.accent} opacity="0.8" />
-        </g>
-      </g>
-    )
-  }
+  const sparkleX = crop === 0 ? -18 : crop === 1 ? -20 : -20
+  const sparkleY = crop === 0 ? -40 : crop === 1 ? -40 : -44
 
   return (
     <g>
-      <GroundShadow />
-      {body}
+      <GroundShadow rx={stage === 'ripe' ? 16 : stage === 'leafy' ? 13 : 10} />
       {stage === 'ripe' && (
-        <g transform={`translate(${sparkle.x} ${sparkle.y})`}>
+        <ellipse
+          cx="0"
+          cy="2"
+          rx="19"
+          ry="6.8"
+          fill="none"
+          stroke={colors.accent}
+          strokeWidth="1.4"
+          opacity="0.7"
+        />
+      )}
+      {stage === 'ripe' && animated ? (
+        <g className="crop-bob" style={{ animationDelay: `${bobDelay}s` } as CSSProperties}>
+          {body}
+        </g>
+      ) : (
+        body
+      )}
+      {watered && stage !== 'seed' && <MistDrops positions={MIST_POSITIONS[crop]} />}
+      {stage === 'ripe' && showBasket && <WovenBasket produce={colors.produce} leaf={colors.leaf} />}
+      {stage === 'ripe' && (
+        <g
+          className={animated ? 'crop-sparkle' : undefined}
+          transform={`translate(${sparkleX} ${sparkleY})`}
+          style={animated ? ({ animationDelay: `${(bobDelay * 0.6) % 1.8}s` } as CSSProperties) : undefined}
+        >
           <path d={SPARKLE_PATH} fill={colors.accent} />
+          <circle cx="4.6" cy="-4.4" r="1.1" fill={colors.accent} opacity="0.85" />
         </g>
       )}
     </g>
@@ -397,18 +486,18 @@ interface CropThumbProps {
   className?: string
 }
 
-/** Small ripe-crop illustration for the seed pouch and shop rows. */
+/** Compact ripe tea flush illustration for cutting tray chips and market cards. */
 export function CropThumb({ crop, size, className }: CropThumbProps) {
   return (
     <svg
       className={className}
       width={size}
       height={size}
-      viewBox="-19 -36 38 47"
+      viewBox="-25 -52 50 60"
       aria-hidden="true"
       focusable="false"
     >
-      <CropArt crop={crop} stage="ripe" animated={false} />
+      <CropArt crop={crop} stage="ripe" animated={false} showBasket={false} />
     </svg>
   )
 }

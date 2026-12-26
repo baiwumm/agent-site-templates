@@ -1,17 +1,16 @@
-// Single source of truth for the game's brand, numbers, crop definitions and every
-// visible string. Change the values below to reskin the farm; components never carry
-// default-specific copy of their own.
+// Single source of truth for brand, palette, cultivar balance, initial board state
+// and every human-visible string in Skyline Leafworks.
 
 export interface CropColors {
-  /** Main leaf colour for stems and mature foliage. */
+  /** Main mature foliage colour. */
   leaf: string
-  /** Lighter leaf tint for highlights and young growth. */
+  /** Young leaf highlight. */
   leafLight: string
-  /** Ripe produce colour. */
+  /** Characteristic flush / bud colour. */
   produce: string
-  /** Shaded side of the produce. */
+  /** Shaded bud or stem tone. */
   produceDark: string
-  /** Small ripe sparkle and seed accents. */
+  /** Small accent for sparkles and harvest rings. */
   accent: string
 }
 
@@ -41,98 +40,78 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-// ---------------------------------------------------------------------------
-// Brand variables
-// ---------------------------------------------------------------------------
-
 export const brandConfig = {
-  /** [BRAND] — game brand used in the header, document title and footer. */
-  brand: 'Mossy Acres',
-  /** [FARM_NAME] — the playable place. */
-  farmName: 'Brindlebrook Farm',
-  /** [SETTING] — woven into the day card introduction. */
-  setting: 'a sheltered valley beside a slow river',
-  /** [CURRENCY] — fictional soft currency, never real money. */
-  currency: 'sun coins',
-  /** [CROPS] — three comma-separated crop names in shop order. */
-  cropsSpec: 'Carrot, Turnip, Strawberry',
-  /** [CREDIT] — optional small inspiration credit in the footer. */
-  credit: {
-    show: true,
-    text: 'Template by VibeFather',
-    url: 'https://vibefather.ai/t/cozy-isometric-farm-game',
-  },
+  brand: 'Skyline Leafworks',
+  rooftopName: 'Halcyon Roof · Block 14',
+  tagline: 'Rooftop tea terraces',
+  setting: 'twelve storeys above the morning tram lines',
+  currency: 'tea tokens',
+  cropsSpec: 'Silver Needle, Iron Goddess, Golden Tips',
 } as const
 
 export const BRAND_SLUG = slugify(brandConfig.brand)
 
-// ---------------------------------------------------------------------------
-// Palette (mirrored as CSS custom properties in src/styles.css)
-// ---------------------------------------------------------------------------
-
 export const palette = {
-  parchment: '#F6EFD8',
-  cream: '#FFF9EA',
-  ink: '#304032',
-  pine: '#2F5D50',
-  moss: '#6E9B61',
-  newLeaf: '#A8C686',
-  earth: '#9A6248',
-  furrow: '#6F4336',
-  brook: '#78B7C2',
-  sunbeam: '#F3C969',
-  apricot: '#D9825B',
-  blueHour: '#27344B',
-  /** Moss nudged 4% towards white for alternating grass tiles. */
-  grassLight: '#74A067',
-  /** A darker moss for tile lips and ground accents. */
-  mossDeep: '#5A8250',
-  /** Furrow darkened by 16% for watered soil. */
-  furrowWatered: '#5D382D',
-  /** Earth darkened for watered soil edges. */
-  earthWatered: '#81523C',
+  ink: '#1E2D33',
+  muted: '#586B73',
+  panel: '#F7F8F4',
+  panelSoft: '#EDF2F0',
+  hairline: '#D8E0E0',
+  cream: '#F7F8F4',
+  teal: '#2C6E66',
+  tealDeep: '#1F514C',
+  terracotta: '#C4603E',
+  ochre: '#E0A84B',
+  slate: '#34484F',
+  paver: '#A7B1B5',
+  paverAlt: '#9DA8AC',
+  paverSide: '#6E7B82',
+  timber: '#8A5A3B',
+  timberTop: '#B07B52',
+  soil: '#4B372C',
+  soilWet: '#38281F',
+  brick: '#8E5240',
+  brickDark: '#7A4436',
+  coping: '#D7D3C8',
+  mistBlue: '#9CC8D6',
+  ochreDeep: '#B77E27',
 } as const
 
-// ---------------------------------------------------------------------------
-// Crops (shop order: index 0, 1, 2)
-// ---------------------------------------------------------------------------
-
-/** Per-crop balance values and artwork colours, matched to [CROPS] by position. */
 export const CROP_DEFINITIONS: ReadonlyArray<Omit<CropDefinition, 'id' | 'name'>> = [
   {
     growDays: 2,
     seedCost: 4,
-    sellValue: 9,
+    sellValue: 10,
     colors: {
-      leaf: '#5F8B54',
-      leafLight: '#A8C686',
-      produce: '#E08A4F',
-      produceDark: '#C26A38',
-      accent: '#F3C969',
+      leaf: '#7FA896',
+      leafLight: '#B7D4C4',
+      produce: '#F1EFE6',
+      produceDark: '#C9CBBD',
+      accent: '#E2B84B',
     },
   },
   {
     growDays: 3,
     seedCost: 6,
-    sellValue: 14,
+    sellValue: 15,
     colors: {
-      leaf: '#6E9B61',
-      leafLight: '#B4CF96',
-      produce: '#F3E6D0',
-      produceDark: '#D9825B',
-      accent: '#F3C969',
+      leaf: '#2F6B53',
+      leafLight: '#5E9A79',
+      produce: '#3E8A63',
+      produceDark: '#256346',
+      accent: '#D7A94B',
     },
   },
   {
     growDays: 4,
     seedCost: 9,
-    sellValue: 22,
+    sellValue: 24,
     colors: {
-      leaf: '#4F8A55',
-      leafLight: '#8FBF77',
-      produce: '#D9534F',
-      produceDark: '#B03A3C',
-      accent: '#F3C969',
+      leaf: '#4B6A4A',
+      leafLight: '#8B9F68',
+      produce: '#D9943B',
+      produceDark: '#B06A28',
+      accent: '#F0D089',
     },
   },
 ]
@@ -148,34 +127,30 @@ export const crops: ReadonlyArray<CropDefinition> = brandConfig.cropsSpec
     ...CROP_DEFINITIONS[index],
   }))
 
-// ---------------------------------------------------------------------------
-// Game configuration
-// ---------------------------------------------------------------------------
-
 export const GRID_SIZE = 6
 export const STORAGE_VERSION = 1
-/** Versioned key derived from the brand slug, e.g. "mossy-acres-farm-v1". */
-export const STORAGE_KEY = `${BRAND_SLUG}-farm-v${STORAGE_VERSION}`
+/** Versioned key derived from the brand slug, e.g. "skyline-leafworks-tea-v1". */
+export const STORAGE_KEY = `${BRAND_SLUG}-tea-v${STORAGE_VERSION}`
 
 export const INITIAL_DAY = 1
-export const INITIAL_COINS = 30
-export const INITIAL_INVENTORY: ReadonlyArray<number> = [2, 1, 0]
-/** Zero-based tile index that the inspector reports before any tile is touched: row 2, column 2. */
-export const INITIAL_INSPECTED = 1 * GRID_SIZE + 1
+export const INITIAL_COINS = 32
+export const INITIAL_INVENTORY: ReadonlyArray<number> = [2, 1, 1]
+/** Zero-based tile index reported by the inspector at first paint: R2 · C3. */
+export const INITIAL_INSPECTED = 1 * GRID_SIZE + 2
 
 export const INITIAL_TILE_OVERRIDES: ReadonlyArray<InitialTileOverride> = [
   { row: 1, col: 1, kind: 'tilled', crop: 0, progress: 2, watered: false },
-  { row: 1, col: 2, kind: 'tilled', crop: 0, progress: 1, watered: true },
-  { row: 2, col: 1, kind: 'tilled', crop: 1, progress: 1, watered: false },
-  { row: 2, col: 2, kind: 'tilled', crop: 2, progress: 2, watered: true },
-  { row: 3, col: 2, kind: 'tilled', crop: null, progress: 0, watered: false },
+  { row: 1, col: 2, kind: 'tilled', crop: 1, progress: 1, watered: true },
+  { row: 1, col: 3, kind: 'tilled', crop: 0, progress: 1, watered: false },
+  { row: 2, col: 1, kind: 'tilled', crop: 1, progress: 2, watered: false },
+  { row: 2, col: 2, kind: 'tilled', crop: 1, progress: 3, watered: false },
+  { row: 2, col: 3, kind: 'tilled', crop: 2, progress: 2, watered: true },
+  { row: 3, col: 1, kind: 'tilled', crop: 2, progress: 4, watered: false },
+  { row: 3, col: 2, kind: 'tilled', crop: 0, progress: 1, watered: true },
+  { row: 3, col: 4, kind: 'tilled', crop: null, progress: 0, watered: false },
+  { row: 4, col: 2, kind: 'tilled', crop: null, progress: 0, watered: false },
 ]
 
-// ---------------------------------------------------------------------------
-// Formatting helpers
-// ---------------------------------------------------------------------------
-
-/** "30 sun coins", or "1 sun coin" for a single unit. */
 export function formatCoins(amount: number, currency: string = brandConfig.currency): string {
   const unit = amount === 1 && currency.endsWith('s') ? currency.slice(0, -1) : currency
   return `${amount} ${unit}`
@@ -184,10 +159,6 @@ export function formatCoins(amount: number, currency: string = brandConfig.curre
 export function formatDays(days: number): string {
   return `${days} ${days === 1 ? 'day' : 'days'}`
 }
-
-// ---------------------------------------------------------------------------
-// Interface copy
-// ---------------------------------------------------------------------------
 
 export type ToolId = 'till' | 'plant' | 'water' | 'harvest'
 export type PhaseId = 'morning' | 'dusk' | 'night'
@@ -199,140 +170,181 @@ export interface ToolCopy {
 }
 
 export const tools: ReadonlyArray<ToolCopy> = [
-  { id: 'till', name: 'Till', hint: 'Turn grass into soft soil.' },
-  { id: 'plant', name: 'Plant', hint: 'Choose a seed, then plant in tilled soil.' },
-  { id: 'water', name: 'Water', hint: 'Water crops so they grow overnight.' },
-  { id: 'harvest', name: 'Harvest', hint: `Gather ripe crops for ${brandConfig.currency}.` },
+  { id: 'till', name: 'Build bed', hint: 'Frame a timber planter over a paver.' },
+  { id: 'plant', name: 'Plant', hint: 'Set chosen tea cuttings into a planter bed.' },
+  { id: 'water', name: 'Mist', hint: 'Mist foliage so leaves unfurl overnight.' },
+  { id: 'harvest', name: 'Pluck', hint: `Pluck ripe flushes for ${brandConfig.currency}.` },
 ]
 
 export const copy = {
   header: {
     help: 'How to play',
-    newGame: 'New game',
+    newGame: 'New rooftop',
     saved: 'Saved on this device',
     saving: 'Saving…',
-    saveFailed: 'Saving is unavailable in this browser',
+    saveFailed: 'Local save unavailable',
     phases: {
-      morning: 'Morning',
-      dusk: 'Dusk',
-      night: 'Night',
+      morning: 'First light',
+      dusk: 'Golden hour',
+      night: 'Blue hour',
+    } as Record<PhaseId, string>,
+    phaseMoods: {
+      morning: 'Cool mist lifts off the glass towers.',
+      dusk: 'Amber light warms the brick coping.',
+      night: 'City windows glow below the tea lights.',
     } as Record<PhaseId, string>,
     dayShort: (day: number) => `Day ${day}`,
+    dayMono: (day: number) => `DAY ${String(day).padStart(2, '0')}`,
+    market: 'Tea market',
+    resetShort: 'Reset',
+    helpShort: 'Help',
   },
   field: {
-    label: 'YOUR FIELD',
-    instruction: 'Choose a tool, then choose a tile.',
-    endingInstruction: 'The day is turning over the farm.',
+    label: 'HALCYON ROOF · 6 × 6 TERRACES',
+    instruction: 'Choose a tool, then choose a roof tile.',
+    endingInstruction: 'The sky is turning over the rooftops.',
+    boardTitle: 'Halcyon Roof terraces',
+    coord: (row: number, col: number) => `R${row} · C${col}`,
   },
   tile: {
     rowCol: (row: number, col: number) => `Row ${row}, column ${col}`,
     dot: ' · ',
-    grass: { name: 'Grass', detail: 'Open ground' },
-    tilled: { name: 'Tilled soil', detail: 'Ready to plant' },
-    growingDry: { detail: 'Growing · Needs water' },
-    growingWatered: { detail: 'Growing · Watered' },
-    ready: { detail: 'Ready to harvest' },
+    paver: { name: 'Roof paver', detail: 'Bare concrete slab' },
+    planter: { name: 'Planter bed', detail: 'Timber-framed soil' },
+    growingDry: { detail: 'Growing · Needs mist' },
+    growingWatered: { detail: 'Growing · Misted' },
+    ready: { detail: 'Ready to pluck' },
     a11y: {
-      grass: 'Grass, open ground',
-      tilled: 'Tilled soil, ready to plant',
-      growingDry: 'growing, needs water',
-      growingWatered: 'growing, watered',
-      ready: 'ready to harvest',
+      paver: 'Roof paver, bare concrete slab',
+      planter: 'Planter bed, timber-framed soil',
+      growingDry: 'growing, needs mist',
+      growingWatered: 'growing, misted',
+      ready: 'ready to pluck',
     },
   },
   hints: {
-    grass: 'Till this tile to start a bed.',
-    tilled: (cropName: string) => `Plant ${cropName} here.`,
-    tilledPickSeed: 'Choose a stocked seed, then plant it.',
-    tilledBuySeed: 'Buy a seed in the shop, then plant it.',
-    growingDry: (cropName: string) => `Water this ${cropName} so it grows tonight.`,
-    growingWatered: 'Watered — it grows when you end the day.',
-    ready: (value: string) => `Harvest for ${value}.`,
+    paver: 'Build a planter bed on this paver first.',
+    planter: (cropName: string) => `Set ${cropName} cuttings into this bed.`,
+    planterPickSeed: 'Choose a stocked cultivar in the cutting tray first.',
+    planterBuySeed: 'Order cuttings in the tea market first.',
+    growingDry: (cropName: string) => `Mist this ${cropName} so leaves unfurl overnight.`,
+    growingWatered: 'Misted — new growth arrives when you close the rooftop day.',
+    ready: (value: string) => `Pluck ripe flushes for ${value}.`,
   },
   reasons: {
-    tillTilled: 'Only grass can be tilled.',
-    plantGrass: 'Till this tile before planting.',
-    plantOccupied: 'Something is already planted here.',
-    plantNoStock: 'Choose a seed with stock.',
-    waterGrass: 'Only planted soil can be watered.',
-    waterEmpty: 'Plant a seed before watering.',
-    waterAlready: 'This crop is already watered.',
-    waterReady: 'This crop is ready to harvest.',
-    harvestGrass: 'Only ripe crops can be harvested.',
-    harvestEmpty: 'Nothing is ready to harvest here.',
-    harvestGrowing: 'This crop is still growing.',
+    tillTilled: 'Only a bare roof paver can take a new planter frame.',
+    plantGrass: 'Build a planter bed on this paver first.',
+    plantOccupied: 'A tea bush is already growing in this planter.',
+    plantNoStock: 'Choose a cultivar with cuttings in your tray.',
+    waterGrass: 'Build a planter bed and plant tea before misting.',
+    waterEmpty: 'Plant tea cuttings before misting.',
+    waterAlready: 'This foliage is already finely misted.',
+    waterReady: 'These flushes are ripe — pluck them instead.',
+    harvestGrass: 'Only ripe flushes can be plucked.',
+    harvestEmpty: 'Nothing is planted in this planter yet.',
+    harvestGrowing: 'Only ripe flushes can be plucked — mist and close the day.',
     buyPoor: `Not enough ${brandConfig.currency} yet.`,
   },
   dayCard: {
-    title: 'Today on the farm',
-    intro: `A fresh morning in ${brandConfig.setting}.`,
+    kicker: 'Sky almanac',
+    title: 'Rooftop almanac',
+    intro: `A calm sky above ${brandConfig.setting}.`,
     steps: [
-      '1. Till open grass.',
-      '2. Plant from your seed pouch.',
-      '3. Water before ending the day.',
+      'Build timber beds over concrete pavers.',
+      'Plant cuttings from your cutting tray.',
+      'Mist foliage before closing the rooftop day.',
+      'Pluck ripe flushes and trade in the tea market.',
     ],
-    summary: 'Till, plant, water, then end the day.',
-    guideToggle: 'How to play',
-    endDay: 'End day',
-    endDayBusy: 'Ending day…',
-    endDayNote: 'Watered crops grow overnight.',
-    notesTitle: 'Field notes',
-    notesFacts: [`${GRID_SIZE} × ${GRID_SIZE} plots`, `${tools.length} tools`],
+    summary: 'Build, plant, mist, then close the rooftop day.',
+    guideToggle: 'Routine',
+    endDay: 'Close rooftop day',
+    endDayBusy: 'Turning the sky…',
+    endDayShort: 'Close day',
+    endDayDock: 'End day',
+    endDayDockBusy: 'Closing…',
+    endDayNote: 'Misted beds grow overnight.',
+    notesTitle: 'Terrace notes',
+    notesFacts: [`${GRID_SIZE} × ${GRID_SIZE} roof grid`, `${tools.length} terrace tools`],
     notesSaved: 'Progress saved locally',
   },
   pouch: {
-    title: 'Seed pouch',
+    title: 'Cutting tray',
+    subtitle: 'Ready to plant',
     count: (amount: number) => `×${amount}`,
-    chipAria: (name: string, amount: number) => `${name}, ${amount} in pouch`,
+    chipAria: (name: string, amount: number) => `${name} cuttings, ${amount} in cutting tray`,
   },
   shop: {
-    title: 'Seed shop',
-    subtitle: 'A little stock for tomorrow.',
-    buy: 'Buy 1',
-    buyAria: (name: string, price: string) => `Buy 1 ${name} for ${price}`,
+    title: 'Tea market',
+    subtitle: 'Fresh cuttings delivered by bicycle courier.',
+    buy: '+1',
+    buyFull: 'Buy 1',
+    buyAria: (name: string, price: string) => `Buy 1 ${name} cutting for ${price}`,
     grow: (days: number) => formatDays(days),
-    sell: (value: string) => `sells ${value}`,
+    growShort: (days: number) => `${days}d`,
+    sell: (value: string) => `sells for ${value}`,
+    sellShort: (value: string) => `sells ${value}`,
+    priceAria: (name: string, price: string, days: string, value: string) =>
+      `${name}, grows in ${days}, ${value}, costs ${price}`,
     poorNote: `Not enough ${brandConfig.currency} yet.`,
-    stockLabel: 'Seed pouch & shop',
-    stockCount: (total: number) => `${total} ${total === 1 ? 'seed' : 'seeds'}`,
+    dockNote: 'Market restocks never run out · cuttings stay in your tray',
+    dockKicker: 'Tea market',
+    stockLabel: 'Open tea market',
+    marketShort: 'Market',
+    stockCount: (total: number) => `${total} ${total === 1 ? 'cutting' : 'cuttings'}`,
   },
   sheet: {
-    title: 'Seed pouch & shop',
+    title: 'Tea market',
+    kicker: `${brandConfig.rooftopName} · Courier`,
     close: 'Close',
     balanceLabel: (value: string) => `${value} on hand`,
   },
   help: {
-    title: 'A little routine',
+    title: 'A rooftop tea routine',
     steps: [
-      'Till a grass tile.',
-      'Pick a seed and plant it in soil.',
-      'Water it, then end the day.',
-      'Harvest ripe crops and reinvest in seeds.',
+      'Build timber planter beds over bare concrete roof pavers.',
+      'Pick a cultivar in the Cutting tray and plant cuttings into an empty bed.',
+      'Mist growing foliage so it gains one growth point overnight, then Close rooftop day.',
+      'Pluck ripe flushes to earn tea tokens and order more cuttings in the Tea market.',
     ],
     controls:
-      'Mouse or touch: choose a tool and tap a tile. Keyboard: Tab to a tile and press Enter or Space.',
-    close: "Let's grow",
+      'Mouse or touch: choose a tool and select a roof tile. Keyboard: Tab to a tile and press Enter or Space; Escape closes dialogs.',
+    close: 'Tend the terraces',
   },
   reset: {
-    title: 'Start a new farm?',
-    body: "This clears this farm's crops, coins, and day count on this device.",
-    keep: 'Keep farming',
-    confirm: 'Start over',
+    title: 'Start a new rooftop season?',
+    body: 'This clears your planter beds, tea tokens, cutting stock and day count on this device.',
+    keep: 'Keep tending',
+    confirm: 'Start new season',
   },
   footer: {
-    tagline: `${brandConfig.brand} · A quiet little farming game`,
+    tagline: `${brandConfig.brand} · A rooftop tea garden game`,
     saved: 'Progress stays in this browser.',
+  },
+  rack: {
+    title: 'Tools',
+    count: '4 tools',
+  },
+  console: {
+    mastheadKicker: 'Rooftop tea terraces',
+    siteLabel: 'Roof site',
+    gridLabel: `${GRID_SIZE} × ${GRID_SIZE} terrace grid`,
+    gridBadge: `${GRID_SIZE} × ${GRID_SIZE}`,
+    dockLabel: 'Rooftop controls',
+    selectedTag: 'Planting',
+  },
+  hud: {
+    inspectorLabel: 'Selected tile',
   },
   common: {
     close: 'Close',
   },
   notices: {
-    freshFarm: 'A fresh farm is ready.',
-    welcomeBack: 'Welcome back to Day 1.',
+    freshFarm: 'A fresh rooftop season is ready.',
+    welcomeBack: 'Welcome back to Halcyon Roof — Day 1.',
     dayBegins: (day: number, grown: number) => {
-      if (grown <= 0) return `Day ${day} begins. No crops grew overnight.`
-      if (grown === 1) return `Day ${day} begins. 1 crop grew.`
-      return `Day ${day} begins. ${grown} crops grew.`
+      if (grown <= 0) return `Day ${day} begins: no tea bushes grew overnight.`
+      if (grown === 1) return `Day ${day} begins: 1 tea bush grew overnight.`
+      return `Day ${day} begins: ${grown} tea bushes grew overnight.`
     },
   },
 } as const
