@@ -1,30 +1,30 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-night: #0b1023;
-  --color-panel: #131a36;
-  --color-line: #28305a;
-  --color-bone: #eff1f6;
-  --color-mist: #98a0bc;
-  --color-apricot: #e8a26b;
-  --color-apricot-deep: #c9844f;
-  --color-apricot-mist: #3a2e33;
-  --color-slateink: #1a1006;
-  --color-good: #69c08c;
+  --color-console: #1A1614;
+  --color-chassis: #27211C;
+  --color-recess: #120F0D;
+  --color-copper: #D97742;
+  --color-copper-bright: #F08A4B;
+  --color-copper-deep: #A94E24;
+  --color-cream: #F3E9D2;
+  --color-muted: #B3A48F;
+  --color-hairline: #3E342B;
+  --color-live: #E04836;
+  --color-good: #8CB369;
 
-  --font-display: 'Sora Variable', system-ui, sans-serif;
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Bebas Neue', Impact, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  --radius: 10px;
-  --container-shell: 720px;
-
-  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --radius: 8px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   :root {
-    color: #eff1f6;
-    background: #0b1023;
+    color: #f3e9d2;
+    background: #1a1614;
     color-scheme: dark;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -35,7 +35,7 @@
   html {
     min-width: 320px;
     min-height: 100%;
-    background: #0b1023;
+    background: #1a1614;
   }
 
   body {
@@ -43,8 +43,8 @@
     min-width: 320px;
     min-height: 100vh;
     min-height: 100dvh;
-    background: #0b1023;
-    font-family: var(--font-sans);
+    background: #1a1614;
+    font-family: var(--font-serif);
   }
 
   button,
@@ -57,224 +57,261 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-apricot);
+    outline: 2px solid var(--color-copper-bright);
     outline-offset: 3px;
   }
 
   ::selection {
-    color: #eff1f6;
-    background: rgb(232 162 107 / 0.32);
+    color: #1a1614;
+    background: rgb(217 119 66 / 0.85);
   }
 }
 
-/* ------------------------------------------------------------------ Aurora */
+/* ------------------------------------------------------- Studio environment */
 
-.aurora {
+.studio-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
-  overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 56% 56% at 54% 58%, #0f152c 0%, #0c1127 55%, #0b1023 100%);
-}
-
-.aurora__layer {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-
-/* Warm Apricot glow, upper centre-left, with a soft tail reaching down behind the countdown. */
-.aurora__layer--warm {
-  background:
     radial-gradient(
-      ellipse 29% 32% at 43% 14.5%,
-      rgb(232 162 107 / 0.5) 0%,
-      rgb(214 148 100 / 0.37) 22%,
-      rgb(160 112 86 / 0.26) 45%,
-      rgb(98 74 66 / 0.16) 68%,
-      rgb(58 46 51 / 0.06) 86%,
-      rgb(58 46 51 / 0) 100%
+      ellipse 38% 48% at 77% 46%,
+      rgb(217 119 66 / 0.11) 0%,
+      rgb(217 119 66 / 0.05) 44%,
+      rgb(217 119 66 / 0) 76%
     ),
-    radial-gradient(
-      ellipse 32% 34% at 43% 32%,
-      rgb(120 88 74 / 0.34) 0%,
-      rgb(90 68 62 / 0.16) 48%,
-      rgb(58 46 51 / 0) 100%
+    repeating-linear-gradient(
+      90deg,
+      rgb(243 233 210 / 0.028) 0,
+      rgb(243 233 210 / 0.028) 1px,
+      transparent 1px,
+      transparent 7px
     ),
-    radial-gradient(
-      ellipse 58% 54% at 44% 25%,
-      rgb(58 46 51 / 0.3) 0%,
-      rgb(58 46 51 / 0.17) 50%,
-      rgb(58 46 51 / 0) 100%
+    repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 0.14) 0,
+      rgb(0 0 0 / 0.14) 1px,
+      transparent 1px,
+      transparent 4px
     );
-  animation: aurora-warm 34s ease-in-out -9s infinite alternate;
 }
 
-/* One step brighter when the countdown reaches zero; toggled by the .aurora--live class. */
-.aurora__layer--warm::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 30% 36% at 41.5% 14%,
-    rgb(232 162 107 / 0.42) 0%,
-    rgb(232 162 107 / 0.2) 36%,
-    rgb(232 162 107 / 0) 78%
-  );
-  opacity: 0;
-  transition: opacity 600ms var(--ease-out);
+/* Asymmetric studio split: interleaved hardware-first order on narrow screens,
+   editorial column plus full-height console deck on large screens. */
+.studio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'intro'
+    'deck'
+    'countdown'
+    'capture'
+    'ledger';
+  row-gap: 2rem;
+  align-items: start;
 }
 
-.aurora--live .aurora__layer--warm::after {
-  opacity: 1;
+.studio-area-intro {
+  grid-area: intro;
 }
 
-/* Deep blue glow, lower right, with a wide blue wash across the right half. */
-.aurora__layer--blue {
-  background:
-    radial-gradient(
-      ellipse 38% 44% at 75% 78%,
-      rgb(62 94 168 / 0.44) 0%,
-      rgb(48 76 140 / 0.38) 28%,
-      rgb(34 56 110 / 0.26) 52%,
-      rgb(27 37 71 / 0.1) 76%,
-      rgb(27 37 71 / 0) 100%
-    ),
-    radial-gradient(
-      ellipse 72% 80% at 75% 64%,
-      rgb(27 37 71 / 0.5) 0%,
-      rgb(27 37 71 / 0.27) 48%,
-      rgb(27 37 71 / 0) 100%
-    );
-  animation: aurora-blue 27s ease-in-out -15s infinite alternate;
+.studio-area-deck {
+  grid-area: deck;
 }
 
-/* Violet glow, lower left, with a broad wash across the bottom half. */
-.aurora__layer--violet {
-  background:
-    radial-gradient(
-      ellipse 36% 44% at 27% 96%,
-      rgb(80 66 140 / 0.34) 0%,
-      rgb(62 52 118 / 0.28) 30%,
-      rgb(48 40 92 / 0.18) 55%,
-      rgb(42 35 80 / 0.08) 78%,
-      rgb(42 35 80 / 0) 100%
-    ),
-    radial-gradient(
-      ellipse 72% 62% at 38% 78%,
-      rgb(42 35 80 / 0.46) 0%,
-      rgb(42 35 80 / 0.26) 50%,
-      rgb(42 35 80 / 0) 100%
-    );
-  animation: aurora-violet 39s ease-in-out -4s infinite alternate;
+.studio-area-countdown {
+  grid-area: countdown;
 }
 
-/* Static film grain: inline feTurbulence noise, 7% opacity. */
-.aurora__grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+.studio-area-capture {
+  grid-area: capture;
 }
 
-@keyframes aurora-warm {
-  from {
-    transform: translate3d(-4%, -3%, 0) scale(1);
+.studio-area-ledger {
+  grid-area: ledger;
+}
+
+@media (min-width: 1024px) {
+  .studio-layout {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-areas:
+      'intro deck'
+      'countdown deck'
+      'capture deck'
+      'ledger deck';
+    column-gap: 3rem;
+    row-gap: 0.85rem;
+    align-content: center;
+    height: 100%;
   }
-  to {
-    transform: translate3d(4%, 3%, 0) scale(1.06);
+
+  .studio-area-deck {
+    align-self: center;
   }
 }
 
-@keyframes aurora-blue {
-  from {
-    transform: translate3d(4%, 2%, 0) scale(1.06);
+/* Programme ledger grid: two columns on compact screens, three on wide desks. */
+.ledger-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 0.75rem;
+  border-top: 1px solid var(--color-hairline);
+  padding-block: 0.5rem;
+}
+
+.ledger-time {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: baseline;
+}
+
+.ledger-title {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: baseline;
+}
+
+.ledger-desc {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: 0.125rem;
+}
+
+@media (min-width: 1200px) {
+  .ledger-row {
+    grid-template-columns: 54px 150px minmax(0, 1fr);
   }
-  to {
-    transform: translate3d(-4%, -3%, 0) scale(1);
+
+  .ledger-time {
+    grid-row: 1;
+  }
+
+  .ledger-desc {
+    grid-column: 3;
+    grid-row: 1;
+    margin-top: 0;
   }
 }
 
-@keyframes aurora-violet {
-  from {
-    transform: translate3d(-3%, 4%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3%, -4%, 0) scale(1.06);
-  }
+/* Machined bronze-anodized surface shared by small console housings. */
+.console-plate {
+  background: linear-gradient(180deg, #2c251f 0%, #27211c 52%, #211b16 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(243 233 210 / 0.08),
+    0 14px 30px rgb(0 0 0 / 0.26);
 }
 
-/* --------------------------------------------------------------- Countdown */
-
-.count-separator {
-  width: 2px;
-  height: 56px;
-  border-radius: 999px;
-  background: var(--color-line);
-}
-
-@keyframes count-label-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  38% {
-    opacity: 0.96;
-  }
-}
-
-.count-label-pulse {
-  animation: count-label-pulse 900ms var(--ease-out);
-}
-
-/* ----------------------------------------------------------- Email capture */
+/* ------------------------------------------------------------ Email capture */
 
 .capture-input {
-  border: 1px solid var(--color-line);
-  background-color: var(--color-night);
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-recess);
+  color: var(--color-cream);
   transition:
     border-color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out),
     box-shadow 160ms var(--ease-out);
 }
 
 .capture-input::placeholder {
-  color: rgb(152 160 188 / 0.72);
+  color: rgb(179 164 143 / 0.58);
 }
 
 .capture-input:hover {
-  border-color: rgb(152 160 188 / 0.5);
+  border-color: rgb(217 119 66 / 0.45);
 }
 
 .capture-input:focus,
 .capture-input:focus-visible {
   outline: none;
-  border-color: var(--color-apricot);
-  background-color: var(--color-panel);
+  border-color: var(--color-copper);
   box-shadow:
-    0 0 0 2px var(--color-night),
-    0 0 0 4px rgb(232 162 107 / 0.55);
+    0 0 0 2px var(--color-console),
+    0 0 0 4px rgb(217 119 66 / 0.5);
 }
 
-.capture-input[aria-invalid='true']:not(:focus) {
-  border-color: rgb(152 160 188 / 0.5);
+.capture-input[aria-invalid='true'] {
+  border-color: var(--color-copper-bright);
+}
+
+/* ------------------------------------------------------- Broadcast deck art */
+
+.platter-rotor {
+  transform-box: view-box;
+  transform-origin: 222px 366px;
+  animation: platter-spin var(--spin-duration, 3.6s) linear infinite;
+}
+
+@keyframes platter-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-sheen {
+  background: conic-gradient(
+    from 24deg,
+    transparent 0deg,
+    rgb(243 233 210 / 0.16) 20deg,
+    rgb(243 233 210 / 0.04) 48deg,
+    transparent 74deg,
+    transparent 180deg,
+    rgb(243 233 210 / 0.14) 202deg,
+    rgb(243 233 210 / 0.04) 230deg,
+    transparent 256deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle,
+    transparent 36%,
+    #000 37.5%,
+    #000 98.5%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle,
+    transparent 36%,
+    #000 37.5%,
+    #000 98.5%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+}
+
+.tonearm-pivot {
+  transform-box: view-box;
+  transform-origin: 484px 258px;
+  transition: transform 680ms var(--ease-out);
+}
+
+.vu-needle {
+  transform-box: view-box;
+  transform: rotate(var(--rest-angle, 0deg));
+  animation: vu-sway var(--vu-period, 2.6s) ease-in-out infinite alternate;
+}
+
+@keyframes vu-sway {
+  from {
+    transform: rotate(calc(var(--rest-angle, 0deg) - 3.5deg));
+  }
+  to {
+    transform: rotate(calc(var(--rest-angle, 0deg) + 4deg));
+  }
 }
 
 /* ------------------------------------------------------------ Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora__layer {
-    animation-play-state: paused;
+  .platter-rotor,
+  .vu-needle {
+    animation: none !important;
   }
 
-  .aurora__layer--warm::after {
-    transition: none;
+  .vu-needle {
+    transform: rotate(var(--rest-angle, 0deg)) !important;
   }
 
-  .count-label-pulse {
-    animation: none;
+  .tonearm-pivot,
+  .capture-input {
+    transition: none !important;
   }
 }

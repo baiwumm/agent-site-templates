@@ -2,21 +2,22 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "aurora-coming-soon",
-  "title": "Aurora Coming Soon — Ferrywheel Launch Page",
-  "description": "A single-screen dark coming-soon page for a fictional product: drifting CSS aurora, live countdown, local-only email capture, three feature chips and a quiet micro-footer.",
-    "i18n": {
-      "zh": {
-        "title": "Aurora 上线预告页（Ferrywheel）",
-        "description": "虚构产品的单屏深色上线预告页：流动的 CSS 极光背景、实时倒计时、纯本地邮箱收集演示、三个特性标签与克制的微型页脚。"
-      }
-    },
+  "title": "Copper Needle 88.4 — Vinyl Radio Launch Countdown",
+  "description": "Analog vinyl radio launch countdown for Copper Needle 88.4 FM with a code-drawn turntable and VU meter console, live countdown, local-only pressing list and opening-week programme ledger.",
+  "i18n": {
+    "zh": {
+      "title": "Copper Needle 88.4 黑胶电台开播倒计时",
+      "description": "虚构独立黑胶电台 88.4 FM 的开播预告：模拟唱盘唱臂与 VU 电平表硬件控制台、实时开播倒计时、仅保存在本地的压片名单邮箱登记，以及首周节目时刻表。"
+    }
+  },
   "category": "landing-page",
-  "style": "aurora",
+  "style": "tactile",
   "tags": [
     "coming-soon",
     "countdown",
-    "email-capture",
-    "aurora",
+    "vinyl",
+    "radio",
+    "retro-console",
     "dark"
   ],
   "createdAt": "2026-12-21",
@@ -31,8 +32,7 @@
     "WorkBuddy:DeepSeek-V4.1-Flash"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/coming-soon-page"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

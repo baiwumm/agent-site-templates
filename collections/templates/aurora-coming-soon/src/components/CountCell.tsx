@@ -1,25 +1,16 @@
 interface CountCellProps {
   value: number
   label: string
-  pulse?: number
-  pulseEnabled?: boolean
 }
 
-/** One countdown unit: instant-swapping tabular digits over an uppercase label. */
-export default function CountCell({ value, label, pulse = 0, pulseEnabled = false }: CountCellProps) {
-  const pulsing = pulseEnabled && pulse > 0
-
+/** One countdown unit inside a recessed meter window: tabular mono digits over a tiny mono unit label. */
+export default function CountCell({ value, label }: CountCellProps) {
   return (
-    <div className="flex w-17 shrink-0 flex-col items-center gap-2.5 min-[640px]:w-19.5">
-      <span className="flex h-10 items-center font-display text-[40px] font-bold leading-none tracking-[-0.02em] text-bone tabular-nums">
+    <div className="flex min-w-0 flex-col items-center justify-center rounded-md border border-hairline bg-recess px-1 py-2.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.55)]">
+      <span className="font-mono text-[28px] font-medium leading-none tracking-[-0.02em] text-cream tabular-nums sm:text-[32px] xl:text-[34px]">
         {String(value).padStart(2, '0')}
       </span>
-      <span
-        key={pulse}
-        className={`text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-mist min-[640px]:tracking-[0.18em]${
-          pulsing ? ' count-label-pulse' : ''
-        }`}
-      >
+      <span className="mt-2 font-mono text-[9px] uppercase leading-none tracking-[0.16em] text-muted sm:text-[10px]">
         {label}
       </span>
     </div>

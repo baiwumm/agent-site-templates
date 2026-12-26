@@ -1,2 +1,6 @@
-import '@fontsource-variable/sora'
-import '@fontsource-variable/inter'
+import '@fontsource/bebas-neue/400.css'
+import '@fontsource/source-serif-4/400.css'
+import '@fontsource/source-serif-4/600.css'
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/500.css'
+import '@fontsource/ibm-plex-mono/600.css'

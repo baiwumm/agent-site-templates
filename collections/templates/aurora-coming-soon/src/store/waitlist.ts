@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { safeGet, safeSet, storageKey } from '../lib/storage'
+import { safeGet, safeRemove, safeSet, storageKey } from '../lib/storage'
 
 export interface WaitlistState {
   email: string
@@ -55,6 +55,13 @@ export const waitlistActions = {
     state = next
     listeners.forEach((listener) => listener())
     return true
+  },
+
+  /** Removes the stored address when possible and always resets in-memory state, even if storage throws. */
+  clear(): void {
+    safeRemove(storageKey)
+    state = EMPTY
+    listeners.forEach((listener) => listener())
   },
 }
 
