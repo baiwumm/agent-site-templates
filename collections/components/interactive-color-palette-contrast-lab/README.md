@@ -81,7 +81,7 @@ npm run check:gallery
   paraphrased in this repository, and the item was recorded as `inspired-by` with its source URL.
   That initial version used a bright white Swiss-precision theme (`ChromaGrid`, preset `Studio
   Indigo`) with five numbered sections (`01`–`07`) stacked vertically on a single long page, a preset
-  strip in the top header, and a footer `Template by VibeFather` link. Saved palettes were stored
+  strip in the top header, and a footer credit link to VibeFather. Saved palettes were stored
   under `chromagrid:palettes`.
 - **2026-12-25 — full original redesign (current `source.type: "original"`).** Rebuilt from a fresh
   self-authored brief for night-shift / low-glare UI design (`Nightshift`, default `Beacon Cyan`
