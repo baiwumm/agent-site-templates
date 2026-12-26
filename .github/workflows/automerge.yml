@@ -1,35 +1,118 @@
 name: Automerge dependency updates
 
-# Dependabot PRs (workflow actions, root tooling, opted-in project templates) enable
-# auto-merge so they merge as soon as the Verify check passes. Template PRs from people
-# and agents are never touched: the merge stays manual by policy.
+# Sweeps open Dependabot PRs against main so dependency updates land without manual
+# babysitting: branches that fall behind main (branch protection strict: true) are
+# updated via the GitHub update-branch API, and PRs whose required Verify check has
+# passed are squash-merged with their remote branch deleted via `gh pr merge`.
+# Never uses native auto-merge (which cannot catch up BEHIND branches and leaves
+# merged Dependabot branches behind), never passes --admin, and never touches
+# human or agent PRs — those merge manually by policy.
+
 on:
   pull_request:
     types: [opened, reopened, synchronize]
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Verify and deploy"]
+    types: [completed]
+
+# Serialize sweeps and never cancel an in-progress merge or branch update halfway.
+concurrency:
+  group: automerge-dependabot-sweep
+  cancel-in-progress: false
 
 permissions:
   contents: write
   pull-requests: write
-
-concurrency:
-  group: automerge-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  checks: read
 
 jobs:
-  enable-automerge:
-    name: Enable auto-merge for Dependabot
+  sweep-dependabot:
+    name: Sweep Dependabot PRs
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    timeout-minutes: 10
     steps:
-      - name: Enable auto-merge (squash)
+      - name: Update or merge Dependabot PRs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.node_id }}
+          REPO_SLUG: ${{ github.repository }}
         run: |
-          gh api --method POST graphql -f query='
-            mutation($id: ID!) {
-              enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: SQUASH}) {
-                pullRequest { number }
-              }
-            }' -f id="$PR"
+          set -euo pipefail
+
+          # Pure API orchestration only: no checkout, no code from PR branches is executed.
+          # JSON filtering uses gh's built-in --jq so no external jq binary is required.
+          prs="$(gh api "repos/$REPO_SLUG/pulls?state=open&base=main&per_page=100" --paginate \
+            --jq '[.[] | select(.user.login == "dependabot[bot]" and (.draft == false) and .head.repo.full_name == "'"$REPO_SLUG"'")] | sort_by(.number) | .[].number')"
+
+          if [ -z "$prs" ]; then
+            echo "No open Dependabot PRs; nothing to do."
+            exit 0
+          fi
+
+          echo "Open Dependabot PRs in FIFO order: $(echo $prs | tr '\n' ' ')"
+
+          for pr in $prs; do
+            # One GraphQL read per PR; re-fetched fresh in case state changed since listing.
+            if ! info_line="$(gh pr view "$pr" --repo "$REPO_SLUG" --json id,headRefOid,state,mergeStateStatus,autoMergeRequest \
+              --jq '[.state, .headRefOid, .id, .mergeStateStatus, (.autoMergeRequest != null)] | join(" ")')"; then
+              continue
+            fi
+            read -r state head_sha node_id merge_state auto_merge <<<"$info_line"
+            if [ "$state" != "OPEN" ]; then
+              continue
+            fi
+
+            # Disable legacy GitHub native auto-merge if an earlier workflow run enabled it.
+            if [ "$auto_merge" = "true" ]; then
+              echo "PR #$pr: disabling legacy native auto-merge"
+              gh api graphql -f query='mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { clientMutationId } }' -f id="$node_id" >/dev/null || true
+            fi
+
+            if [ "$merge_state" = "UNKNOWN" ]; then
+              sleep 4
+              merge_state="$(gh pr view "$pr" --repo "$REPO_SLUG" --json mergeStateStatus --jq '.mergeStateStatus')"
+            fi
+
+            if [ "$merge_state" = "DIRTY" ]; then
+              # Conflicts: let Dependabot rewrite its own branch; max one request per 30 min.
+              since="$(date -u -d '30 minutes ago' +%Y-%m-%dT%H:%M:%SZ)"
+              recent_reqs="$(gh api "repos/$REPO_SLUG/issues/$pr/comments?per_page=100" \
+                --jq '[.[] | select(.user.login == "github-actions[bot]" and .created_at > "'"$since"'" and (.body | test("@dependabot rebase")))] | length')"
+              if [ "$recent_reqs" = "0" ]; then
+                echo "PR #$pr: has conflicts (DIRTY); requesting @dependabot rebase"
+                gh api -X POST "repos/$REPO_SLUG/issues/$pr/comments" -f body='@dependabot rebase' >/dev/null || true
+              else
+                echo "PR #$pr: conflicted (DIRTY); rebase already requested within last 30 min"
+              fi
+              continue
+            fi
+
+            if [ "$merge_state" = "BEHIND" ]; then
+              # Update only one BEHIND branch per sweep so Verify runs do not thundering-herd.
+              echo "PR #$pr: behind main; updating branch via update-branch API"
+              if gh api --method PUT "repos/$REPO_SLUG/pulls/$pr/update-branch" -f expected_head_sha="$head_sha" >/dev/null; then
+                echo "PR #$pr updated to latest main; later sweep will merge it once Verify passes."
+              else
+                echo "PR #$pr: update-branch call did not apply (already updating or conflict); continuing"
+                continue
+              fi
+              exit 0
+            fi
+
+            verify_state="$(gh api "repos/$REPO_SLUG/commits/$head_sha/check-runs?filter=latest&per_page=100" \
+              --jq '(.check_runs | map(select(.name == "Verify"))) | if length == 0 then "missing" elif .[0].status != "completed" then "pending" else (.[0].conclusion // "none") end')"
+
+            echo "PR #$pr: mergeStateStatus=$merge_state, Verify=$verify_state, head=$head_sha"
+            if [ "$verify_state" = "success" ] && [ "$merge_state" != "BEHIND" ]; then
+              # Direct merge (no --auto, no --admin): branch protection is enforced by GitHub.
+              if gh pr merge "$pr" --repo "$REPO_SLUG" --squash --delete-branch; then
+                echo "Merged PR #$pr (squash) and deleted its head branch."
+              else
+                echo "PR #$pr merge was refused (branch protection or main moved); next sweep will retry."
+              fi
+              exit 0
+            fi
+          done
+
+          echo "No Dependabot PR ready to merge right now."
