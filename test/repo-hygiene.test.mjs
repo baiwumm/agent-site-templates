@@ -57,7 +57,13 @@ test('every test/*.test.mjs file is listed in package.json scripts.test and vice
 
 test('security policy and CI scripts do not carry stale repository names or hardcoded machine paths', () => {
   const security = readFileSync(path.join(REPO_ROOT, 'SECURITY.md'), 'utf8');
-  assert.ok(security.includes('https://github.com/baiwumm/vibe-kit/security/advisories/new'));
+  const advisoryUrls = [...security.matchAll(/https:\/\/[^\s)"']+/g)].map((m) => new URL(m[0]));
+  assert.ok(
+    advisoryUrls.some(
+      (u) => u.protocol === 'https:' && u.hostname === 'github.com' && u.pathname === '/baiwumm/vibe-kit/security/advisories/new',
+    ),
+    'SECURITY.md must link to the GitHub private advisories page for this repository',
+  );
   assert.ok(!security.includes('agent-site-templates'), 'SECURITY.md must not point to the pre-rename repository');
 
   for (const file of trackedFiles().filter((name) => name.startsWith('scripts/') || name.startsWith('.github/workflows/'))) {
