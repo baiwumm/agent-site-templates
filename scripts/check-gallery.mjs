@@ -411,6 +411,7 @@ async function runInteractions(browser, base, failures) {
 
       const firstTrigger = page.locator('[data-prompt-open]').first();
       const firstUrl = await firstTrigger.getAttribute('data-prompt-url');
+      const expectedGithubUrl = await firstTrigger.getAttribute('data-prompt-github');
       const expectedPromptResp = await page.request.get(base + firstUrl);
       const expectedPrompt = await expectedPromptResp.text();
 
@@ -437,7 +438,14 @@ async function runInteractions(browser, base, failures) {
       if (!opened.open || !opened.modal || !opened.scrollLocked) failures.push(`drawer not modal or scroll unlocked: ${JSON.stringify(opened)}`);
       if (!opened.metaText || opened.headings === 0 || opened.lists === 0) failures.push(`formatted view incomplete: ${JSON.stringify(opened)}`);
       if (opened.linksInBody !== 0) failures.push('prompt body must not inject clickable links from markdown');
-      if (opened.download !== 'prompt.md' || opened.downloadHref !== firstUrl || !opened.githubHref?.includes('github.com')) {
+      let githubLinkOk = false;
+      try {
+        const u = new URL(opened.githubHref ?? '');
+        githubLinkOk = u.protocol === 'https:' && u.hostname === 'github.com' && opened.githubHref === expectedGithubUrl;
+      } catch {
+        githubLinkOk = false;
+      }
+      if (opened.download !== 'prompt.md' || opened.downloadHref !== firstUrl || !githubLinkOk) {
         failures.push(`drawer download/github links invalid: ${JSON.stringify(opened)}`);
       }
 
