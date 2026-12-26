@@ -34,6 +34,14 @@ export default defineConfig({
       },
     },
   ],
+  server: {
+    // Match GitHub Pages / gallery previews (Access-Control-Allow-Origin: *) so the
+    // built demo also runs inside sandbox="allow-scripts" iframes during local preview.
+    cors: { origin: '*' },
+  },
+  preview: {
+    cors: { origin: '*' },
+  },
   build: {
     outDir: 'dist',
     sourcemap: false,

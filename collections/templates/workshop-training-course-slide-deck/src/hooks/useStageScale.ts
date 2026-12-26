@@ -22,8 +22,8 @@ export function useStageScale(viewportRef: RefObject<HTMLDivElement | null>) {
         return;
       }
       const rect = el.getBoundingClientRect();
-      const availW = Math.max(320, rect.width - 48);
-      const availH = Math.max(240, rect.height - 28);
+      const availW = Math.max(320, rect.width - 28);
+      const availH = Math.max(240, rect.height - 20);
       const scale = Math.min(availW / LOGICAL_WIDTH, availH / LOGICAL_HEIGHT, 1.2);
       setLayout({ isDesktop: true, scale: Number(scale.toFixed(4)) });
     };

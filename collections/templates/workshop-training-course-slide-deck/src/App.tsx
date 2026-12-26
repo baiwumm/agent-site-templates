@@ -1,38 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TouchEvent } from 'react';
 import {
-  ChevronLeft,
-  ChevronRight,
+  ArrowLeft,
+  ArrowRight,
   FileText,
-  Grid,
+  Grid2x2,
   Maximize2,
   Minimize2,
   Printer,
 } from 'lucide-react';
-import {
-  brand,
-  quizzes,
-  slides,
-  uiContent,
-} from './content';
-import { clamp, formatHMS, releasePointerFocus } from './lib/format';
+import { brand, slides } from './content';
+import { clamp, printWhenFontsReady, releasePointerFocus } from './lib/format';
+import { useCountdown } from './hooks/useCountdown';
 import { useSessionClock } from './hooks/useSessionClock';
 import { useStageScale } from './hooks/useStageScale';
-import { BrandMark } from './components/ui';
+import { FernMark } from './components/art/CoverPlateArt';
 import OverviewGrid from './components/OverviewGrid';
-import InstructorDrawer from './components/InstructorDrawer';
-import LabPackModal from './components/LabPackModal';
-import CoverSlide from './components/slides/CoverSlide';
-import AgendaSlide from './components/slides/AgendaSlide';
-import LifecycleSlide from './components/slides/LifecycleSlide';
-import QuizSlide from './components/slides/QuizSlide';
-import IdempotencySlide from './components/slides/IdempotencySlide';
-import SimulatorSlide from './components/slides/SimulatorSlide';
-import BreakoutSlide from './components/slides/BreakoutSlide';
-import PitfallsSlide from './components/slides/PitfallsSlide';
-import GoldenSignalsSlide from './components/slides/GoldenSignalsSlide';
-import ChecklistSlide from './components/slides/ChecklistSlide';
-import ClosingSlide from './components/slides/ClosingSlide';
+import FacilitatorDrawer from './components/FacilitatorDrawer';
+import JournalPackModal from './components/JournalPackModal';
+import SpecimenCoverSlide from './components/slides/SpecimenCoverSlide';
+import TrailAgendaSlide from './components/slides/TrailAgendaSlide';
+import LeafKeySlide from './components/slides/LeafKeySlide';
+import TrackQuizSlide from './components/slides/TrackQuizSlide';
+import QuadratSurveySlide from './components/slides/QuadratSurveySlide';
+import PhenologyWheelSlide from './components/slides/PhenologyWheelSlide';
+import FieldTimerSlide from './components/slides/FieldTimerSlide';
+import LookalikesSlide from './components/slides/LookalikesSlide';
+import WeatherQuizSlide from './components/slides/WeatherQuizSlide';
+import KitLoadSlide from './components/slides/KitLoadSlide';
+import FieldLogSlide from './components/slides/FieldLogSlide';
+import ClosingHandoutSlide from './components/slides/ClosingHandoutSlide';
 
 function isTextEntryTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -52,24 +49,31 @@ function isRangeTarget(target: EventTarget | null): boolean {
 
 function isInteractiveActivator(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
-  return Boolean(target.closest('button, a, input, select, textarea, summary, [role="button"], [role="checkbox"]'));
+  return Boolean(
+    target.closest('button, a, input, select, textarea, summary, [role="button"], [role="checkbox"]'),
+  );
 }
 
 export default function App() {
   const [slideIndex, setSlideIndex] = useState(0);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [labPackOpen, setLabPackOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const touchRef = useRef({ x: 0, y: 0, active: false });
   const { isDesktop, scale } = useStageScale(viewportRef);
-  const sessionClock = useSessionClock();
+  const elapsedSeconds = useSessionClock();
+  const timer = useCountdown(600);
 
   const scrollStageTop = useCallback(() => {
-    if (!isDesktop && viewportRef.current) {
-      viewportRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    if (!isDesktop) {
+      try {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } catch {
+        // Ignore in non-scrolling containers.
+      }
     }
   }, [isDesktop]);
 
@@ -113,12 +117,18 @@ export default function App() {
         void document.documentElement.requestFullscreen().catch(() => {});
       }
     } catch {
-      // Fullscreen can be blocked by browser policy; ignore gracefully.
+      // Fullscreen can be denied by iframe sandbox or browser policy; fail silently.
     }
   }, []);
 
   useEffect(() => {
-    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const onFsChange = () => {
+      try {
+        setIsFullscreen(Boolean(document.fullscreenElement));
+      } catch {
+        setIsFullscreen(false);
+      }
+    };
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
@@ -128,15 +138,15 @@ export default function App() {
       if (event.defaultPrevented) return;
 
       if (event.key === 'Escape') {
-        if (labPackOpen) {
-          setLabPackOpen(false);
+        if (journalOpen) {
           event.preventDefault();
+          setJournalOpen(false);
         } else if (overviewOpen) {
+          event.preventDefault();
           setOverviewOpen(false);
-          event.preventDefault();
         } else if (drawerOpen) {
-          setDrawerOpen(false);
           event.preventDefault();
+          setDrawerOpen(false);
         }
         return;
       }
@@ -148,7 +158,7 @@ export default function App() {
       const lower = key.toLowerCase();
 
       if (!textEntry && (lower === 'g' || lower === 'n' || lower === 'f')) {
-        if (labPackOpen) return;
+        if (journalOpen) return;
         event.preventDefault();
         if (lower === 'g') toggleOverview();
         else if (lower === 'n') toggleDrawer();
@@ -156,9 +166,7 @@ export default function App() {
         return;
       }
 
-      // While a modal overlay is open, keep navigation keys inside the overlay.
-      if (overviewOpen || labPackOpen) return;
-      if (textEntry) return;
+      if (journalOpen || overviewOpen || textEntry) return;
 
       const rangeFocused = isRangeTarget(event.target);
 
@@ -188,7 +196,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [goNext, goPrev, goTo, toggleOverview, toggleDrawer, toggleFullscreen, overviewOpen, drawerOpen, labPackOpen]);
+  }, [goNext, goPrev, goTo, toggleOverview, toggleDrawer, toggleFullscreen, overviewOpen, drawerOpen, journalOpen]);
 
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     const target = event.target;
@@ -208,39 +216,45 @@ export default function App() {
     if (!t) return;
     const dx = t.clientX - touchRef.current.x;
     const dy = t.clientY - touchRef.current.y;
-    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0) goNext();
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < -50) goNext();
       else goPrev();
     }
   };
 
+  const openJournal = useCallback(() => {
+    setJournalOpen(true);
+    setDrawerOpen(false);
+    setOverviewOpen(false);
+  }, []);
+
   const renderSlide = (index: number) => {
     const meta = slides[index];
     switch (meta.id) {
-      case 'cover':
-        return <CoverSlide />;
-      case 'agenda':
-        return <AgendaSlide meta={meta} onJumpTo={goTo} elapsedSeconds={sessionClock.elapsedSeconds} />;
-      case 'lifecycle':
-        return <LifecycleSlide meta={meta} />;
-      case 'quiz-1':
-        return <QuizSlide meta={meta} quiz={quizzes['quiz-1']} />;
-      case 'idempotency':
-        return <IdempotencySlide meta={meta} />;
-      case 'simulator':
-        return <SimulatorSlide meta={meta} />;
-      case 'breakout':
-        return <BreakoutSlide meta={meta} />;
-      case 'pitfalls':
-        return <PitfallsSlide meta={meta} />;
-      case 'quiz-2':
-        return <QuizSlide meta={meta} quiz={quizzes['quiz-2']} />;
-      case 'golden-signals':
-        return <GoldenSignalsSlide meta={meta} />;
-      case 'checklist':
-        return <ChecklistSlide meta={meta} />;
+      case 'specimen-cover':
+        return <SpecimenCoverSlide meta={meta} />;
+      case 'trail-agenda':
+        return <TrailAgendaSlide meta={meta} onJumpTo={goTo} />;
+      case 'leaf-key':
+        return <LeafKeySlide meta={meta} />;
+      case 'track-quiz':
+        return <TrackQuizSlide meta={meta} />;
+      case 'quadrat-lab':
+        return <QuadratSurveySlide meta={meta} />;
+      case 'phenology':
+        return <PhenologyWheelSlide meta={meta} />;
+      case 'timer':
+        return <FieldTimerSlide meta={meta} timer={timer} />;
+      case 'lookalikes':
+        return <LookalikesSlide meta={meta} />;
+      case 'weather-quiz':
+        return <WeatherQuizSlide meta={meta} />;
+      case 'kit-load':
+        return <KitLoadSlide meta={meta} />;
+      case 'field-log':
+        return <FieldLogSlide meta={meta} />;
       case 'closing':
-        return <ClosingSlide meta={meta} onOpenLabPack={() => setLabPackOpen(true)} />;
+        return <ClosingHandoutSlide meta={meta} onOpenJournal={openJournal} />;
       default:
         return null;
     }
@@ -248,78 +262,13 @@ export default function App() {
 
   return (
     <div className="app-root">
-      {/* Top instructor / presentation bar */}
-      <header className="topbar no-print">
-        <div className="topbar-left">
-          <BrandMark size={25} />
-          <span className="topbar-brand-text font-display text-[15px] font-semibold text-ink tracking-tight">
-            {brand.brandName}
-          </span>
-          <span className="topbar-course">{brand.courseTitle}</span>
-        </div>
-
-        <div className="topbar-actions">
-          <span className="clock-pill" title="Live session clock">
-            <span className="clock-dot" aria-hidden="true" />
-            {formatHMS(sessionClock.elapsedSeconds)}
-          </span>
-          <button
-            type="button"
-            className="topbtn"
-            aria-pressed={overviewOpen}
-            onClick={toggleOverview}
-            title={`${uiContent.overview} (${uiContent.overviewKey})`}
-            aria-label={uiContent.overview}
-          >
-            <Grid size={15} aria-hidden="true" />
-            <span className="topbtn-label">{uiContent.overview}</span>
-            <span className="keycap">{uiContent.overviewKey}</span>
-          </button>
-          <button
-            type="button"
-            className="topbtn"
-            aria-pressed={drawerOpen}
-            onClick={toggleDrawer}
-            title={`${uiContent.notes} (${uiContent.notesKey})`}
-            aria-label={uiContent.notes}
-          >
-            <FileText size={15} aria-hidden="true" />
-            <span className="topbtn-label">{uiContent.notes}</span>
-            <span className="keycap">{uiContent.notesKey}</span>
-          </button>
-          <button
-            type="button"
-            className="topbtn topbar-fullscreen-btn"
-            aria-pressed={isFullscreen}
-            onClick={toggleFullscreen}
-            title={`${uiContent.fullscreen} (${uiContent.fullscreenKey})`}
-            aria-label={isFullscreen ? uiContent.exitFullscreen : uiContent.fullscreen}
-          >
-            {isFullscreen ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
-            <span className="topbtn-label">{uiContent.fullscreen}</span>
-            <span className="keycap">{uiContent.fullscreenKey}</span>
-          </button>
-          <button
-            type="button"
-            className="topbtn"
-            onClick={() => window.print()}
-            title="Print PDF handout"
-            aria-label={uiContent.print}
-          >
-            <Printer size={15} className="text-blueprint" aria-hidden="true" />
-            <span className="topbtn-label">{uiContent.print}</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Stage */}
       <main className="stage-shell">
         <div
           ref={viewportRef}
           className="stage-viewport"
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
-          aria-label="Workshop slide stage"
+          aria-label="Field observation slide stage"
         >
           <div
             className="deck-pages"
@@ -329,6 +278,7 @@ export default function App() {
               <section
                 key={slide.id}
                 className={index === slideIndex ? 'slide-page is-active' : 'slide-page'}
+                data-active={index === slideIndex ? 'true' : 'false'}
                 aria-hidden={index !== slideIndex}
                 aria-label={`Slide ${slide.number}: ${slide.shortTitle}`}
               >
@@ -344,71 +294,137 @@ export default function App() {
         </div>
       </main>
 
-      {/* Bottom navigation & segmented progress */}
-      <nav className="bottombar no-print" aria-label="Slide navigation">
-        <button
-          type="button"
-          onClick={(e) => {
-            goPrev();
-            releasePointerFocus(e);
-          }}
-          disabled={slideIndex === 0}
-          className="w-9 h-9 rounded-md border border-rule bg-paper text-ink-soft hover:text-blueprint hover:border-blueprint-line flex items-center justify-center disabled:opacity-40 shrink-0 transition-colors"
-          aria-label={uiContent.prevSlide}
-          title={`${uiContent.prevSlide} (←)`}
-        >
-          <ChevronLeft size={18} aria-hidden="true" />
-        </button>
+      {/* Single cohesive bottom field-tray dock */}
+      <nav className="field-dock no-print" aria-label="Presentation controls">
+        <div className="dock-left-cluster flex items-center gap-3.5">
+          <div className="dock-group dock-brand-wrap">
+            <span className="text-pollen shrink-0">
+              <FernMark size={26} />
+            </span>
+            <span className="font-serif font-semibold text-[15.5px] text-parchment leading-tight">
+              <span className="dock-brand-text">{brand.schoolName}</span>
+              <span className="dock-brand-short">Fernhollow</span>
+            </span>
+          </div>
 
-        <div className="seg-rail" role="group" aria-label="Slide progress">
+          <div className="dock-group" style={{ gap: 7 }}>
+            <button
+              type="button"
+              className="dock-nav-btn"
+              aria-label="Previous slide"
+              onClick={(e) => {
+                releasePointerFocus(e);
+                goPrev();
+              }}
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+              <span className="dock-nav-text">Prev</span>
+            </button>
+            <span className="dock-counter" aria-live="polite" data-testid="slide-counter">
+              {String(slideIndex + 1).padStart(2, '0')} / 12
+            </span>
+            <button
+              type="button"
+              className="dock-nav-btn"
+              aria-label="Next slide"
+              onClick={(e) => {
+                releasePointerFocus(e);
+                goNext();
+              }}
+            >
+              <span className="dock-nav-text">Next</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <div className="specimen-tab-strip" role="group" aria-label="Slide tabs">
           {slides.map((slide, index) => (
             <button
               key={slide.id}
               type="button"
-              onClick={(e) => {
-                goTo(index);
-                releasePointerFocus(e);
-              }}
+              className="specimen-tab"
+              title={`Slide ${slide.number}: ${slide.shortTitle}`}
+              aria-label={`Slide ${slide.number}: ${slide.shortTitle}`}
               aria-current={index === slideIndex ? 'step' : undefined}
-              aria-label={`${uiContent.goToSlide} ${slide.number}: ${slide.shortTitle}`}
-              title={`${slide.number} · ${slide.shortTitle}`}
-              className={index < slideIndex ? 'seg-btn is-past' : 'seg-btn'}
+              onClick={(e) => {
+                releasePointerFocus(e);
+                goTo(index);
+              }}
             >
-              <span className="seg-fill" />
+              <svg width="13" height="15" viewBox="0 0 16 20" aria-hidden="true">
+                <path d="M8 19 L8 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                <path d="M8 4 C3 5, 2 11, 8 14 C14 11, 13 5, 8 4 Z" fill="currentColor" opacity="0.78" />
+              </svg>
+              <span className="font-mono text-[9px] leading-none mt-0.5">{slide.number}</span>
             </button>
           ))}
         </div>
 
-        <span className="font-mono text-[13px] font-semibold text-ink tabular-nums shrink-0" aria-live="off">
-          {slides[slideIndex].number}/12
-        </span>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            goNext();
-            releasePointerFocus(e);
-          }}
-          disabled={slideIndex === slides.length - 1}
-          className="w-9 h-9 rounded-md border border-rule bg-paper text-ink-soft hover:text-blueprint hover:border-blueprint-line flex items-center justify-center disabled:opacity-40 shrink-0 transition-colors"
-          aria-label={uiContent.nextSlide}
-          title={`${uiContent.nextSlide} (→)`}
-        >
-          <ChevronRight size={18} aria-hidden="true" />
-        </button>
+        <div className="dock-group dock-utils" style={{ gap: 6 }}>
+          <button
+            type="button"
+            className="dock-btn"
+            aria-pressed={overviewOpen}
+            aria-label="Overview"
+            title="Overview (G)"
+            onClick={(e) => {
+              releasePointerFocus(e);
+              toggleOverview();
+            }}
+          >
+            <Grid2x2 size={15} aria-hidden="true" />
+            <span className="dock-btn-text">Overview</span>
+          </button>
+          <button
+            type="button"
+            className="dock-btn"
+            aria-pressed={drawerOpen}
+            aria-label="Facilitator notes"
+            title="Facilitator notes (N)"
+            onClick={(e) => {
+              releasePointerFocus(e);
+              toggleDrawer();
+            }}
+          >
+            <FileText size={15} aria-hidden="true" />
+            <span className="dock-btn-text">Facilitator notes</span>
+          </button>
+          <button
+            type="button"
+            className="dock-btn"
+            aria-pressed={isFullscreen}
+            aria-label="Fullscreen"
+            title="Fullscreen (F)"
+            onClick={(e) => {
+              releasePointerFocus(e);
+              toggleFullscreen();
+            }}
+          >
+            {isFullscreen ? <Minimize2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
+            <span className="dock-btn-text">Fullscreen</span>
+          </button>
+          <button
+            type="button"
+            className="dock-btn"
+            aria-label="Print handout"
+            title="Print 16:9 field handout PDF"
+            onClick={(e) => {
+              releasePointerFocus(e);
+              printWhenFontsReady();
+            }}
+          >
+            <Printer size={15} className="text-pollen" aria-hidden="true" />
+            <span className="dock-btn-text">Print handout</span>
+          </button>
+        </div>
       </nav>
 
-      {/* Subtle continuous indigo bottom progress rail */}
-      <div className="progress-rail no-print" aria-hidden="true">
-        <div className="progress-rail-fill" style={{ width: `${((slideIndex + 1) / slides.length) * 100}%` }} />
-      </div>
-
-      {/* Overlays */}
       {overviewOpen ? (
         <OverviewGrid
-          current={slideIndex}
+          currentIndex={slideIndex}
           onSelect={(index) => {
-            goTo(index);
+            setSlideIndex(index);
             setOverviewOpen(false);
           }}
           onClose={() => setOverviewOpen(false)}
@@ -416,24 +432,16 @@ export default function App() {
       ) : null}
 
       {drawerOpen ? (
-        <InstructorDrawer
+        <FacilitatorDrawer
           slideIndex={slideIndex}
-          elapsedSeconds={sessionClock.elapsedSeconds}
-          clockRunning={sessionClock.running}
-          onPauseClock={sessionClock.pause}
-          onResumeClock={sessionClock.resume}
-          onResetClock={sessionClock.reset}
-          onJumpTo={goTo}
+          elapsedSeconds={elapsedSeconds}
           onClose={() => setDrawerOpen(false)}
+          onPrev={goPrev}
+          onNext={goNext}
         />
       ) : null}
 
-      {labPackOpen ? <LabPackModal onClose={() => setLabPackOpen(false)} /> : null}
-
-      {/* Polite announcement of current slide for screen readers */}
-      <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {uiContent.liveRegionPrefix} {slides[slideIndex].number}: {slides[slideIndex].title}
-      </div>
+      {journalOpen ? <JournalPackModal onClose={() => setJournalOpen(false)} /> : null}
     </div>
   );
 }

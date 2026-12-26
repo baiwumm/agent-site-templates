@@ -2,21 +2,22 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "sales-growth-leader-resume",
-  "title": "Sales & Growth Leader Resume — Dual-Mode Executive CV",
-  "description": "An editorial executive resume with two modes: a revenue portfolio with GTM filters, quota and ARR charts and deal-playbook drawers, and an ATS-safe single-column print layout with copy actions.",
-    "i18n": {
-      "zh": {
-        "title": "销售与增长负责人简历 — 双模式高管履历",
-        "description": "编辑风高管简历，提供两种模式：带 GTM 筛选、配额与 ARR 图表及打法抽屉的业绩作品集视图，以及适合 ATS 解析的单栏打印版与一键复制。"
-      }
-    },
+  "title": "Field Ledger — Architectural Conservator Resume",
+  "description": "A warm-paper field dossier CV for a building conservator with an interactive timber-joinery survey plate, material filters and a machine-readable A4 print record.",
+  "i18n": {
+    "zh": {
+      "title": "田野档案简历 — 建筑保护修复师双模式履历",
+      "description": "暖纸质感建筑保护档案简历，包含木构节点测绘图交互标注、材料分类筛选、圆点技艺台账，以及适合 ATS 解析与 A4 打印的单栏纯文本视图。"
+    }
+  },
   "category": "portfolio",
-  "style": "editorial",
+  "style": "warm-paper",
   "tags": [
     "resume",
     "cv",
-    "executive",
-    "sales",
+    "conservation",
+    "architecture",
+    "portfolio",
     "print",
     "ats"
   ],
@@ -31,8 +32,7 @@
     "ZCode:GLM-5.4"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/sales-growth-leader-resume"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",
