@@ -1,376 +1,288 @@
-// Every visible string, figure and link of the resume lives here, keyed by section, so the
-// document can be re-pointed at another person without touching a component.
-// `**text**` inside a bullet marks a bold figure; the Markdown CV export passes it through.
-//
-// The person, employers, schools, advisory companies and every number below are fictional.
+export type MaterialKey = 'timber' | 'lime-masonry' | 'survey'
+export type MaterialFilter = 'all' | MaterialKey
+export type ViewMode = 'portfolio' | 'plain'
+export type CalloutId = '01' | '02' | '03' | '04'
+export type VignetteKind = 'truss' | 'vault' | 'gable' | 'casement'
 
-export type Mode = 'portfolio' | 'ats';
-export type TrackId = 'enterprise-outbound' | 'plg-expansion' | 'channel-alliances' | 'revops';
+export interface Commission {
+  code: string
+  title: string
+  client: string
+  location: string
+  dates: string
+  shortSpan: string
+  materials: MaterialKey[]
+  vignette: VignetteKind
+  figLabel: string
+  outcomes: string[]
+}
+
+export interface Proficiency {
+  name: string
+  score: number
+  level: string
+  years: number
+  note: string
+}
 
 export interface Role {
-  id: string;
-  company: string;
-  title: string;
-  summary: string;
-  /** Relative tenure only — never calendar years. */
-  tenure: string;
-  region: string;
-  tracks: TrackId[];
-  lead: string;
-  bullets: string[];
-  playbook: {
-    name: string;
-    dealSize: string;
-    championStrategy: string;
-    expansionMotion: string;
-    outcome: string;
-  };
+  title: string
+  organization: string
+  location: string
+  dates: string
+  bullets: string[]
 }
 
-export interface Content {
-  meta: {
-    title: string;
-    description: string;
-  };
-  toolbar: {
-    modeLabel: string;
-    modes: { id: Mode; label: string }[];
-    actionsLabel: string;
-    actions: {
-      copyEmail: string;
-      copyCv: string;
-      print: string;
-      copied: string;
-      copiedEmail: string;
-      copiedCv: string;
-      copyFailed: string;
-    };
-    filterLabel: string;
-    tracks: { id: 'all' | TrackId; label: string }[];
-    atsHint: string;
-  };
-  masthead: {
-    eyebrow: string;
-    name: string;
-    headline: string;
-    location: string;
-    email: string;
-    summaryHeading: string;
-    summary: [string, string];
-  };
-  scoreboard: {
-    ariaLabel: string;
-    arr: {
-      from: string;
-      to: string;
-      suffix: string;
-      label: string;
-      caption: string;
-      /** ARR in $M, one value per quarter of the current tenure. */
-      series: number[];
-      startLabel: string;
-      endLabel: string;
-    };
-    quotaMetric: { label: string; note: string };
-    metrics: { value: string; label: string; note: string }[];
-  };
-  quota: {
-    title: string;
-    versus: string;
-    averagePrefix: string;
-    aboveTarget: string;
-    seriesLabel: string;
-    targetLabel: string;
-    /** 100 = exactly on quota. */
-    target: number;
-    quarters: { label: string; value: number }[];
-    chartDescription: string;
-    tableCaption: string;
-    tableHead: string[];
-    deltaAbove: string;
-    deltaBelow: string;
-    readoutIdle: string;
-    readout: string;
-  };
-  experience: {
-    index: string;
-    title: string;
-    showingAll: string;
-    showingSome: string;
-    tracksLabel: string;
-    playbookToggle: string;
-    playbook: {
-      kicker: string;
-      dealSize: string;
-      championStrategy: string;
-      expansionMotion: string;
-      outcome: string;
-    };
-    roles: Role[];
-  };
-  credentials: {
-    index: string;
-    title: string;
-    competenciesHeading: string;
-    competencies: { name: string; detail: string }[];
-    advisoryHeading: string;
-    advisory: { role: string; org: string; tenure: string; detail: string }[];
-    educationHeading: string;
-    education: { degree: string; school: string; detail: string };
-  };
-  footer: {
-    line: string;
-    credit: { label: string; href: string };
-  };
-  skipLink: string;
+export interface CalloutItem {
+  id: CalloutId
+  title: string
+  shortLabel: string
+  reference: string
+  spec: string
+  description: string
 }
 
-export const content: Content = {
+export const materialLabels: Record<MaterialKey, string> = {
+  timber: 'Timber',
+  'lime-masonry': 'Lime & masonry',
+  survey: 'Survey & records',
+}
+
+export const content = {
   meta: {
-    title: 'Priya Raghavan — VP of Revenue · Sales & Growth Leader Resume',
+    title: 'Maren Solberg — Architectural Conservator Field Ledger',
     description:
-      'Dual-mode executive resume: an interactive revenue portfolio with quota and ARR exhibits, plus an ATS-safe single-column print layout.',
+      'Warm-paper field ledger resume for architectural conservator Maren Solberg, with an interactive joinery survey plate, material filters and an ATS-safe A4 record.',
   },
-
-  toolbar: {
-    modeLabel: 'View mode',
-    modes: [
-      { id: 'portfolio', label: 'Executive Portfolio Mode' },
-      { id: 'ats', label: 'ATS-Safe Print Mode' },
-    ],
-    actionsLabel: 'Quick actions',
-    actions: {
-      copyEmail: 'Copy Email',
-      copyCv: 'Copy Markdown CV',
-      print: 'Print / Export PDF',
-      copied: 'Copied',
-      copiedEmail: 'Email address copied to the clipboard.',
-      copiedCv: 'Markdown CV copied to the clipboard.',
-      copyFailed: 'Copying was blocked by the browser — select the text instead.',
+  candidate: {
+    name: 'Maren Solberg',
+    firstName: 'Maren',
+    lastName: 'Solberg',
+    title: 'Architectural Conservator · Timber & Masonry Restoration',
+    shortTitle: 'Architectural Conservator',
+    district: 'Kolvik Harbour District',
+    region: 'Bergen & Coastal District',
+    locationLine: 'Kolvik Harbour District, Bergen & Coastal District',
+    email: 'maren.solberg@example.com',
+    website: 'https://example.com',
+    availability: 'Booking site campaigns from September 2027 · Coastal work within 120 km of Kolvik',
+    dossierCode: 'MS-01',
+    yearsInPractice: 11,
+    organization: 'Independent Conservation Practice',
+  },
+  summary:
+    'Conservator with eleven years of practice repairing pre-1900 timber frames, lime renders and coastal masonry across the Bergen & Coastal District. I write minimum-intervention repair schedules grounded in measured survey, mortar sampling and moisture diagnostics, then work beside joiners and masons on the scaffold until each splice and render coat cures. Every repair is recorded so the next conservator can read what was retained, what was spliced and why.',
+  coreCompetencies: [
+    'Timber frame conservation',
+    'Stopped-splayed scarf and mortise-and-tenon repair',
+    'Air-dried oak peg making',
+    'Lime putty and hot-mixed mortar specification',
+    'Render keying and three-coat plastering',
+    'Granite and rubble stone repointing',
+    'Measured survey and orthographic recording',
+    'Moisture and salt diagnostics',
+    'Historic casement and shutter joinery',
+    'Heritage method statements and condition registers',
+  ],
+  materialFilters: [
+    { key: 'all' as MaterialFilter, label: 'All work' },
+    { key: 'timber' as MaterialFilter, label: 'Timber' },
+    { key: 'lime-masonry' as MaterialFilter, label: 'Lime & masonry' },
+    { key: 'survey' as MaterialFilter, label: 'Survey & records' },
+  ],
+  commissions: [
+    {
+      code: 'RF-14',
+      title: 'Fjellvik Boat Hall Roof Trusses',
+      client: 'Fjellvik Restoration Cooperative',
+      location: 'Saltnes slipway, Kolvik',
+      dates: 'Apr 2022 — Oct 2024',
+      shortSpan: '2022 — 2024',
+      materials: ['timber'],
+      vignette: 'truss',
+      figLabel: 'FIG. A · KING-POST TRUSS',
+      outcomes: [
+        'Spliced 14 decayed oak tie-beam ends with stopped-splayed scarfs and 118 oak pegs, keeping 92% of original framing.',
+        'Cut framing moisture from 28% to 15% by opening 40 mm ventilated eaves cavities and re-bedding slates on battens.',
+      ],
     },
-    filterLabel: 'Filter roles by GTM track',
-    tracks: [
-      { id: 'all', label: 'All' },
-      { id: 'enterprise-outbound', label: 'Enterprise Outbound' },
-      { id: 'plg-expansion', label: 'PLG Expansion' },
-      { id: 'channel-alliances', label: 'Channel & Alliances' },
-      { id: 'revops', label: 'RevOps' },
-    ],
-    atsHint: 'Single-column ATS layout · filters, charts and deal drawers are hidden',
-  },
-
-  masthead: {
-    eyebrow: 'Executive Resume',
-    name: 'Priya Raghavan',
-    headline: 'VP of Revenue · Usage-Based SaaS & Enterprise Expansion',
-    location: 'Austin, TX · Americas & EMEA',
-    email: 'priya.raghavan@example.com',
-    summaryHeading: 'Executive Summary',
-    summary: [
-      'Commercial leader in usage-based infrastructure software. Took Sableforth Systems from $9M to $47M ARR over four years by moving self-serve developer accounts into negotiated enterprise contracts, and now runs a 36-person revenue org across three regions.',
-      'Has beaten plan in eight consecutive quarters (142% on average) while holding net dollar retention at 121%. Known for a pipeline review built on MEDDPICC evidence and a forecast the board can budget against.',
-    ],
-  },
-
-  scoreboard: {
-    ariaLabel: 'Commercial scoreboard',
-    arr: {
-      from: '$9M',
-      to: '$47M',
-      suffix: 'ARR',
-      label: 'ARR scaled, current tenure',
-      caption: '16 consecutive quarters of growth',
-      series: [9, 11.2, 13.8, 16.9, 20.4, 24.1, 27.6, 30.9, 33.8, 36.4, 38.9, 41, 43, 44.6, 45.9, 47],
-      startLabel: 'Q1 · $9M',
-      endLabel: 'Q16 · $47M',
+    {
+      code: 'LM-09',
+      title: 'Solstrand Chapel Lime Vault Re-plastering',
+      client: 'Solstrand Heritage Trust',
+      location: 'Solstrand headland, outer coast',
+      dates: 'Mar 2024 — Aug 2025',
+      shortSpan: '2024 — 2025',
+      materials: ['lime-masonry', 'survey'],
+      figLabel: 'FIG. B · BARREL VAULT',
+      vignette: 'vault',
+      outcomes: [
+        'Re-plastered 640 m² of salt-laden vaults in three lime putty coats matched from 14 mortar sample analyses.',
+        'Lowered internal relative humidity by 19 points by clearing 36 wall vents and reopening stone drip channels.',
+      ],
     },
-    quotaMetric: { label: '8-Quarter Quota Avg', note: '8 of 8 quarters above target' },
-    metrics: [
-      { value: '121%', label: 'Net Dollar Retention', note: 'Enterprise cohort, trailing four quarters' },
-      { value: '36-Person', label: 'Global GTM Org', note: 'Sales, solutions engineering, partnerships and RevOps' },
-    ],
-  },
-
-  quota: {
-    title: '8-Quarter Quota Attainment',
-    versus: 'vs. 100% target',
-    averagePrefix: 'Avg',
-    aboveTarget: '8 of 8 above target',
-    seriesLabel: 'Quarterly attainment',
-    targetLabel: '100% target',
-    target: 100,
-    quarters: [
-      { label: 'Q1', value: 119 },
-      { label: 'Q2', value: 127 },
-      { label: 'Q3', value: 134 },
-      { label: 'Q4', value: 140 },
-      { label: 'Q5', value: 146 },
-      { label: 'Q6', value: 151 },
-      { label: 'Q7', value: 156 },
-      { label: 'Q8', value: 163 },
-    ],
-    chartDescription:
-      'Bar chart of quota attainment for eight consecutive quarters against a 100% target line. Every bar clears the target; the full figures are in the table that follows.',
-    tableCaption: 'Quota attainment against a 100% target, eight consecutive quarters',
-    tableHead: ['Quarter', 'Attainment', 'Vs. target'],
-    deltaAbove: 'pts above',
-    deltaBelow: 'pts below',
-    readoutIdle: 'Hover or focus a bar for the quarter detail.',
-    readout: '{quarter} · {value}% of quota · {delta}',
-  },
-
-  experience: {
-    index: '01',
-    title: 'Leadership Experience',
-    showingAll: 'Showing all {count} roles',
-    showingSome: 'Showing {shown} of {count} roles',
-    tracksLabel: 'GTM tracks',
-    playbookToggle: 'Inspect Flagship Deal Playbook',
-    playbook: {
-      kicker: 'Flagship deal playbook',
-      dealSize: 'Deal size',
-      championStrategy: 'Champion strategy',
-      expansionMotion: 'Expansion motion',
-      outcome: 'Outcome',
+    {
+      code: 'HW-22',
+      title: 'Harbour Warehouse Survey & Sill Splicing',
+      client: 'Kolvik Maritime Museum',
+      location: 'Kolvik Harbour District',
+      dates: 'Sep 2023 — May 2024',
+      shortSpan: '2023 — 2024',
+      materials: ['survey', 'lime-masonry', 'timber'],
+      vignette: 'gable',
+      figLabel: 'FIG. C · WHARF GABLE',
+      outcomes: [
+        'Surveyed 1,850 m² of wharf elevations by total station and photogrammetry into 42 annotated condition sheets.',
+        'Detailed sill splices and granite repointing that retained 88 m of seaward wall without dismantling.',
+      ],
     },
-    roles: [
-      {
-        id: 'sableforth',
-        company: 'Sableforth Systems',
-        title: 'VP of Revenue',
-        summary: 'Usage metering and billing infrastructure for B2B software teams',
-        tenure: 'Present · 4 yrs',
-        region: 'Global · Enterprise & Mid-Market',
-        tracks: ['enterprise-outbound', 'plg-expansion', 'revops'],
-        lead: 'P&L owner for worldwide revenue at a usage-metering and billing platform bought by CFOs and product leaders.',
-        bullets: [
-          'Took ARR from **$9M to $47M** in four years; **61** self-serve developer accounts became enterprise contracts at a **$310K** median first-year ACV.',
-          'Made product usage the first qualification signal — teams crossing a metering threshold enter a named expansion path and now generate **41% of new ARR** at two-thirds the acquisition cost of outbound.',
-          'Replaced rep-reported pipeline with a stage-weighted commit reviewed against MEDDPICC evidence, moving forecast accuracy from **71% to 94%** and pulling the median enterprise cycle down from **118 to 71 days**.',
-          'Scaled the org from **9 to 36** people across sales, solutions engineering, partnerships and RevOps; **7 of 11** team leads came up through internal promotion.',
-        ],
-        playbook: {
-          name: 'National payments processor',
-          dealSize:
-            '$3.1M TCV over three years — usage metering for 11 product lines, about 1.4 billion rated events a month.',
-          championStrategy:
-            'The VP of Platform ran a paid pilot on one product line, then used the per-event cost gap against the incumbent to make the CFO’s case.',
-          expansionMotion:
-            'Landed on a single product line at $420K. A quarterly usage review, tied to the customer’s own margin plan, carried the account to all 11 lines within 14 months.',
-          outcome: 'Expanded 7.4× from land and became the reference account for the next four financial-services deals.',
-        },
-      },
-      {
-        id: 'wexcombe',
-        company: 'Wexcombe Software',
-        title: 'Director of Enterprise Sales',
-        summary: 'Developer-first integration platform sold to CTOs',
-        tenure: 'Prior · 3 yrs',
-        region: 'EMEA & North America',
-        tracks: ['enterprise-outbound', 'channel-alliances', 'revops'],
-        lead: 'Stood up the enterprise motion for an integration platform that had only ever sold bottom-up.',
-        bullets: [
-          'Hired the first **12** enterprise sellers and took the segment from **$3M to $19M** in ARR, with **68%** of bookings signed on two- or three-year terms.',
-          'Closed the company’s first **seven-figure** contract and put **8 of 12** reps at or above quota in the final year.',
-          'Brought on the first **six** systems-integrator and cloud-marketplace partners; partner-sourced pipeline reached **a quarter** of the enterprise number within two quarters.',
-          'Made a mutual action plan an exit criterion from stage three and added a 90-day success handoff; early churn on enterprise accounts fell **from 9% to 4%**.',
-        ],
-        playbook: {
-          name: 'Pan-European grocery retailer',
-          dealSize: '$1.2M TCV over three years — 38 integrations live across six country teams.',
-          championStrategy:
-            'A paid architecture workshop with the customer’s security group replaced a stalled RFP and gave the Head of Integration Architecture a cost model to carry to the CTO.',
-          expansionMotion:
-            'Landed in two countries. After the first cut integration build time by 44%, the remaining four adopted the platform and the renewal was signed nine months early at 1.6× land.',
-          outcome: 'Became the reference account for retail across EMEA.',
-        },
-      },
-      {
-        id: 'rookmoor',
-        company: 'Rookmoor Labs',
-        title: 'Enterprise Account Executive',
-        summary: 'Cloud cost allocation for engineering leaders',
-        tenure: 'Prior · 2 yrs',
-        region: 'North America',
-        tracks: ['enterprise-outbound', 'plg-expansion'],
-        lead: 'Individual quota for cloud cost-allocation software sold to VP Engineering and FinOps buyers.',
-        bullets: [
-          'Closed at **135%** of quota on average across eight quarters — **second of 20** reps — with a **$1.9M** new-ARR book in the final year.',
-          'Opened **31** company-wide agreements out of self-serve tenants by offering a shared-cost review once a team passed **55 engineers**; those accounts expanded at **2.5×** the new-logo rate.',
-          'Shortened the median cycle from **83 to 47 days** by selling a paid cost-allocation assessment in place of a first demo.',
-        ],
-        playbook: {
-          name: 'North American logistics network',
-          dealSize: '$740K TCV over two years — cost allocation for 2,300 engineers across nine business units.',
-          championStrategy:
-            'The FinOps lead used the paid assessment to expose a 12% unbilled spend gap, which turned a skeptical CFO into the economic buyer.',
-          expansionMotion:
-            'Started with three business units and tied each expansion to the customer’s monthly showback meeting; six more units joined inside a year.',
-          outcome: 'Renewed at 1.8× land and introduced two peer logistics accounts.',
-        },
-      },
-    ],
-  },
-
-  credentials: {
-    index: '02',
-    title: 'GTM Methodologies, Advisory & Education',
-    competenciesHeading: 'Core Competencies',
-    competencies: [
-      { name: 'MEDDPICC Enterprise Qualification', detail: 'Exit evidence checked at every stage; 94% forecast accuracy.' },
-      { name: 'Multi-Year Value Contracting', detail: 'Two- and three-year terms on 68% of enterprise bookings.' },
-      { name: 'PLG-to-Enterprise Motion', detail: 'Usage signals route self-serve teams into a named expansion path.' },
-      { name: 'Board Pipeline Forecasting', detail: 'Stage-weighted commit with best-case and coverage views by segment.' },
-    ],
-    advisoryHeading: 'Startup GTM Advisory Roles',
-    advisory: [
-      {
-        role: 'Go-to-Market Advisor',
-        org: 'Marlingside',
-        tenure: 'Present · 2 yrs',
-        detail:
-          'Open-core infrastructure-as-code review tool, Series A. Rewrote the pricing ladder from per-repo to per-pipeline and joins the founder on any deal above $150K.',
-      },
-      {
-        role: 'Revenue Advisor',
-        org: 'Nettlebrook',
-        tenure: 'Prior · 3 yrs',
-        detail: 'Usage-based pricing analytics, Series A. Built the first forecast cadence and a monthly deal clinic for the founding sellers.',
-      },
-      {
-        role: 'Advisory Board Member',
-        org: 'Vanebrook Freight',
-        tenure: 'Prior · 1 yr',
-        detail:
-          'Operating software for freight forwarders, Series B. Pushed for a mid-market segment split and named-account coverage before the EMEA launch.',
-      },
-    ],
-    educationHeading: 'Education',
-    education: {
-      degree: 'B.A. Economics',
-      school: 'Kilnworth University',
-      detail: 'Focus on pricing strategy, industrial organization and negotiation.',
+    {
+      code: 'WS-07',
+      title: 'Customs House Window & Shutter Joinery',
+      client: 'Solstrand Heritage Trust',
+      location: 'Old customs quay, Kolvik',
+      dates: 'May 2021 — Jun 2022',
+      shortSpan: '2021 — 2022',
+      materials: ['timber'],
+      vignette: 'casement',
+      figLabel: 'FIG. D · CASEMENT LIGHT',
+      outcomes: [
+        'Repaired 48 oak casements and 24 shutters with matching Dutchman inserts and 1,260 hand-cut oak pins.',
+        'Raised frame air-tightness by 61% with concealed bronze draught strips while retaining original glass.',
+      ],
     },
-  },
-
-  footer: {
-    line: 'Priya Raghavan · Austin, TX · priya.raghavan@example.com',
-    credit: {
-      label: 'Template by VibeFather',
-      href: 'https://vibefather.ai/t/sales-growth-leader-resume',
+  ] as Commission[],
+  proficiencies: [
+    {
+      name: 'Traditional timber joinery',
+      score: 9,
+      level: 'advanced',
+      years: 11,
+      note: 'Stopped-splayed scarfs, drawbored tenons and Dutchman repairs in air-dried and green oak.',
     },
+    {
+      name: 'Lime mortar specification',
+      score: 8,
+      level: 'advanced',
+      years: 10,
+      note: 'Hot-mixed and putty-based mixes tuned to aggregate grading, salt load and coastal exposure class.',
+    },
+    {
+      name: 'Measured survey & CAD',
+      score: 8,
+      level: 'advanced',
+      years: 9,
+      note: 'Total-station control networks, rectified elevations and layered conservation record drawings.',
+    },
+    {
+      name: 'Photogrammetry & records',
+      score: 7,
+      level: 'proficient',
+      years: 6,
+      note: 'Close-range capture scaled by coded targets for deterioration mapping and archive drawing sheets.',
+    },
+    {
+      name: 'Site conservation planning',
+      score: 9,
+      level: 'advanced',
+      years: 9,
+      note: 'Method statements, phased scaffold plans and heritage authority tender documentation.',
+    },
+  ] satisfies Proficiency[],
+  proficiencyScaleMax: 10,
+  roles: [
+    {
+      title: 'Senior Architectural Conservator',
+      organization: 'Fjellvik Restoration Cooperative',
+      location: 'Kolvik Harbour District',
+      dates: 'Jan 2022 — Present',
+      bullets: [
+        'Lead a six-person timber and masonry bench through 23 listed-structure repair campaigns on the coast.',
+        'Wrote 31 minimum-intervention method statements accepted by the municipal heritage officer without revision.',
+        'Introduced a wet-work curing log that cut lime plaster shrinkage cracking on monitored panels by 70%.',
+      ],
+    },
+    {
+      title: 'Project Conservator, Timber & Joinery',
+      organization: 'Kolvik Maritime Museum',
+      location: 'Kolvik Harbour District',
+      dates: 'Mar 2018 — Dec 2021',
+      bullets: [
+        'Surveyed and repaired boathouse frames, slipway gantries and oak window joinery dated 1740–1910.',
+        'Built a timber component register linking 3,400 photographed joints to annotated repair drawings.',
+        'Trained 14 museum technicians in hand-sawn tenon layout, peg turning and lath removal.',
+      ],
+    },
+    {
+      title: 'Site Mason & Lime Specialist',
+      organization: 'Solstrand Heritage Trust',
+      location: 'Solstrand and outer islands',
+      dates: 'Jun 2016 — Feb 2018',
+      bullets: [
+        'Repointed granite and rubble sea walls with hot-mixed lime mortars batched to aggregate moisture tests.',
+        'Mapped salt and water ingress across 11 coastal chapels and storehouses for phased repair budgets.',
+      ],
+    },
+    {
+      title: 'Restoration Joinery Trainee',
+      organization: 'Nordvik Technical College Heritage Workshop',
+      location: 'Nordvik',
+      dates: 'Aug 2014 — May 2016',
+      bullets: [
+        'Completed 1,800 workshop hours in framing layout, tool sharpening and hand-sawn joinery.',
+        'Built a full-scale 4 m oak test bay with drawbored mortise-and-tenon joints within tolerance.',
+      ],
+    },
+  ] satisfies Role[],
+  education: {
+    qualification: 'Higher Diploma in Architectural Conservation & Timber Technology',
+    school: 'Nordvik Technical College',
+    dates: '2012 — 2016',
+    detail:
+      'Completed part-time alongside apprenticeship; thesis on moisture movement in lime-plastered coastal frames (distinction).',
   },
-
-  skipLink: 'Skip to the resume',
-};
-
-/** Label of a GTM track id, shared by the filter pills and the role tags. */
-export function trackLabel(id: 'all' | TrackId): string {
-  return content.toolbar.tracks.find((track) => track.id === id)?.label ?? id;
-}
-
-/** Mean attainment across the plotted quarters, rounded to a whole percent. */
-export function quotaAverage(): number {
-  const { quarters } = content.quota;
-  return Math.round(quarters.reduce((sum, quarter) => sum + quarter.value, 0) / quarters.length);
+  credentials: [
+    'Chartered Member — Nordic Guild of Building Conservators (since 2020)',
+    'Level 3 Certificate in Lime Technology & Hot-Mixed Mortars',
+    'Heritage Site Safety, Scaffold Inspection & Work at Height',
+    'Member — Coastal Timber Heritage Study Group',
+  ],
+  callouts: [
+    {
+      id: '01',
+      title: 'Scarf splice',
+      shortLabel: 'Scarf splice',
+      reference: 'DETAIL 01 / STOPPED-SPLAYED SCARF',
+      spec: 'Splay 1:6 · Stop shoulder 20 mm · Drawbore 1.5°',
+      description:
+        'A stopped-splayed scarf joins a new oak tie-beam end to the retained historic length. The sloped splay spreads bending stress along the grain while the square stop shoulder takes direct tension without relying on glue. Both halves are cut with a handsaw and honed to a 0.4 mm bedding fit before assembly.',
+    },
+    {
+      id: '02',
+      title: 'Oak peg',
+      shortLabel: 'Oak peg',
+      reference: 'DETAIL 02 / DRAWBORED OAK PEG',
+      spec: 'Ø24 mm air-dried oak · Riv-cut grain · Drawbore 3 mm',
+      description:
+        'Riven oak pegs are driven through offset drawbore holes so the tenon is pulled tight against its shoulder purely by wood-on-wood bearing. Pegs are dried to 12% moisture and chamfered by hand, never glued, allowing future conservators to drill and withdraw them without damaging historic mortises.',
+    },
+    {
+      id: '03',
+      title: 'Lime render key',
+      shortLabel: 'Lime render key',
+      reference: 'DETAIL 03 / SCRATCH COAT KEY',
+      spec: 'CL90 lime putty · 2.5:1 aggregate · 18 mm first coat',
+      description:
+        'The first scratch coat is pressed firmly into the lath gaps and combed with diagonal grooves before it stiffens. These grooves form a mechanical key for the second float coat and prevent delamination. Mixes are matched to historic mortar samples so vapour permeability stays higher than the surrounding masonry.',
+    },
+    {
+      id: '04',
+      title: 'Ventilated cavity',
+      shortLabel: 'Ventilated cavity',
+      reference: 'DETAIL 04 / BACKING & AIR GAP',
+      spec: '25 mm clear air gap · Riven oak laths · Vent pitch 600 mm',
+      description:
+        'Behind the render, horizontal riven oak laths are nailed with a 6 mm gap between slats and stand proud of the framing on vertical battens. The clear cavity behind the laths lets incidental moisture drain and evaporate rather than sitting against the timber, and wall vents are kept unblocked at sill and eaves level.',
+    },
+  ] satisfies CalloutItem[],
 }

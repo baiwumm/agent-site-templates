@@ -1,221 +1,178 @@
-# Build brief — sales-growth-leader-resume
+# Build Brief — Field Ledger: Architectural Conservator Field Dossier Resume
 
-> **Where this brief comes from.** The first draft of this template was generated with a coding
-> agent from a prompt copied from a commercial template gallery. That prompt is **not** part of
-> this repository: its licence does not allow redistribution, and the repository's
-> [licensing policy](../../../docs/licensing.md) forbids committing it. The text below was written
-> afterwards, in this repository's own words, from the finished implementation, so another agent
-> can rebuild the template without the third-party prompt. The build history is recorded in
-> `README.md`.
+## Goal and Audience
 
-## What to build
+Build a self-contained, single-page web application that presents the curriculum vitae and restoration portfolio of **Maren Solberg**, a fictional architectural conservator specialising in timber and masonry repair. The piece should feel like a working conservator's field ledger and survey dossier brought to screen: warm oat paper, deep forest ink, oxidised copper and rust accents, hairline drafting rules, specimen swatches, graphic scale bars and code-drawn architectural plates. Alongside this tactile folio, provide a clean, single-column plain-text record for applicant tracking systems (ATS) and a crisp A4 print document produced from the same underlying semantic content.
 
-A one-page resume for a fictional revenue leader (a VP-level sales or growth executive) that has
-to do two jobs at once. Read in a browser, it should behave like a small portfolio: a recruiter
-can filter the career history by go-to-market discipline, read the quota record off a chart, and
-open the story behind each flagship deal. Printed to PDF, it has to behave like a plain document
-that applicant-tracking software can parse top to bottom: one column, no hidden content, no
-controls. Both views come from the same React tree and the same content file; nothing is
-duplicated by hand.
+The application must run completely offline once bundled, using only locally installed Fontsource font files, inline SVG artwork drawn in code, and a small set of `lucide-react` icons. It must make zero external network requests at runtime.
 
-The voice is commercial and evidence-led: every claim carries a figure (ARR moved, ACV, cycle
-length, forecast accuracy, retention), and there are no empty slogans. Nothing on the page may
-show a calendar year — tenures are relative ("Present · 4 yrs") and quarters are "Q1…Q8".
+## Stack and Project Setup
 
-Everything a visitor can read lives in `src/content.ts`, keyed by section, behind a `Content`
-interface. Re-pointing the resume at another person must be a change to that file alone.
+- Use React 19 with TypeScript in strict mode, Vite 8, and Tailwind CSS 4 through `@tailwindcss/vite`.
+- Configure Vite with `base: './'` so the built `dist/` bundle works from any relative sub-path. Inject the document `<title>` and `<meta name="description">` at build time from the shared content module (`content.meta.title` and `content.meta.description`), and include `<meta name="theme-color" content="#F3EFE4">` and a relative favicon link `href="./favicon.svg"` in `index.html`.
+- Use a build script of `tsc --noEmit && vite build`. Enable `strict`, `noUnusedLocals` and `noUnusedParameters` in `tsconfig.json` and keep the codebase free of unused imports and variables.
+- Use Tailwind canonical numeric spacing utilities and slash opacity values (for example `max-w-340`, `h-2.5`, `pl-4.5`, `bg-sage/10`), reserving bracket notation for colours, font sizes, tracking values, shadows and explicit grid templates where needed.
 
-## Stack and setup
+## Fictional Persona and Content Notice
 
-- Vite 8 + React 19 + TypeScript 7 (strict, `noUnusedLocals` / `noUnusedParameters`);
-  `npm run build` = `tsc --noEmit && vite build` → `dist/`, with `base: './'`,
-  `build.sourcemap: false`, `assetsInlineLimit: 0`, outDir `dist`.
-- Tailwind CSS 4 through `@tailwindcss/vite`; `@import 'tailwindcss'` in `src/index.css`. Colours
-  and font families are `@theme` tokens; shared control styles are small classes in
-  `@layer components`.
-- Fonts via Fontsource with **Latin-only weight files**, imported from `src/fonts.ts`:
-  `@fontsource/fraunces/latin-500.css` and `latin-600.css`, `@fontsource/inter/latin-400|500|600.css`,
-  `@fontsource/jetbrains-mono/latin-400|500|600.css`. No CDN, no external requests.
-- `lucide-react` 1.x for Printer, Copy, Check, TrendingUp, Briefcase, ChevronDown, Mail, MapPin,
-  Award, GraduationCap and FileText, `aria-hidden`, 14–20px.
-- A small Vite plugin (`vite.config.ts`) reads `content.meta` and fills the `<title>` and
-  description meta of `index.html` at build time.
-- No router, no store, no animation library. State: view mode, active track, open playbooks,
-  hovered and focused chart column.
-- `public/favicon.svg` is a navy rounded tile with a stroked "R" drawn as paths.
+All people, employers, schools, guilds, locations and project metrics are fictional sample content created for demonstration:
 
-## One variant for the ATS document
+- Candidate name: **Maren Solberg**
+- Title: **Architectural Conservator · Timber & Masonry Restoration**
+- Location: **Kolvik Harbour District, Bergen & Coastal District**
+- Email: `maren.solberg@example.com` linked with `mailto:maren.solberg@example.com`
+- Portfolio URL: exact text and link `https://example.com`
+- Availability note: booking site campaigns from September 2027, coastal work within 120 km of Kolvik
+- Practice statement (around 80–90 words): eleven years of experience repairing pre-1900 timber frames, lime renders and coastal masonry; minimum-intervention repair schedules grounded in measured survey, mortar sampling and moisture diagnostics; working alongside joiners and masons on the scaffold; recording what was retained, spliced and why.
+- Organisations referenced in roles and commissions: Fjellvik Restoration Cooperative, Kolvik Maritime Museum, Solstrand Heritage Trust, and school Nordvik Technical College.
 
-Define two custom variants in `src/index.css`:
+## Visual Identity, Palette and Typography
 
-```css
-@custom-variant paper {
-  &:where([data-mode='ats'], [data-mode='ats'] *) { @slot; }
-  @media print { @slot; }
-}
-@custom-variant ats {
-  @media screen {
-    &:where([data-mode='ats'], [data-mode='ats'] *) { @slot; }
-  }
-}
-```
+Use warm heritage-paper colours rather than corporate dashboard tones. Define these as theme tokens in CSS so semantic utility classes such as `bg-paper`, `text-ink`, `text-rust` and `border-rule` can be used throughout:
 
-The app root carries `data-mode={mode}`. `paper:` therefore covers the on-screen ATS mode **and**
-the printed page with a single set of utilities, so the ATS layout is written once. `ats:` is
-only for screen presentation of that mode (the hint in the toolbar, the preview sheet's
-`max-w-3xl` width and hairline border) and is scoped to `screen` media so it can never override
-the printed page — printing from either mode yields the same four pages. The toolbar is the one
-element that must stay clickable in both screen modes, so it uses `print:hidden` rather than
-`paper:hidden`.
+- Warm oat paper background: `#F3EFE4`
+- Deeper parchment tint: `#EAE4D4`
+- Raised card surface: `#F8F5EC`
+- Drawing vellum surface: `#FAF7EE`
+- Deep forest ink: `#22332B`
+- Softened body ink: `#46584E`
+- Oxidised copper / rust accent: `#B4512D` (darker hover rust `#933E1F`)
+- Muted sage: `#5C7261`
+- Ochre stamp tint: `#D9C59A` (soft ochre fill `#EFE6CF`)
+- Crisp hairline rules: `#CFC8B6`
 
-## Design
+Typography must use three locally bundled Fontsource families, imported from their Latin CSS files so weights load without remote requests:
 
-### Tokens
+1. **Source Serif 4** (`@fontsource/source-serif-4`): weights 400, 400 italic, 500, 600 and 700 for the candidate's name, section headings and role or commission titles.
+2. **DM Sans** (`@fontsource/dm-sans`): weights 400, 500, 600 and 700 for body copy, bullets, buttons and metadata.
+3. **IBM Plex Mono** (`@fontsource/ibm-plex-mono`): weights 400, 500 and 600 for plate codes (`FIELD LEDGER / MS-01`, `PLATE 01`), project codes (`RF-14`), date spans, dimensions, filter counts and labels.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| stone | `#F6F5F1` | page surround |
-| sheet | `#FFFFFF` | the document, toolbar background |
-| ink | `#121417` | headings, figures, print ink, active switch segment |
-| body | `#4B5563` | bullets, deal stories, secondary text |
-| muted | `#7B828C` | captions, axis labels, icons beside contact details |
-| rule | `#E5E2DA` | 1px rules, card and pill borders |
-| revenue | `#0F6B4E` | attainment bars, active filter pill and tag, focus ring, outcome icon |
-| revenue-soft | `#E9F2EE` | selection background |
-| navy | `#1E3A5F` | ARR trajectory (latest bar), target line, monogram tile, focused bar |
-| navy-soft | `#EBEFF5` | spare tint |
+Apply small uppercase letter-spaced mono eyebrow labels above serif headings, hairline borders between ledger entries, generous but disciplined internal padding, and subtle crosshair (`+`) registration marks on plates. Avoid monogram tiles, blueprint grids, neon effects, bar charts and financial line or area charts.
 
-Type: Fraunces 600 for the name and section headings (tracking −0.02em, 40px on desktop, 36px on
-phones), Fraunces 500/600 at 20px for role titles and 18px for the headline; Inter 400–600 for
-everything else (body 14px / 1.6); JetBrains Mono 400–600 for the KPI figures (24px), the ARR
-headline (20px), tenure stamps, company names, small uppercase labels (11–12px, tracking 0.12–0.18em)
-and chart labels.
+Create `public/favicon.svg` as a standalone SVG (with its standard `xmlns` namespace attribute) showing an original rust triangular truss with internal timber web and a small ochre pin circle inside a forest-ink rounded square frame on warm paper, accented with sage crosshair ticks. In React JSX inline SVGs, omit the `xmlns` attribute.
 
-Radius 4px on buttons and pills, 6px on cards; one hairline rule colour; a soft two-layer shadow
-under the sheet. Spacing follows the 4px scale; the sheet is `max-w-4xl` with 48px side padding
-from `lg`.
+## Page Structure — Portfolio Folio (Default Screen View)
 
-### Layout
+### 1. Top Ledger Header Strip
 
-- `html` is stone; the sheet is centred with 32px above and below.
-- Toolbar: `flex-wrap` container, sticky from `lg`, **56px tall and single-row only from 1440px**
-  (`min-[1440px]:h-14 min-[1440px]:flex-nowrap`); below that it wraps — the filter pills take a
-  full row and scroll horizontally inside it (`-mx-4 px-4 overflow-x-auto`, wrapper `min-w-0`).
-- Masthead: text block left, 64px monogram right, hairline rule under it.
-- Summary: two equal columns from `lg`; the right paragraph is padded down to align with the
-  first paragraph under the label.
-- Scoreboard: `gap-px` grid on a rule-coloured background so the dividers are hairlines;
-  `sm:grid-cols-2`, from `lg` `grid-cols-[1.55fr_1fr_1fr_1fr]`.
-- Quota chart: a card whose `<svg>` viewBox width equals the measured width of its frame
-  (`useElementWidth` + `ResizeObserver`), so labels render at true pixel size at every breakpoint;
-  below 560px it switches to a compact geometry (no right-hand target label, 10px type, narrower
-  bars). Attainment maps onto a 170% scale so the value label above the tallest bar stays inside.
-- Experience: section heading (mono index, icon, Fraunces title) over a 1px ink rule, then roles
-  in a `divide-y` list; each role is `lg:grid-cols-[18rem_1fr]` with a 48px column gap — meta on
-  the left, lead line and bullets on the right. Bullets use a 4px round marker and `**bold**`
-  figures rendered by a tiny `Rich` splitter.
-- Credentials: from `lg` a two-column grid with explicit placement — competencies (top left),
-  advisory roles (right, spanning both rows, hairline left border), education (bottom left). DOM
-  order is competencies, advisory, education.
-- Footer: contact line and the inspiration credit link.
+Render a clean, non-sticky horizontal bar (`border-b`, vellum background) that never blocks content on small screens. On the left, show a small truss-and-crosshair SVG mark, the mono label `FIELD LEDGER / MS-01` styled in uppercase and the candidate name with a short discipline note.
 
-### Motion
+On the right, group these controls in a wrapping flex row:
 
-- 200ms colour transitions on pills, buttons and switch segments; `active:scale-98` on buttons.
-- Playbook drawer: `grid-template-rows` animates `0fr → 1fr` over 250ms; the chevron rotates
-  180°; the closed drawer is `inert`.
-- Role list is keyed on the active filter so remaining roles replay a 260ms fade/settle
-  (`.role-enter`).
-- Chart: 200ms opacity dim on non-active bars.
-- `prefers-reduced-motion: reduce` zeroes every animation and transition duration globally.
-- The ATS view has no motion of its own.
+- A segmented view switch with two buttons labelled **Portfolio folio** and **Plain record (ATS)**. Implement them as an accessible button group (`role="group"` with an accessible label) where each button carries `aria-pressed`. The active segment uses a deep forest-ink fill with light text.
+- **Copy email** button (`Copy` icon) that writes `maren.solberg@example.com` to the clipboard and changes its label to `Copied` with a `Check` icon for about 2.4 seconds. Include a visually hidden `aria-live="polite"` status announcement and a clear fallback behaviour if clipboard writing is rejected.
+- **Download vCard** button (`Download` icon) that downloads a `.vcf` file.
+- **Print A4** button (`Printer` icon) styled as the primary solid forest-ink action. On click, await `document.fonts.ready` and then call `window.print()`.
 
-## Sections and behaviour
+Mark all header chrome with a shared chrome class so `@media print` hides it cleanly.
 
-1. **Toolbar** — a radio-group segmented control for the two modes (labels come from content);
-   three action buttons; five filter pills with `aria-pressed`; a one-line hint, shown only in
-   the on-screen ATS mode, saying the layout is single-column and what is hidden. Filter pills
-   disappear in ATS mode and the filter is ignored (every role is shown).
-2. **Masthead** — eyebrow, `h1` name, headline, location with MapPin, `mailto:` link with Mail
-   (underlined), SVG monogram (navy tile, hairline ring at 35% white, initials in Fraunces).
-3. **Executive Summary** — `h2` label and two paragraphs.
-4. **Commercial scoreboard** — first cell: ARR headline (`$9M → $47M ARR`, arrow `aria-hidden`),
-   caption, a 16-bar ARR trajectory tinted from `#C9D1DB` to navy (last bar navy), start/end
-   labels `Q1 · $9M` / `Q16 · $47M`, growth caption. Then three KPI cells: quota average
-   (computed: mean of the plotted quarters, rounded — 142%), net dollar retention, org size,
-   each with a label and a note.
-5. **8-Quarter Quota Attainment** — header with TrendingUp, title, "vs. 100% target", and
-   `Avg 142% · 8 of 8 above target`. SVG: gridlines at 0/50/100/150%, dashed navy target line
-   with a right-hand label, eight emerald bars with value labels above and quarter labels below.
-   Each column is a full-height transparent, focusable rect (`role="img"`, descriptive label);
-   the visible bar and labels are `aria-hidden` with `pointer-events: none` so the column
-   receives every pointer event. Hover wins over focus; leaving the pointer falls back to the
-   focused bar. A polite live region shows `Q5 · 146% of quota · +46 pts`, or an idle hint.
-   A `<table>` with the same eight quarters is `sr-only` in Portfolio Mode and becomes visible
-   in the ATS document.
-6. **01 Leadership Experience** — "Showing all 3 roles" / "Showing 2 of 3 roles" (`aria-live`,
-   hidden in the ATS document). Each role: mono company, Fraunces title, product summary,
-   tenure pill + region, GTM tags as pills (matching tag emerald when a filter is active).
-   `Inspect Flagship Deal Playbook` (`aria-expanded` / `aria-controls`) opens a card with the
-   deal name and a two-column definition list — Deal size, Champion strategy, Expansion motion —
-   plus an Outcome line with TrendingUp.
-7. **02 GTM Methodologies, Advisory & Education** — four numbered competency cards (2×2 from
-   `sm`), three advisory roles (role · org, tenure, detail), education line.
-8. **Footer** — `Name · Location · Email` and `Template by VibeFather` linking to
-   `https://vibefather.ai/t/sales-growth-leader-resume` (new tab, `rel="noopener noreferrer"`).
+### 2. Asymmetric Two-Column Folio on Desktop (`lg`, ≥1024px)
 
-### Actions
+Use a centred container (`max-w-340`, horizontal responsive padding) with a left rail of 320px and a fluid main column separated by a 30px gap.
 
-- **Copy Email** copies the bare address; **Copy Markdown CV** copies a Markdown rendering built
-  by `src/lib/markdown.ts` (h1 name, headline, contact, `##` sections, KPI and quota tables,
-  `###` roles with bullets and playbook lines, no calendar years). Both use
-  `src/lib/clipboard.ts` (async Clipboard API on secure contexts, `execCommand` fallback) and a
-  `useCopy` hook that resets after 1.8s; a visually hidden `role="status"` announces the result
-  or a "blocked" message.
-- **Print / Export PDF** awaits `document.fonts.ready`, then calls `window.print()`.
+**Left rail** (a sticky `<aside>` with `position: sticky` and `top: 22px`, containing warm bordered cards):
 
-### ATS document (on-screen ATS mode and print)
+1. **Identity card**: mono dossier eyebrow, candidate `<h1>` name in Source Serif 4 at roughly 34px, rust title line, then contact lines with small sage icons (`MapPin`, `Mail`, `ArrowUpRight`) for location, `mailto:` email link and external `https://example.com` link (`target="_blank" rel="noreferrer"`). Below these, an ochre-tinted availability box. In Plain and Print modes the icons, mono eyebrow and availability box disappear and plain text labels (`Location:`, `Email:`, `Portfolio:`) appear so machine readers get explicit labels.
+2. **Material & method index card**: four filter buttons (`All work`, `Timber`, `Lime & masonry`, `Survey & records`) stacked as single-line rows with a count badge on the right (`4`, `3`, `2`, `2` for the sample data). Each button uses `aria-pressed` and switches to a solid forest-ink style when active. Below the buttons render a live status line (`aria-live="polite"`) that always reads `Showing X of 4 commissions` and updates immediately on selection. Place this filter card directly below the identity card on desktop so both are visible in the first 1440×900 screen.
+3. **Practice statement card**: labelled `Practice statement` on screen (`Summary` in Plain/Print via mode-specific text spans) with the practice paragraph.
+4. **Credentials & memberships card**: a semantic `<ul>` with four list items covering a fictional chartered guild membership, a lime technology certificate, heritage site safety certification and a coastal timber study group membership. Format credentials as strings so the same `<ul>` renders cleanly with standard bullets in Plain/Print.
+5. **Field scale stamp card**: a code-drawn SVG showing a circular north-arrow rosette (`N` label, rust half-arrow, crosshairs), a graphic scale bar labelled `GRAPHIC SCALE · 1:20` with alternating ink/rust/open segments from 0 to 5, and three specimen material swatches (oak with grain lines, lime with stipple, granite with diagonal hatch) with small mono captions. Mark decorative SVGs `aria-hidden="true"`.
 
-`paper:` utilities: toolbar and filters hidden; monogram, ARR trajectory, chart card, tag pills
-and playbook toggles hidden; summary, scoreboard, roles and credentials become block; scoreboard
-cells become single flex rows with hairline dividers; tags become one `GTM tracks: A · B · C`
-line; playbooks become always-expanded text with one `Label: text` line per fact; the quota table
-is shown (`max-w-sm`); the sheet loses its shadow and gutters in print and, on screen in ATS
-mode, narrows to `max-w-3xl` with a hairline border. Page-break control: role header
-`break-inside: avoid` + `break-after: avoid`; bullets and playbooks `break-inside: avoid`;
-section headings `break-after: avoid`; footer `break-before: avoid`; the right-hand column
-wrappers are `display: contents` on paper so a role may break between bullets but not inside
-one. `@page { size: Letter; margin: 0.6in 0.7in }`; the sheet sets `print-color-adjust: exact`.
-The result is four Letter pages for the sample content.
+**Main folio column** stacks the hero joinery exhibit, selected commissions, craft proficiency ledger, appointments timeline and education section.
 
-## Content rules
+### 3. Hero Exhibit — Interactive Timber Joinery Survey Plate (`PLATE 01`)
 
-- Fictional person, employers, advisory companies and school only; no real company or school
-  names. Email on the reserved `example.com` domain.
-- Every number must be internally consistent (quota average equals the mean of the series; ARR
-  headline matches the trajectory's first and last values; tenures sum sensibly).
-- Three roles, three or four bullets each, one playbook per role, four competencies, three
-  advisory roles, one education entry.
-- `src/content.ts` exports `content`, the `Content` / `Role` / `TrackId` / `Mode` types, and the
-  helpers `trackLabel()` and `quotaAverage()`.
+This is the visual signature of the page and must be completely visible in the first 1440×900 viewport. Build an original architectural orthographic elevation entirely in inline SVG (viewBox around `0 0 1040 384`) depicting an oak timber frame bay with a stopped-splayed scarf joint on the horizontal mid-rail, pegged mortise-and-tenon joints, a diagonal wind brace, an intermediate stud, and a stepped lime-plastered infill section on a granite plinth with a lime mortar bed.
 
-## Acceptance checks
+Include rich drafting detail:
 
-- `npm run build` passes `tsc --noEmit` with `noUnusedLocals` / `noUnusedParameters` on.
-- `npm run validate` passes: no bracket spacing that has a canonical class (`h-8`, `px-3`,
-  `scale-98`), preview 1440×900.
-- `npm run screenshot -- --slug sales-growth-leader-resume --check` is clean at 1440 / 768 / 390:
-  no horizontal overflow (the filter row and nothing else may scroll sideways), no console
-  errors, no failed resources.
-- At 1440×900 the toolbar is one 56px row; masthead, summary, scoreboard and the top half of the
-  chart are above the fold. At 390 the toolbar wraps to three rows and is not sticky; chart
-  labels are legible (≥10px).
-- Filtering by RevOps leaves two roles and reads "Showing 2 of 3 roles"; the RevOps tag on both
-  turns emerald; the drawer state of an open playbook survives a filter change.
-- Keyboard: the mode switch responds to arrow keys; filter pills, action buttons and chart
-  columns are reachable with Tab and show a visible focus state; the closed drawer is `inert`.
-- Copy Email puts the address on the clipboard; Copy Markdown CV produces a Markdown document
-  with no calendar year; a status message is announced.
-- Printing from either mode yields the same single-column document: no toolbar, charts or
-  toggles; playbooks expanded; quota figures in a table; no orphaned footer page.
-- With `prefers-reduced-motion: reduce`, nothing animates.
+- Double-ruled drawing border, top ruler tick marks, rust crosshair registration ticks in all four corners and a mono elevation title.
+- SVG `<pattern>` definitions for horizontal oak grain (rails), vertical oak grain (posts and studs), concentric peg end-grain rings, stippled lime render, lath-and-cavity backing and diagonal-hatched granite plinth.
+- Dashed hidden lines for mortise pockets inside posts, projecting tenon tongues on outer post faces, and offset drawbore circles.
+- Dimension lines with arrowhead `<marker>` definitions (`orient="auto-start-reverse"`), extension lines and background label breaks (for example `3600` clear bay in millimetres and a rotated `2700` wall height dimension on the right).
+- Realistic joinery geometry: draw the left and right mid-rail pieces as complementary polygons sharing a zig-zag stopped-splayed scarf seam (sloped splay, short bearing flat and square vertical stop shoulder) so tension is visibly carried by wood bearing rather than glue.
+- Four numbered circular pin badges (`01` to `04`) connected by thin leader lines (broken cleanly around intersecting rails) ending in target dots: `01` above the scarf splice, `02` in the left margin pointing horizontally to the drawbored post peg, and `03` and `04` in the open lower bay pointing upward into the lime render key and ventilated cavity respectively. Clicking a pin badge or leader also selects that callout.
+
+Organise the detail artwork into `<g data-callout="...">` groups for `01` (scarf seam), `02` (oak pegs), `03` (combed lime key grooves) and `04` (lath backing, battens and rust air-flow arrows). Give each group a highlight zone element that transitions to a soft rust wash and dashed rust outline when its group has the active class, and emphasise detail accent strokes and peg rings on the active group. Default the active callout to `01` on load so the first render feels alive. Wrap the drawing in `<svg role="img" aria-labelledby="...">` with a descriptive `<title>` and `<desc>`.
+
+Below the drawing inside the same exhibit card, place a mono caption strip (`FIG. A · TIMBER & LIME BUILD-UP`, scale `1:10`, units and tolerance) and four clickable callout buttons in a responsive grid (`grid-cols-2` on small screens, `md:grid-cols-4` on wider screens): `01 Scarf splice`, `02 Oak peg`, `03 Lime render key`, `04 Ventilated cavity`. Each button sets `aria-pressed` and fills rust when active.
+
+Directly beneath the buttons render an inspection note card on a soft ochre background with `aria-live="polite"`. It shows the active detail reference (for example `DETAIL 01 / STOPPED-SPLAYED SCARF`), a mono specification line (splay ratio, peg diameter, lime mix ratio or cavity gap) and a concise, technically accurate conservation paragraph explaining how the joint or layer works and why the method is reversible or vapour-permeable.
+
+### 4. Selected Restoration Commissions (`PLATE 02`)
+
+Render four fictional commissions as horizontal ledger entry cards on desktop (stacked on narrow phones). Each card pairs a framed SVG detail vignette thumbnail (hidden in Plain/Print) with a project code (`RF-14`, `LM-09`, `HW-22`, `WS-07`) and date span on screen, a serif `<h3>` project title, a client · location · dates metadata line, two concise quantified outcome bullets in a standard `<ul>`, and small outlined material tags (hidden in Plain/Print). Draw four distinct line-art vignettes in rust and forest ink:
+
+1. `RF-14` — Fjellvik Boat Hall Roof Trusses: a king-post truss line drawing with struts, gussets and a rust scarf mark on the tie beam. Tagged `Timber`. Dates `Apr 2022 — Oct 2024`. Mention 14 spliced tie-beam ends, 118 oak pegs, 92% original framing retained, and moisture reduced from 28% to 15%.
+2. `LM-09` — Solstrand Chapel Lime Vault Re-plastering: a barrel-vault cross-section with radial voussoir joints and rust lime render coat. Tagged `Lime & masonry` and `Survey & records`. Dates `Mar 2024 — Aug 2025`. Mention 640 m² re-plastered, 14 mortar samples and 19-point relative humidity reduction.
+3. `HW-22` — Harbour Warehouse Survey & Sill Splicing: a timber gable over a coursed stone warehouse front with hoist beam and quay waterline. Tagged `Survey & records`, `Lime & masonry` and `Timber`. Dates `Sep 2023 — May 2024`. Mention 1,850 m² surveyed, 42 annotated condition sheets and 88 m of seaward wall retained.
+4. `WS-07` — Customs House Window & Shutter Joinery: a two-light casement window with leaded diamond quarries, iron strap hinges and an open boarded shutter. Tagged `Timber`. Dates `May 2021 — Jun 2022`. Mention 48 casements, 24 shutters, 1,260 oak pins and 61% air-tightness improvement.
+
+Material filtering from the left rail hides non-matching cards immediately (matching any of a project's material keys), updates the live count line and reveals an inline clear-filter chip button in the `PLATE 02` header (showing `Filter: <label>` with an `X` icon and an `aria-label` for clearing). Clicking the chip restores all four commissions.
+
+### 5. Craft & Method Proficiency Ledger (`PLATE 03`)
+
+Build a **dot-matrix tally cluster**, never a bar chart. Present five rows inside a bordered card:
+
+1. Traditional timber joinery — score 9 of 10 (`advanced`, 11 years)
+2. Lime mortar specification — score 8 of 10 (`advanced`, 10 years)
+3. Measured survey & CAD — score 8 of 10 (`advanced`, 9 years)
+4. Photogrammetry & records — score 7 of 10 (`proficient`, 6 years)
+5. Site conservation planning — score 9 of 10 (`advanced`, 9 years)
+
+Each row is a full-width `<button>` with a descriptive `aria-label` stating name, level, score out of 10 and years. On `sm:` screens use a three-column grid (method name, ten circles of 10px diameter spaced evenly, years right-aligned) with `aria-hidden="true"` on the dot cluster; on phones stack the label, dots and years cleanly. Render filled circles in ink (rust when the row is active) and unfilled circles as open rings. Highlight the active row with a pale ochre background and a 3px rust inset bar.
+
+Hovering, focusing with the keyboard or clicking a row selects it and updates a field-note footer (`aria-live="polite"`) displaying `FIELD NOTE 0X`, the level and fraction, and a one-line conservation field note. In Plain/Print modes the entire dot matrix disappears and is replaced by a plain `<ul>` of explicit lines such as `Traditional timber joinery: advanced (11 years)`.
+
+### 6. Chronology and Education (`PLATE 04` and `PLATE 05`)
+
+Render `Appointments & training` (labelled `Professional experience` in Plain/Print) as a ledger timeline with a date column on the left on `sm:` and wider screens and role details on the right, separated by hairline rules. Include four chronological entries from present back to 2014: Senior Architectural Conservator at Fjellvik Restoration Cooperative (`Jan 2022 — Present`), Project Conservator, Timber & Joinery at Kolvik Maritime Museum (`Mar 2018 — Dec 2021`), Site Mason & Lime Specialist at Solstrand Heritage Trust (`Jun 2016 — Feb 2018`) and Restoration Joinery Trainee at Nordvik Technical College Heritage Workshop (`Aug 2014 — May 2016`). Give each role two or three short quantified achievement bullets in `<ul><li>`.
+
+Render `Education` as its own section with `<h2>Education</h2>` containing the Higher Diploma in Architectural Conservation & Timber Technology from Nordvik Technical College (`2012 — 2016`) and a short thesis/distinction note.
+
+## Single Semantic DOM and Plain Record (ATS) Mode
+
+Implement both modes using **one shared semantic DOM tree** rather than rendering two copies of the resume text:
+
+- Wrap the app in a root element carrying `data-view="portfolio"` or `data-view="plain"` and manage `view` and `filter` in React state in memory. Avoid `localStorage` and `sessionStorage` entirely so the page never throws in sandboxed iframes.
+- Inside `<main class="record-sheet">`, lay out a `.folio-layout` wrapper containing two semantic wrappers: a `.left-rail` `<aside>` (holding, in DOM order, identity `<header>`, material filter section, summary `<section>`, plain-only core competencies `<section>`, credentials `<section>` and the scale stamp block) and a `.main-folio` `<div>` (holding hero exhibit section, commissions section, proficiency section, experience section and education section). Include only one `<h1>` and one `<h2>` per content section; where an on-screen heading differs from the plain heading, put two spans inside the same `<h2>` with `display: none` on the inactive mode's span so screen readers and text extractors only read the visible label.
+- On Portfolio screens below `lg`, lay out with flex `order` so the reading order is identity, hero joinery plate, practice statement, material filter, commissions, proficiency, experience, education, credentials and scale stamp. On `md` (640–1023px) you may use a two-column grid placing identity and practice statement side by side above the full-width hero plate so the hero drawing still appears above the fold on tablets.
+- When `data-view="plain"` (screen) **or** `@media print` applies:
+  - Change `.folio-layout` to `display: flex; flex-direction: column` and `.left-rail` and `.main-folio` to `display: contents`. Assign explicit `order` values so the visual and extractable order becomes: identity header, summary, core competencies, professional experience, selected commissions, technical proficiencies, education, credentials, and a brief closing contact/reference line.
+  - Hide all `.folio-only` and `.folio-only-inline` elements (material filter, hero exhibit, callout controls, SVG vignettes, tags, scale stamp, decorative eyebrows, colophon) and force every `svg` inside `.record-sheet` to `display: none`.
+  - Show `.plain-only` blocks and `.plain-only-inline` spans, including the `Core competencies` section rendered as **one comma-separated plain paragraph** and the plain `<ul>` of explicit skill level lines.
+  - Strip all card backgrounds, borders, shadows, border-radius, badges, floats, multi-column grids and layouts so every section is full-width, left-aligned in one column on pure white (`#FFFFFF`) with pure black (`#000000`) text. Use `<ul>` with standard disc bullets and explicit `<h2>`/`<h3>` headings.
+
+On screen in Plain mode, keep a compact top toolbar visible on screen (`print:hidden` and hidden only in print, never hidden in plain screen mode) offering the same `Portfolio folio` / `Plain record (ATS)` switch so users can return to the folio, a **Copy record** button that copies the entire plain-text CV generated from `src/content.ts` to the clipboard with `Copied` feedback, and **Print A4**. Centre the white sheet on a quiet neutral parchment surround (`#E6E2D7`) with `max-width: 210mm`, `min-height: 297mm`, `padding: 14mm 16mm`, a thin neutral sheet border and a subtle soft shadow.
+
+## A4 Print Rules
+
+Define `@page { size: A4 portrait; margin: 14mm 16mm; }` in CSS. Inside `@media print`:
+
+- Force `html`, `body`, the app root and `.record-sheet` to pure white backgrounds and reset `.record-sheet` margins, padding, max-width, min-height, border, border-radius and box-shadow to zero.
+- Hide all `.folio-chrome` header toolbars, `.folio-only` exhibits, colophons and all SVGs inside the document.
+- Apply the exact same single-column flex layout with `display: contents` wrappers, explicit `order` sequence and plain-only sections as on-screen Plain mode so printing works identically whether the user presses Print while viewing the folio or the plain record.
+- Style typography for compact legible print: name at roughly 21pt serif, uppercase section headings at 10.5pt bold, entry headings at 10pt bold, body and bullets at 10pt with line-height around 1.36 and standard disc bullets.
+- Use `break-after: avoid` on `h1`, `h2` and `h3` and `break-inside: avoid` on individual role and commission entries and list items so headings never strand at page bottoms and entries do not split across pages. Tune spacing so the sample record fits cleanly onto **2 A4 pages** in Chromium with no orphan third page.
+
+## Utility Modules
+
+- `src/lib/clipboard.ts`: `copyText(text)` tries `navigator.clipboard.writeText` when available in a secure context, wrapped in `try/catch`, and otherwise falls back to an off-screen read-only `<textarea>` selected programmatically and copied with `document.execCommand('copy')`, returning a boolean success flag and always cleaning up the temporary node.
+- `src/lib/vcard.ts`: builds a CRLF-delimited vCard 3.0 string (`VERSION:3.0`) with `N`, `FN`, `TITLE`, `ORG`, `EMAIL;TYPE=INTERNET`, `URL`, `ADR;TYPE=WORK` and a short `NOTE` (escaping backslashes, commas, semicolons and newlines). Downloads via a `text/vcard;charset=utf-8` `Blob` and a temporary `<a download="maren-solberg.vcf">` click, then revokes the object URL after a short delay.
+- `src/lib/plainText.ts`: composes a clean plain-text representation of the complete CV from the same content object for the Copy record action.
+
+## Responsive Breakpoints, Accessibility and Motion
+
+- At 1440×900, show the ledger header, candidate identity, material filter index, full joinery drawing, callout buttons, inspection note and the `PLATE 02` header above the fold. Horizontal document width must never exceed the viewport width at 1440, 768 or 390 pixels in either view mode.
+- At tablet widths (640–1023px), place identity and practice statement side by side above the hero plate and arrange filter buttons in four columns; stack at phones below 640px with a curated vertical order that brings the joinery plate near the top.
+- Provide a keyboard-focusable skip link (`Skip to main record`) that jumps to `<main>`, visible `:focus-visible` outlines in rust, `aria-pressed` on all toggle and filter buttons, `aria-live="polite"` regions for copy status, filter counts, joinery inspection notes and proficiency field notes, and decorative `aria-hidden="true"` on ornamental icons and thumbnails.
+- Respect `prefers-reduced-motion: reduce` by disabling animations and transitions and keeping all elements fully opaque (`opacity: 1`) and untransformed (`transform: none`). Content must be visible immediately without entrance-animation delays.
+
+## Acceptance Checklist
+
+- Build passes `tsc --noEmit && vite build` with zero TypeScript errors and produces a self-contained `dist/` with bundled fonts and relative asset paths.
+- Zero runtime external network requests, zero uncaught page errors and zero console errors on load and interaction.
+- Material filters change visible commission cards and live counts; clear chip resets to all four; joinery callouts highlight the matching `<g>` and update the note; proficiency focus updates field notes.
+- Copy email works through both the async Clipboard API and fallback path; vCard download emits a valid vCard 3.0 file beginning with `BEGIN:VCARD`.
+- Plain record view and `@media print` both render single-column black-on-white text with identical section order, zero visible SVGs or chrome, comma-separated competencies and textual skill levels, and export to 2 clean A4 pages in Chromium.
+- The app mounts and remains interactive inside an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`.

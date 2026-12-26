@@ -1,42 +1,88 @@
 import { useState } from 'react'
-import { content, type Mode, type TrackId } from './content'
-import Toolbar from './components/Toolbar'
-import Masthead from './components/Masthead'
-import Scoreboard from './components/Scoreboard'
-import QuotaChart from './components/QuotaChart'
-import QuotaTable from './components/QuotaTable'
-import Experience from './components/Experience'
-import Credentials from './components/Credentials'
-import Footer from './components/Footer'
+import { content, type MaterialFilter, type ViewMode } from './content'
+import { CommissionsSection } from './components/CommissionList'
+import { JoineryExhibit } from './components/JoineryPlate'
+import { LedgerHeader } from './components/LedgerHeader'
+import { PlainToolbar } from './components/PlainRecord'
+import { ProficiencyLedger } from './components/ProficiencyLedger'
+import {
+  CoreCompetenciesBlock,
+  CredentialsBlock,
+  IdentityBlock,
+  MaterialFilterBlock,
+  StampBlock,
+  SummaryBlock,
+} from './components/ProfileRail'
+import { EducationSection, ExperienceSection } from './components/Timeline'
 
 export default function App() {
-  const [mode, setMode] = useState<Mode>('portfolio')
-  const [track, setTrack] = useState<'all' | TrackId>('all')
+  const [view, setView] = useState<ViewMode>('portfolio')
+  const [filter, setFilter] = useState<MaterialFilter>('all')
 
-  // The ATS document always prints every role; the filter is a Portfolio Mode control.
-  const visibleTrack = mode === 'ats' ? 'all' : track
+  const totalCount = content.commissions.length
+  const counts: Record<MaterialFilter, number> = {
+    all: totalCount,
+    timber: content.commissions.filter((item) => item.materials.includes('timber')).length,
+    'lime-masonry': content.commissions.filter((item) => item.materials.includes('lime-masonry')).length,
+    survey: content.commissions.filter((item) => item.materials.includes('survey')).length,
+  }
+
+  const visibleCount =
+    filter === 'all'
+      ? totalCount
+      : content.commissions.filter((item) => item.materials.includes(filter)).length
 
   return (
-    <div data-mode={mode} className="min-h-dvh bg-stone print:bg-transparent">
-      <a href="#resume" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-sheet">
-        {content.skipLink}
+    <div data-view={view} className="app-root min-h-screen bg-paper font-sans text-ink">
+      <a href="#record-main" className="skip-link">
+        Skip to main record
       </a>
 
-      <Toolbar mode={mode} onModeChange={setMode} track={track} onTrackChange={setTrack} />
+      {view === 'portfolio' ? (
+        <LedgerHeader view={view} onViewChange={setView} />
+      ) : (
+        <PlainToolbar view={view} onViewChange={setView} />
+      )}
 
-      <main
-        id="resume"
-        tabIndex={-1}
-        className="sheet-paper mx-auto mt-8 mb-8 w-full max-w-4xl bg-sheet px-5 py-8 shadow-[0_1px_2px_rgba(18,20,23,0.04),0_16px_48px_rgba(18,20,23,0.07)] outline-none sm:px-8 lg:px-12 lg:py-10 ats:max-w-3xl ats:border ats:border-rule ats:px-8 ats:py-10 print:mx-0 print:mt-0 print:mb-0 print:max-w-none print:px-0 print:py-0 print:shadow-none"
-      >
-        <Masthead />
-        <Scoreboard />
-        <QuotaChart />
-        <QuotaTable />
-        <Experience track={visibleTrack} />
-        <Credentials />
-        <Footer />
-      </main>
+      <div className="sheet-surround mx-auto w-full max-w-340 px-4 py-5 sm:px-6 lg:px-8">
+        <main id="record-main" className="record-sheet">
+          <div className="folio-layout">
+            <aside className="left-rail" aria-label="Candidate profile, material index and credentials">
+              <IdentityBlock />
+              <MaterialFilterBlock
+                filter={filter}
+                onChange={setFilter}
+                counts={counts}
+                visibleCount={visibleCount}
+                totalCount={content.commissions.length}
+              />
+              <SummaryBlock />
+              <CoreCompetenciesBlock />
+              <CredentialsBlock />
+              <StampBlock />
+            </aside>
+
+            <div className="main-folio">
+              <section className="hero-block folio-only" aria-label="Interactive joinery survey plate">
+                <JoineryExhibit />
+              </section>
+              <CommissionsSection filter={filter} onClearFilter={() => setFilter('all')} />
+              <ProficiencyLedger />
+              <ExperienceSection />
+              <EducationSection />
+            </div>
+          </div>
+
+          <footer className="folio-colophon folio-only mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-4 font-mono text-[10.5px] text-ink-soft">
+            <span>FIELD LEDGER MS-01 · COMPILED FROM FIELD CONDITION SURVEYS</span>
+            <span>SOURCE SERIF 4 · DM SANS · IBM PLEX MONO</span>
+          </footer>
+
+          <p className="plain-closing plain-only">
+            References and detailed condition survey reports are available on request.
+          </p>
+        </main>
+      </div>
     </div>
   )
 }

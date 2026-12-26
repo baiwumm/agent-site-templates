@@ -1,55 +1,33 @@
 @import 'tailwindcss';
 
-/*
- * `paper:` marks everything that belongs to the ATS-safe document. One variant covers both
- * places that document exists: the on-screen "ATS-Safe Print Mode" (data-mode="ats" on the
- * app root) and the printed page. The ATS layout is therefore written once.
- * `ats:` is for screen-only presentation of that mode (notes, the preview's width and border)
- * and is scoped to `screen` media so it can never override the printed page.
- */
-@custom-variant paper {
-  &:where([data-mode='ats'], [data-mode='ats'] *) {
-    @slot;
-  }
-
-  @media print {
-    @slot;
-  }
-}
-
-@custom-variant ats {
-  @media screen {
-    &:where([data-mode='ats'], [data-mode='ats'] *) {
-      @slot;
-    }
-  }
-}
-
 @theme {
-  --color-stone: #f6f5f1; /* editorial-stone: the surround the sheet sits on */
-  --color-sheet: #ffffff; /* sheet-white: the document itself */
-  --color-ink: #121417; /* ink-charcoal: headings, figures, print ink */
-  --color-body: #4b5563; /* slate-body: accomplishments and deal stories */
-  --color-muted: #7b828c; /* captions and axis labels */
-  --color-rule: #e5e2da; /* 1px rules between blocks */
-  --color-revenue: #0f6b4e; /* revenue-emerald: beat bars, highlights, active pills */
-  --color-revenue-soft: #e9f2ee;
-  --color-navy: #1e3a5f; /* navy-accent: dividers, ARR bars, secondary marks */
-  --color-navy-soft: #ebeff5;
+  --color-paper: #f3efe4;
+  --color-parchment: #eae4d4;
+  --color-vellum: #faf7ee;
+  --color-card: #f8f5ec;
+  --color-ink: #22332b;
+  --color-ink-soft: #46584e;
+  --color-rust: #b4512d;
+  --color-rust-deep: #933e1f;
+  --color-sage: #5c7261;
+  --color-ochre: #d9c59a;
+  --color-ochre-soft: #efe6cf;
+  --color-rule: #cfc8b6;
+  --color-rule-strong: #9aa598;
 
-  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @page {
-  size: Letter;
-  margin: 0.6in 0.7in;
+  size: A4 portrait;
+  margin: 14mm 16mm;
 }
 
 @layer base {
   html {
-    background: var(--color-stone);
+    background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -58,19 +36,19 @@
     font-synthesis: none;
   }
 
-  @media print {
-    html {
-      background: #fff;
-    }
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-revenue);
+    outline: 2px solid var(--color-rust);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: var(--color-revenue-soft);
+    background-color: var(--color-ochre);
+    color: var(--color-ink);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -82,72 +60,795 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       transition-delay: 0ms !important;
+      opacity: 1 !important;
+      transform: none !important;
     }
   }
 }
 
 @layer components {
-  .eyebrow {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-body;
+  .plate-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-rust);
   }
 
-  .section-label {
-    @apply font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink;
+  .plate-heading {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
   }
 
-  .toolbar-button {
-    @apply inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-rule bg-sheet px-2.5 text-[13px] font-medium text-ink transition-[background-color,border-color,color,transform] duration-200 hover:border-ink/30 hover:bg-stone active:scale-98;
+  .ledger-card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-rule);
+    border-radius: 3px;
   }
 
-  .filter-pill {
-    @apply inline-flex h-8 shrink-0 cursor-pointer items-center rounded-sm border px-3 text-[13px] font-medium transition-colors duration-200;
+  .chrome-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 3px;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-vellum);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
   }
 
-  .tag-pill {
-    @apply inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-medium transition-colors duration-200;
+  .chrome-btn:hover {
+    border-color: var(--color-ink);
+    background-color: var(--color-ochre-soft);
   }
 
-  .tenure-pill {
-    @apply inline-flex items-center rounded-sm border border-rule bg-stone px-2 py-0.5 font-mono text-xs font-medium text-ink;
+  .chrome-btn-primary {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-vellum);
   }
 
-  .card {
-    @apply rounded-md border border-rule bg-sheet;
+  .chrome-btn-primary:hover {
+    background-color: var(--color-rust);
+    border-color: var(--color-rust);
+    color: #ffffff;
   }
 
-  .rich-strong {
-    @apply font-semibold text-ink;
+  .crosshair-corner {
+    position: relative;
   }
 
-  /* Re-runs whenever the GTM filter changes, so the remaining roles settle into place. */
-  .role-enter {
-    animation: role-enter 260ms ease-out both;
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 50;
+    background-color: var(--color-ink);
+    color: var(--color-vellum);
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .skip-link:focus {
+    left: 12px;
+    top: 12px;
+  }
+
+  .callout-zone {
+    fill: #b4512d;
+    fill-opacity: 0;
+    stroke: #b4512d;
+    stroke-width: 2;
+    stroke-dasharray: 6 3;
+    stroke-opacity: 0;
+    transition:
+      fill-opacity 180ms ease,
+      stroke-opacity 180ms ease;
+  }
+
+  .callout-group {
+    cursor: pointer;
+  }
+
+  .callout-group:hover .callout-zone {
+    fill-opacity: 0.08;
+    stroke-opacity: 0.45;
+  }
+
+  .callout-active .callout-zone {
+    fill-opacity: 0.11;
+    stroke-opacity: 0.95;
+  }
+
+  .callout-detail-accent {
+    transition: stroke 180ms ease;
+  }
+
+  .callout-active .callout-detail-accent {
+    stroke: #b4512d;
   }
 }
 
-@keyframes role-enter {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
+/* Portfolio screen layout: stacked on small screens with curated reading order, asymmetric rail on lg+. */
+.plain-only,
+.plain-only-inline {
+  display: none;
+}
+
+.folio-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.left-rail,
+.main-folio {
+  display: contents;
+}
+
+.identity-block {
+  order: 1;
+}
+.hero-block {
+  order: 2;
+}
+.summary-block {
+  order: 3;
+}
+.material-filter {
+  order: 4;
+}
+.commissions-block {
+  order: 5;
+}
+.proficiency-block {
+  order: 6;
+}
+.experience-block {
+  order: 7;
+}
+.education-block {
+  order: 8;
+}
+.credentials-block {
+  order: 9;
+}
+.stamp-block {
+  order: 10;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  [data-view='portfolio'] .folio-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
   }
 
-  to {
-    opacity: 1;
-    transform: none;
+  [data-view='portfolio'] .identity-block {
+    grid-column: 1;
+    grid-row: 1;
   }
+  [data-view='portfolio'] .summary-block {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  [data-view='portfolio'] .hero-block {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  [data-view='portfolio'] .material-filter {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  [data-view='portfolio'] .commissions-block {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+  [data-view='portfolio'] .proficiency-block {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+  [data-view='portfolio'] .experience-block {
+    grid-column: 1 / -1;
+    grid-row: 6;
+  }
+  [data-view='portfolio'] .education-block {
+    grid-column: 1 / -1;
+    grid-row: 7;
+  }
+  [data-view='portfolio'] .credentials-block {
+    grid-column: 1;
+    grid-row: 8;
+  }
+  [data-view='portfolio'] .stamp-block {
+    grid-column: 2;
+    grid-row: 8;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-view='portfolio'] .folio-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    column-gap: 30px;
+    row-gap: 30px;
+    align-items: start;
+  }
+
+  [data-view='portfolio'] .left-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 22px;
+    min-width: 0;
+  }
+
+  [data-view='portfolio'] .left-rail .material-filter {
+    order: 2;
+  }
+
+  [data-view='portfolio'] .left-rail .summary-block {
+    order: 3;
+  }
+
+  [data-view='portfolio'] .main-folio {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+}
+
+/* Shared plain-record formatting applied on screen in Plain mode. */
+[data-view='plain'] .app-root,
+[data-view='plain'] {
+  background-color: #e6e2d7;
+  color: #000000;
+}
+
+[data-view='plain'] .record-sheet {
+  background-color: #ffffff;
+  color: #000000;
+  max-width: 210mm;
+  min-height: 297mm;
+  margin: 22px auto 48px;
+  padding: 14mm 16mm;
+  border: 1px solid #d8d3c6;
+  border-radius: 2px;
+  box-shadow:
+    0 2px 6px rgba(34, 51, 43, 0.07),
+    0 18px 38px rgba(34, 51, 43, 0.09);
+}
+
+[data-view='plain'] .folio-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  grid-template-columns: none !important;
+}
+
+[data-view='plain'] .left-rail,
+[data-view='plain'] .main-folio {
+  display: contents !important;
+  position: static !important;
+}
+
+[data-view='plain'] .dossier-block {
+  background: transparent !important;
+  color: #000000 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 12px 0 !important;
+}
+
+[data-view='plain'] .folio-only,
+[data-view='plain'] .folio-only-inline,
+[data-view='plain'] .record-sheet svg {
+  display: none !important;
+}
+
+[data-view='plain'] .plain-only {
+  display: block !important;
+}
+
+[data-view='plain'] .plain-only-inline {
+  display: inline !important;
+}
+
+[data-view='plain'] .identity-block {
+  order: 1 !important;
+  margin-bottom: 14px !important;
+  border: 0 !important;
+}
+[data-view='plain'] .summary-block {
+  order: 2 !important;
+}
+[data-view='plain'] .competencies-block {
+  order: 3 !important;
+}
+[data-view='plain'] .experience-block {
+  order: 4 !important;
+}
+[data-view='plain'] .commissions-block {
+  order: 5 !important;
+}
+[data-view='plain'] .proficiency-block {
+  order: 6 !important;
+}
+[data-view='plain'] .education-block {
+  order: 7 !important;
+}
+[data-view='plain'] .credentials-block {
+  order: 8 !important;
+}
+
+/* Printed A4 sheet: identical linear document, regardless of active on-screen mode. */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: economy;
+    print-color-adjust: economy;
+  }
+
+  .app-root {
+    background: #ffffff !important;
+    color: #000000 !important;
+    min-height: 0 !important;
+  }
+
+  .folio-chrome {
+    display: none !important;
+  }
+
+  .sheet-surround {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .record-sheet {
+    background: #ffffff !important;
+    color: #000000 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    float: none !important;
+    columns: 1 !important;
+  }
+
+  .folio-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    grid-template-columns: none !important;
+    width: 100% !important;
+  }
+
+  .left-rail,
+  .main-folio {
+    display: contents !important;
+    position: static !important;
+    width: 100% !important;
+  }
+
+  .dossier-block {
+    display: block !important;
+    background: transparent !important;
+    color: #000000 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 0 8pt !important;
+    width: 100% !important;
+    float: none !important;
+  }
+
+  .folio-only,
+  .folio-only-inline,
+  .record-sheet svg {
+    display: none !important;
+  }
+
+  .plain-only {
+    display: block !important;
+  }
+
+  .plain-only-inline {
+    display: inline !important;
+  }
+
+  .identity-block {
+    order: 1 !important;
+    margin-bottom: 10px !important;
+    border: 0 !important;
+  }
+  .summary-block {
+    order: 2 !important;
+  }
+  .competencies-block {
+    order: 3 !important;
+  }
+  .experience-block {
+    order: 4 !important;
+  }
+  .commissions-block {
+    order: 5 !important;
+  }
+  .proficiency-block {
+    order: 6 !important;
+  }
+  .education-block {
+    order: 7 !important;
+  }
+  .credentials-block {
+    order: 8 !important;
+  }
+
+  .folio-colophon {
+    display: none !important;
+  }
+
+  .plain-closing {
+    margin: 4pt 0 0 !important;
+  }
+
+  .record-sheet *,
+  .record-sheet {
+    color: #000000 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .record-sheet {
+    background-color: #ffffff !important;
+  }
+
+  .record-sheet h1 {
+    font-family: var(--font-serif) !important;
+    font-size: 21pt !important;
+    line-height: 1.12 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    margin: 0 0 3pt !important;
+    padding: 0 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .record-sheet h2 {
+    font-family: var(--font-sans) !important;
+    font-size: 10.5pt !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    margin: 0 0 4pt !important;
+    padding: 0 !important;
+    border: 0 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .record-sheet h3 {
+    font-family: var(--font-sans) !important;
+    font-size: 10pt !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    margin: 0 0 2pt !important;
+    padding: 0 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .record-sheet p {
+    font-family: var(--font-sans) !important;
+    font-size: 10pt !important;
+    line-height: 1.36 !important;
+    letter-spacing: 0 !important;
+    font-weight: 400 !important;
+    margin: 0 0 1.5pt !important;
+    padding: 0 !important;
+  }
+
+  .record-sheet ul {
+    display: block !important;
+    list-style: disc outside !important;
+    list-style-type: disc !important;
+    padding: 0 0 0 15pt !important;
+    margin: 2pt 0 0 !important;
+    background: transparent !important;
+  }
+
+  .record-sheet li {
+    display: list-item !important;
+    list-style: disc outside !important;
+    font-family: var(--font-sans) !important;
+    font-size: 10pt !important;
+    line-height: 1.36 !important;
+    letter-spacing: 0 !important;
+    margin: 0 0 1pt !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .record-sheet a {
+    color: #000000 !important;
+    text-decoration: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+  }
+
+  .record-sheet .stack-block,
+  .record-sheet .timeline-row,
+  .record-sheet .identity-contact-line,
+  .record-sheet .identity-meta-block {
+    display: block !important;
+    width: 100% !important;
+    float: none !important;
+    margin: 0 0 2pt !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  .record-sheet .entry-card {
+    display: block !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 0 6pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .record-sheet .commission-entry,
+  .record-sheet .role-entry,
+  .record-sheet .education-entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .record-sheet .identity-title {
+    font-size: 11pt !important;
+    font-weight: 500 !important;
+    margin-bottom: 3pt !important;
+  }
+
+  .record-sheet .identity-availability {
+    display: none !important;
+  }
+
+  .record-sheet .timeline-date {
+    font-weight: 500 !important;
+    margin-bottom: 1pt !important;
+  }
+}
+
+/* Screen-only plain sheet typography (mirrors print sizing at comfortable reading scale). */
+[data-view='plain'] .record-sheet h1 {
+  font-family: var(--font-serif) !important;
+  font-size: 28px !important;
+  line-height: 1.12 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  margin: 0 0 4px !important;
+}
+
+[data-view='plain'] .record-sheet h2 {
+  font-family: var(--font-sans) !important;
+  font-size: 13.5px !important;
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  margin: 0 0 5px !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+[data-view='plain'] .record-sheet h3 {
+  font-family: var(--font-sans) !important;
+  font-size: 13.5px !important;
+  line-height: 1.3 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  margin: 0 0 2px !important;
+}
+
+[data-view='plain'] .record-sheet p {
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  letter-spacing: 0 !important;
+  font-weight: 400 !important;
+  margin: 0 0 3px !important;
+  padding: 0 !important;
+  color: #000000 !important;
+}
+
+[data-view='plain'] .record-sheet ul {
+  display: block !important;
+  list-style: disc outside !important;
+  list-style-type: disc !important;
+  padding: 0 0 0 20px !important;
+  margin: 3px 0 0 !important;
+  background: transparent !important;
+}
+
+[data-view='plain'] .record-sheet li {
+  display: list-item !important;
+  list-style: disc outside !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  margin: 0 0 2px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #000000 !important;
+}
+
+[data-view='plain'] .record-sheet a {
+  color: #000000 !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+[data-view='plain'] .record-sheet span {
+  color: inherit !important;
+}
+
+[data-view='plain'] .record-sheet .stack-block,
+[data-view='plain'] .record-sheet .timeline-row,
+[data-view='plain'] .record-sheet .identity-contact-line,
+[data-view='plain'] .record-sheet .identity-meta-block {
+  display: block !important;
+  width: 100% !important;
+  float: none !important;
+  margin: 0 0 2px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+[data-view='plain'] .record-sheet .entry-card {
+  display: block !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 10px !important;
+  break-inside: avoid;
+}
+
+[data-view='plain'] .record-sheet .identity-title {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  margin-bottom: 4px !important;
+}
+
+[data-view='plain'] .record-sheet .identity-availability {
+  display: none !important;
+}
+
+[data-view='plain'] .record-sheet *,
+[data-view='plain'] .record-sheet h1,
+[data-view='plain'] .record-sheet h2,
+[data-view='plain'] .record-sheet h3 {
+  color: #000000 !important;
+  text-shadow: none !important;
+  border: 0 !important;
+}
+
+[data-view='plain'] .record-sheet section,
+[data-view='plain'] .record-sheet article,
+[data-view='plain'] .record-sheet div,
+[data-view='plain'] .record-sheet ul {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+[data-view='plain'] .record-sheet .record-head-block {
+  margin: 0 0 5px !important;
+}
+
+[data-view='plain'] .record-sheet .record-list-stack {
+  display: block !important;
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+}
+
+[data-view='plain'] .record-sheet .role-entry {
+  margin: 0 0 9px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  break-inside: avoid;
 }
 
 @media print {
-  /* Pills, tints and rules are part of the design; ask the browser to print them. */
-  .sheet-paper {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+  .record-sheet .record-head-block {
+    margin: 0 0 4pt !important;
   }
 
-  /* Denser leading keeps the sample resume to four pages; the screen layout is untouched. */
-  .sheet-paper p,
-  .sheet-paper li,
-  .sheet-paper dd {
-    line-height: 1.5;
+  .record-sheet .record-list-stack {
+    display: block !important;
+    margin: 3pt 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+  }
+
+  .record-sheet .role-entry {
+    margin: 0 0 6pt !important;
+    padding: 0 !important;
+    border: 0 !important;
+    break-inside: avoid;
+  }
+
+  /* Neutralise every descendant surface and badge tint so ink stays pure black on white. */
+  .record-sheet *,
+  .record-sheet p,
+  .record-sheet li,
+  .record-sheet span,
+  .record-sheet div,
+  .record-sheet section,
+  .record-sheet article,
+  .record-sheet header {
+    color: #000000 !important;
+    background: none !important;
+    border: 0 !important;
+  }
+
+  .record-sheet,
+  .record-sheet .record-sheet {
+    background: #ffffff !important;
   }
 }
+
