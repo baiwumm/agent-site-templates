@@ -2,22 +2,23 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "service-status-page",
-  "title": "Service Status Page",
-  "description": "A calm single-page status site for a fictional support platform: 90-day aggregate health chart with per-day tooltips, six component uptime strips, a filterable incident accordion, and a demo-only subscription form.",
-    "i18n": {
-      "zh": {
-        "title": "服务状态监控页",
-        "description": "为虚构支持平台打造的安静单页状态站：90 天聚合健康趋势图（悬停查看单日详情）、六个组件在线率条、可筛选事件手风琴与演示用订阅表单。"
-      }
-    },
+  "title": "Pelagic Array — Buoy Telemetry Status Page",
+  "description": "Fictional marine buoy telemetry status page: interactive Helwick Bay station map, a 90-day aggregate heat-tape with a date scrubber, filterable station cards, and an event timeline log.",
+  "i18n": {
+    "zh": {
+      "title": "Pelagic Array 观测浮标遥测网络状态页",
+      "description": "虚构近海浮标遥测网络状态演示页：可点选的近海观测海图、支持日期滑块检视的 90 天聚合热格带、按海区筛选的站点历史卡片与可展开的事件时间线日志。"
+    }
+  },
   "category": "saas",
   "style": "minimal",
   "tags": [
     "status-page",
+    "telemetry",
+    "oceanography",
     "uptime",
-    "saas",
     "dashboard",
-    "light"
+    "tailwindcss"
   ],
   "createdAt": "2026-12-22",
   "stack": [
@@ -30,8 +31,7 @@
     "ZCode:GLM-5.3-Flash"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/service-status-page"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",
