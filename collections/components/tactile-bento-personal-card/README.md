@@ -56,7 +56,7 @@ into `index.html` at build time.
 - Historical record: an earlier draft (created 2026-12-19, persona `Nora Lindholm`, Portland
   designer) used a third-party commercial gallery prompt (`tactile-bento-personal-card` from
   VibeFather, CC BY-NC 4.0) as inspiration and disclosed both `meta.source.url` and a
-  `Template by VibeFather` footer link. On 2026-12-25 the item was rebuilt from an original brief
+  footer credit link to VibeFather. On 2026-12-25 the item was rebuilt from an original brief
   into the field-recordist notebook: Nora Lindholm identity, Portland city map, ChromaGrid and
   PulseTimer widgets, cobalt/tangerine palette, Plus Jakarta Sans font, mailto-only booking flow
   and VibeFather footer credit were removed. `meta.source` is now `{ "type": "original" }`.
