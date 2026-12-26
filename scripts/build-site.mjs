@@ -39,6 +39,8 @@ const rawRepository = typeof packageJson.repository === 'string'
 const repoUrl = normalizeRepoUrl(rawRepository ?? DEFAULT_REPO_URL);
 const siteUrl = ensureTrailingSlash(packageJson.homepage ?? DEFAULT_SITE_URL);
 const mainBranch = 'main';
+// EdgeOne Makers, the host, accepts at most this many redirects in edgeone.json.
+const EDGEONE_REDIRECT_LIMIT = 100;
 
 const EXCLUDED_STATIC_DIRS = new Set([
   'node_modules',
@@ -320,6 +322,7 @@ function main() {
 
   writeSitemap(items, siteUrl, latestDate);
   writeRobots(siteUrl);
+  writeEdgeOneConfig(items);
 
   console.log(`\nBuilt ${builtCount} demo(s); rendered gallery pages for all ${items.length} item(s) (${ITEM_TYPES.map((t) => `${t}: ${counts[t]}`).join(', ')}) → _site/`);
 }
@@ -1294,6 +1297,45 @@ function writeRobots(baseUrl) {
   ].join('\n');
 
   writeFileSync(path.join(OUTPUT_DIR, 'robots.txt'), robots);
+}
+
+/**
+ * EdgeOne Makers does not reproduce two GitHub Pages behaviours the gallery relies on:
+ * ACAO:* on every response, which the sandbox="allow-scripts" live-preview iframes need to
+ * load Vite ES modules from an opaque origin, and the 301 from /dir to /dir/, which keeps the
+ * demos' relative asset paths resolving under /<type>/<slug>/. scripts/lib/preview-server.mjs
+ * mirrors both for local checks.
+ */
+export function buildEdgeOneConfig(items) {
+  const slashlessRoutes = [
+    ...locales.map((locale) => locale.route.slice(0, -1)).filter((route) => route !== ''),
+    ...locales.flatMap((locale) => ITEM_TYPES.map((type) => `${locale.route}${type}`)),
+    ...items.map((item) => item.livePath.slice(0, -1)),
+  ];
+
+  return {
+    headers: [
+      {
+        source: '/*',
+        headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
+      },
+    ],
+    redirects: slashlessRoutes.map((route) => ({
+      source: `/${route}`,
+      destination: `/${route}/`,
+      statusCode: 301,
+    })),
+  };
+}
+
+function writeEdgeOneConfig(items) {
+  const config = buildEdgeOneConfig(items);
+
+  if (config.redirects.length > EDGEONE_REDIRECT_LIMIT) {
+    fail(`edgeone.json would carry ${config.redirects.length} redirects; EdgeOne Makers allows at most ${EDGEONE_REDIRECT_LIMIT}`);
+  }
+
+  writeFileSync(path.join(OUTPUT_DIR, 'edgeone.json'), `${JSON.stringify(config, null, 2)}\n`);
 }
 
 function escapeHtml(value) {
