@@ -2,22 +2,23 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "open-source-project-homepage",
-  "title": "Open Source Project Homepage",
-  "description": "An animated open-source project landing page: typed install strip, framework-tabbed code samples, feature grid, maintainer avatars, docs and sponsor cards, and a changelog accordion.",
-    "i18n": {
-      "zh": {
-        "title": "开源项目主页模板",
-        "description": "带动效的开源项目落地页：自动打字的安装命令条、按框架切换的代码示例、特性网格、维护者头像、文档与赞助卡片，以及更新日志手风琴。"
-      }
-    },
+  "title": "veil-toggle — Animated Theme Switching Library",
+  "description": "Interactive homepage for fictional library veil-toggle: live mask theater with theme reveals, a filterable 15-mask atlas, a five-adapter matrix and copyable code lab, maintainer roster, docs map and release timeline.",
+  "i18n": {
+    "zh": {
+      "title": "veil-toggle 主题切换过渡动画库主页",
+      "description": "虚构开源包 veil-toggle 的产品主页：可交互的遮罩主题切换剧场、15 种可筛选遮罩图鉴、五框架接入矩阵与代码示例复制、维护者名册与版本时间线。"
+    }
+  },
   "category": "landing-page",
-  "style": "minimal",
+  "style": "blueprint",
   "tags": [
     "open-source",
     "developer-tools",
-    "documentation",
+    "view-transitions",
+    "theme-switching",
     "animation",
-    "light"
+    "typescript"
   ],
   "createdAt": "2026-12-18",
   "stack": [
@@ -31,8 +32,7 @@
     "ZCode:GLM-5.4"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/open-source-project-homepage"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

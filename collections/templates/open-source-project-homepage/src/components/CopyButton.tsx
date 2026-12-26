@@ -4,9 +4,34 @@ import { Check, Copy } from 'lucide-react'
 type Props = {
   text: string
   label?: string
+  copiedLabel?: string
+  className?: string
 }
 
-export function CopyButton({ text, label = 'Copy' }: Props) {
+async function writeClipboard(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    try {
+      const area = document.createElement('textarea')
+      area.value = text
+      area.setAttribute('readonly', '')
+      area.style.position = 'fixed'
+      area.style.opacity = '0'
+      document.body.appendChild(area)
+      try {
+        area.select()
+        document.execCommand('copy')
+      } finally {
+        document.body.removeChild(area)
+      }
+    } catch {
+      // Clipboard unavailable; feedback state still resets via its timer.
+    }
+  }
+}
+
+export function CopyButton({ text, label = 'Copy', copiedLabel = 'Copied', className }: Props) {
   const [copied, setCopied] = useState(false)
   const timer = useRef<number | undefined>(undefined)
 
@@ -14,41 +39,26 @@ export function CopyButton({ text, label = 'Copy' }: Props) {
     return () => window.clearTimeout(timer.current)
   }, [])
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      const area = document.createElement('textarea')
-      area.value = text
-      area.setAttribute('readonly', '')
-      area.style.position = 'fixed'
-      area.style.opacity = '0'
-      document.body.appendChild(area)
-      area.select()
-      try {
-        document.execCommand('copy')
-      } finally {
-        document.body.removeChild(area)
-      }
-    }
+  function handleCopy() {
     setCopied(true)
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setCopied(false), 1400)
+    timer.current = window.setTimeout(() => setCopied(false), 1800)
+    void writeClipboard(text)
   }
 
   return (
     <button
       type="button"
-      className="copy-btn"
+      onClick={handleCopy}
       data-copied={copied}
-      onClick={copy}
-      aria-label={copied ? `${label}: copied` : `${label} install command`}
+      className={className}
     >
-      {copied ? <Check size={14} /> : <Copy size={14} />}
-      <span>{copied ? 'copied ✓' : label}</span>
-      <span className="sr-only" aria-live="polite">
-        {copied ? 'Copied to clipboard' : ''}
-      </span>
+      {copied ? (
+        <Check size={14} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-cyan-bright" />
+      ) : (
+        <Copy size={14} aria-hidden="true" className="shrink-0" />
+      )}
+      <span aria-live="polite">{copied ? copiedLabel : label}</span>
     </button>
   )
 }

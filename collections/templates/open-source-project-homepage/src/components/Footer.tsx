@@ -1,42 +1,37 @@
 import { BrandGlyph } from './BrandGlyph'
-import { ChatGlyph, IssueGlyph, RepoGlyph } from './CommunityGlyphs'
 import { footer, site } from '../content'
-
-const glyphs = [RepoGlyph, IssueGlyph, ChatGlyph]
 
 export function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container-page">
-        <div className="footer-grid">
+    <footer className="bg-console text-mist">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-8 py-12 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="footer-brand">
-              <BrandGlyph size={18} />
-              {site.name}
+            <div className="flex items-center gap-2.5">
+              <BrandGlyph size={28} />
+              <span className="font-sans text-lg font-bold tracking-tight">{site.name}</span>
             </div>
-            <p className="footer-line">{footer.line}</p>
+            <p className="mt-3 text-sm text-mist-muted">{footer.tagline}</p>
           </div>
 
-          <div className="community">
-            {footer.community.map((item, index) => {
-              const Glyph = glyphs[index] ?? RepoGlyph
-              return (
-                <a key={item.label} className="community-link" href={item.href}>
-                  <Glyph />
-                  {item.label}
-                </a>
-              )
-            })}
-          </div>
-
-          <p className="footer-note">{footer.note}</p>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-7 gap-y-3">
+            {footer.links.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-xs text-mist transition-colors hover:text-cyan-bright sm:text-sm"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </div>
 
-        <div className="footer-bottom">
+        <div className="flex flex-col gap-2 border-t border-console-line py-5 font-mono text-[11px] text-mist-muted sm:flex-row sm:items-center sm:justify-between sm:text-xs">
           <span>{footer.bottom}</span>
-          <a className="credit-link" href={footer.credit.href}>
-            {footer.credit.label}
-          </a>
+          <span>{footer.note}</span>
         </div>
       </div>
     </footer>

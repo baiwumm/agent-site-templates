@@ -1,5 +1,0 @@
-import type { ReactNode } from 'react'
-
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={className ? `eyebrow ${className}` : 'eyebrow'}>{children}</p>
-}
