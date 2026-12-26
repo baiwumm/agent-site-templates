@@ -2,22 +2,22 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "3d-flower-garden-toy",
-  "title": "3D Flower Garden Toy",
-  "description": "A calming, plantable Three.js meadow with four procedural flower families, shared wind, keyboard controls, and clean PNG postcards.",
-    "i18n": {
-      "zh": {
-        "title": "3D 花园种植小玩具",
-        "description": "一片安静可种植的 Three.js 草甸，包含四类程序化花朵、共享微风系统、键盘操作与一键导出干净的 PNG 明信片。"
-      }
-    },
+  "title": "Cog & Bloom — Clockwork Conservatory Toy",
+  "description": "A tabletop brass-and-walnut clockwork conservatory. Assemble four mechanical bloom species, tune workshop draft, and export PNG specimen plates.",
+  "i18n": {
+    "zh": {
+      "title": "Cog & Bloom 发条机械花房",
+      "description": "在胡桃木工作台上的黄铜转盘花房中组装四类机械花体，调节气流令机械花体随风摆动，支持键盘操作与干净的 PNG 标本导出。"
+    }
+  },
   "category": "interactive",
-  "style": "playful",
+  "style": "tactile",
   "tags": [
     "three-js",
     "interactive",
     "procedural",
-    "garden",
-    "calming"
+    "clockwork",
+    "webgl"
   ],
   "createdAt": "2026-12-22",
   "stack": [
@@ -30,8 +30,7 @@
     "Kimi:kimi-k3.1-pro"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/3d-flower-garden-toy"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

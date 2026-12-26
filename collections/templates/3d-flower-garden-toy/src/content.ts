@@ -1,88 +1,142 @@
-export const BRAND = 'Meadowmint';
-export const GARDEN_NAME = 'Wanderlight Meadow';
-export const HEADLINE = 'Plant a little joy.';
+export const BRAND = 'Cog & Bloom';
+export const MAKER = 'Cog & Bloom Atelier';
+export const EXHIBIT_NAME = 'The Escapement Conservatory';
 
 export interface FlowerSpec {
   readonly name: string;
-  readonly family: 'radial' | 'cup' | 'bell' | 'star';
+  readonly shortName: string;
+  readonly subLabel: string;
+  readonly family: 'gear' | 'dome' | 'helix' | 'armillary';
   readonly petal: string;
-  readonly center: string;
+  readonly accent: string;
+  readonly stem: string;
 }
 
 export const FLOWER_SET: readonly [FlowerSpec, FlowerSpec, FlowerSpec, FlowerSpec] = [
-  { name: 'Daisy', family: 'radial', petal: '#FFFDF4', center: '#F2C14E' },
-  { name: 'Tulip', family: 'cup', petal: '#E78072', center: '#F2C14E' },
-  { name: 'Bluebell', family: 'bell', petal: '#9B8AC4', center: '#F2C14E' },
-  { name: 'Cosmos', family: 'star', petal: '#82B6C9', center: '#F2C14E' },
+  {
+    name: 'Escapement Wheel',
+    shortName: 'Gear',
+    subLabel: '12-tooth brass · ruby pivot',
+    family: 'gear',
+    petal: '#C89B54',
+    accent: '#C84B31',
+    stem: '#4E6E8C',
+  },
+  {
+    name: 'Porcelain Regulator',
+    shortName: 'Bell',
+    subLabel: 'Fluted glaze · wire stem',
+    family: 'dome',
+    petal: '#F3ECE0',
+    accent: '#C89B54',
+    stem: '#C46F45',
+  },
+  {
+    name: 'Mainspring Coil',
+    shortName: 'Coil',
+    subLabel: '7-turn helix · 5-paddle fan',
+    family: 'helix',
+    petal: '#C46F45',
+    accent: '#E3BE78',
+    stem: '#C46F45',
+  },
+  {
+    name: 'Orrery Armillary',
+    shortName: 'Orrery',
+    subLabel: 'Triple rings · amber core',
+    family: 'armillary',
+    petal: '#D8AE64',
+    accent: '#E0913A',
+    stem: '#8C6A34',
+  },
 ];
 
 export const palette = {
-  sky: '#DDEDE6',
-  cream: '#FFFDF4',
-  ink: '#1F342B',
-  moss: '#526C59',
-  meadow: '#84A96B',
-  soil: '#8A6A4F',
-  sun: '#F2C14E',
+  espresso: '#171310',
+  panel: '#211A15',
+  panelRaised: '#2B221B',
+  brass: '#C89B54',
+  brassBright: '#E3BE78',
+  copper: '#C46F45',
+  porcelain: '#F3ECE0',
+  bluedSteel: '#4E6E8C',
+  ink: '#F1E7D6',
+  muted: '#A8967F',
+  hairline: '#473929',
+  signal: '#D96B43',
+  okLamp: '#C89B54',
+  walnut: '#2B1F16',
+  darkBronze: '#5E462A',
+  ruby: '#C84B31',
+  amber: '#E0913A',
 } as const;
 
 export const content = {
-  pageTitle: `${BRAND} — an interactive flower garden`,
+  pageTitle: `${BRAND} — The Escapement Conservatory`,
   brand: BRAND,
-  gardenName: GARDEN_NAME,
-  headline: HEADLINE,
-  intro: `Pick a flower, then click or tap the grass to grow your own little corner of ${GARDEN_NAME}.`,
+  brandUpper: 'COG & BLOOM',
+  maker: MAKER,
+  exhibitName: EXHIBIT_NAME,
+  provenance: `${MAKER} · Procedural study`,
+  instruction: 'Select a mechanism below, then click open dial space to mount a six-bloom cluster on the brass plinth.',
+  sectionMechanism: '01 · MECHANISM',
+  sectionDraft: '02 · WORKSHOP DRAFT',
   labels: {
-    controls: 'Garden controls',
-    flowers: 'Choose a flower',
-    help: 'How to play',
-    reset: 'Reset meadow',
-    snapshot: 'Snapshot',
-    wind: 'Wind',
-    blooms: (count: number) => `${count} blooms`,
-    gardenOpen: 'Open for planting',
-    gardenFull: 'Meadow full',
-    garden: 'Interactive flower garden. Use arrow keys to move the planting ring, Enter or Space to plant, and number keys 1 through 4 to choose a flower.',
-    fallback: 'This garden needs WebGL. Try a current browser with hardware acceleration enabled.',
+    controls: 'Clockwork instrument cabinet',
+    mechanisms: 'Choose a mechanism',
+    help: 'Guide',
+    reset: 'Reset',
+    snapshot: 'Capture plate',
+    draft: 'Draft',
+    statusReady: 'Ready to assemble',
+    statusFull: 'Plinth at capacity',
+    hintChip: 'Drag to orbit · Scroll to zoom',
+    countPair: (count: number) => `${String(count).padStart(2, '0')} / 720`,
+    countMechanisms: (count: number) => `${count} / 720 mechanisms`,
+    garden: 'Clockwork conservatory plinth. Use arrow keys to move the brass reticle ring, Enter or Space to assemble a cluster, and number keys 1 through 4 to select a mechanism.',
+    fallbackTitle: 'Inspection lamp unlit',
+    fallback: 'This clockwork conservatory needs WebGL. Enable hardware acceleration in a current browser to inspect the brass dial and mechanical blooms.',
   },
   wind: {
-    words: ['Still', 'Light', 'Breezy', 'Gusty'],
+    ticks: ['Calm', 'Low', 'Cross', 'High'],
+    activeIndex: (wind: number) => (wind === 0 ? 0 : wind < 35 ? 1 : wind < 70 ? 2 : 3),
+    word: (wind: number) => {
+      const words = ['Calm', 'Low draft', 'Cross-draft', 'High draft'];
+      return words[wind === 0 ? 0 : wind < 35 ? 1 : wind < 70 ? 2 : 3];
+    },
+    percent: (wind: number) => `${wind}%`,
     value: (wind: number) => {
-      const word = wind === 0 ? 'Still' : wind < 35 ? 'Light' : wind < 70 ? 'Breezy' : 'Gusty';
+      const word = wind === 0 ? 'Calm' : wind < 35 ? 'Low draft' : wind < 70 ? 'Cross-draft' : 'High draft';
       return `${word} · ${wind}%`;
     },
   },
   toasts: {
-    planted: 'Six new blooms, just for you.',
-    invalid: 'Plant on an open patch of grass.',
-    full: 'Your meadow is full. Reset to begin again.',
-    saved: 'Garden saved as a PNG.',
-    saveFailed: 'The snapshot could not be saved. Try again.',
-    reset: 'A fresh meadow is ready.',
+    planted: 'Six mechanisms mounted on the dial.',
+    invalid: 'Choose open dial space clear of other clusters.',
+    full: 'Plinth at capacity. Reset to begin a fresh study.',
+    saved: 'Specimen plate saved as a clean PNG.',
+    saveFailed: 'Plate export failed. Please try again.',
+    reset: 'Exhibit study restored to its original arrangement.',
   },
   help: {
-    title: 'A field guide',
-    closeLabel: 'Close field guide',
+    title: 'Horologist’s field guide',
+    closeLabel: 'Close workshop guide',
     items: [
-      { title: 'Choose a bloom', body: 'Pick one of the four flowers in the garden dock.' },
-      { title: 'Plant a clump', body: 'Click or tap open grass. Drag to orbit; scroll or pinch to zoom.' },
-      { title: 'Change the weather', body: 'Move Wind from Still to Gusty. Your flowers lean together.' },
-      { title: 'Keep a postcard', body: 'Snapshot downloads only the garden, without the controls.' },
+      { title: 'Pick a mechanism', body: 'Choose one of the four species in section 01, or press number keys 1–4.' },
+      { title: 'Mount a cluster', body: 'Click or tap open space on the inner brass dial to place six blooms. Drag to orbit; scroll or pinch to zoom.' },
+      { title: 'Adjust workshop draft', body: 'Slide Draft from Calm to High draft to set stems, coils, and brass rings swaying together.' },
+      { title: 'Capture a specimen plate', body: 'Capture plate downloads a clean PNG of the 3D instrument only, without panels or reticle rings.' },
     ],
-    keyboard: 'Keyboard: 1–4 choose flowers, arrow keys move the planting ring, Enter plants.',
-    close: 'Back to the meadow',
+    keyboard: 'Keyboard: focus the dial canvas, then 1–4 select species, arrow keys move the brass reticle, and Enter or Space assembles.',
+    close: 'Return to the workbench',
   },
   reset: {
-    title: 'Start this meadow over?',
+    title: 'Clear the dial back to study one?',
     closeLabel: 'Close reset confirmation',
-    body: `Your planted clumps will be replaced by the original ${GARDEN_NAME}. Downloaded snapshots stay on your device.`,
-    cancel: 'Keep gardening',
-    confirm: 'Reset meadow',
-  },
-  credit: {
-    label: 'Template by VibeFather',
-    href: 'https://vibefather.ai/t/3d-flower-garden-toy',
+    body: `Your added clusters will be removed and ${EXHIBIT_NAME} will return to its original 15-cluster arrangement. Downloaded PNG plates remain on your device.`,
+    cancel: 'Keep assembling',
+    confirm: 'Reset dial',
   },
 } as const;
 
-export const snapshotFilename = `${BRAND.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-garden.png`;
+export const snapshotFilename = 'cog-and-bloom-conservatory.png';

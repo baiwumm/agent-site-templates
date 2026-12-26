@@ -13,25 +13,25 @@ const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Application root is missing.');
 
 app.innerHTML = `
-  <canvas class="garden-canvas" tabindex="0" aria-label="${content.labels.garden}">${content.labels.fallback}</canvas>
+  <canvas class="garden-canvas" tabindex="0" aria-label="${content.labels.garden}"></canvas>
   <div class="interface-root"></div>`;
 
 const canvas = app.querySelector<HTMLCanvasElement>('canvas');
 const interfaceRoot = app.querySelector<HTMLElement>('.interface-root');
-if (!canvas || !interfaceRoot) throw new Error('Garden stage could not be created.');
+if (!canvas || !interfaceRoot) throw new Error('Instrument stage could not be created.');
 
 const state: GardenState = {
   selectedFlower: 0,
-  wind: 35,
+  wind: 25,
   clumps: [],
-  camera: { position: [10, 8.5, 12], target: [0, 0.7, 0] },
+  camera: { position: [11, 15, 18], target: [0, 0.55, 0] },
   helpOpen: false,
   resetOpen: false,
   toast: null,
 };
 
-let garden: Garden;
-let interactions: GardenInteractions;
+let garden: Garden | null = null;
+let interactions: GardenInteractions | null = null;
 let savingSnapshot = false;
 
 function handlePlant(result: PlantResult): void {
@@ -46,21 +46,28 @@ function handlePlant(result: PlantResult): void {
 }
 
 function handleSelect(type: FlowerType): void {
-  garden.state.selectedFlower = type;
+  state.selectedFlower = type;
   ui.update();
 }
 
 async function handleSnapshot(): Promise<void> {
-  if (savingSnapshot) return;
+  const activeGarden = garden;
+  const activeInteractions = interactions;
+  if (!activeGarden || !activeInteractions || savingSnapshot) return;
   savingSnapshot = true;
-  const cursorWasVisible = interactions.hideCursorForSnapshot();
+  const cursorWasVisible = activeInteractions.hideCursorForSnapshot();
   try {
-    await downloadGardenSnapshot(garden.renderer, snapshotFilename, () => garden.renderOnce());
+    await downloadGardenSnapshot(
+      activeGarden.renderer,
+      snapshotFilename,
+      () => activeGarden.renderCaptureFrame(),
+      () => activeGarden.restoreLiveFrame(),
+    );
     ui.showToast(content.toasts.saved);
   } catch {
     ui.showToast(content.toasts.saveFailed);
   } finally {
-    interactions.restoreCursorAfterSnapshot(cursorWasVisible);
+    activeInteractions.restoreCursorAfterSnapshot(cursorWasVisible);
     savingSnapshot = false;
   }
 }
@@ -68,11 +75,14 @@ async function handleSnapshot(): Promise<void> {
 const ui = new GardenUI(interfaceRoot, state, {
   onSelect: handleSelect,
   onWind: (wind) => {
-    garden.setWind(wind);
+    garden?.setWind(wind);
     ui.update();
   },
-  onSnapshot: handleSnapshot,
+  onSnapshot: () => {
+    void handleSnapshot();
+  },
   onReset: () => {
+    if (!garden) return;
     garden.reset();
     ui.update();
     ui.showToast(content.toasts.reset);
@@ -82,25 +92,36 @@ const ui = new GardenUI(interfaceRoot, state, {
 try {
   garden = new Garden(canvas, state);
 } catch {
+  garden = null;
   canvas.remove();
-  const fallback = document.createElement('p');
+  const fallback = document.createElement('section');
   fallback.className = 'webgl-fallback';
-  fallback.textContent = content.labels.fallback;
+  fallback.setAttribute('role', 'status');
+  fallback.innerHTML = `
+    <svg class="fallback-emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+      <circle cx="32" cy="32" r="19"/>
+      <circle cx="32" cy="32" r="7" fill="var(--ruby)"/>
+      <path d="M32 7v7M32 50v7M7 32h7M50 32h7M14.3 14.3l5 5M44.7 44.7l5 5M49.7 14.3l-5 5M19.3 44.7l-5 5"/>
+    </svg>
+    <p class="fallback-kicker">COG &amp; BLOOM · WEBGL REQUIRED</p>
+    <h2>${content.labels.fallbackTitle}</h2>
+    <p>${content.labels.fallback}</p>`;
   app.prepend(fallback);
-  throw new Error(content.labels.fallback);
 }
 
-interactions = new GardenInteractions(garden, canvas, {
-  onPlant: handlePlant,
-  onSelect: handleSelect,
-});
+if (garden) {
+  interactions = new GardenInteractions(garden, canvas, {
+    onPlant: handlePlant,
+    onSelect: handleSelect,
+  });
+  garden.start();
+}
 
 ui.update();
-garden.start();
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
-    interactions.dispose();
-    garden.dispose();
+    interactions?.dispose();
+    garden?.dispose();
   });
 }
