@@ -2,23 +2,23 @@
   "$schema": "../../../schema/template.schema.json",
   "type": "templates",
   "slug": "trending-topics-microblog",
-  "title": "Trending Topics Microblog — Local-First Sample Community",
-  "description": "A fictional microblog where home bakers scan rising conversations, publish short posts with a local image, and watch a deterministic heat simulation reorder the trend board.",
-    "i18n": {
-      "zh": {
-        "title": "热议话题微博客 — 本地优先示例社区",
-        "description": "虚构微博客社区：家庭烘焙爱好者浏览上升话题、发布带本地图片的短帖，并观察确定性热度模拟如何实时重排话题榜单。"
-      }
-    },
+  "title": "FieldNote — Birdwatching Microblog",
+  "description": "A local-first birdwatching microblog with specimen-plate illustrations, a ranked live topic heat board with follow toggles, hashtags, bookmarks and local persistence.",
+  "i18n": {
+    "zh": {
+      "title": "FieldNote 观鸟记录圈微博客",
+      "description": "本地优先的观鸟记录社区：带物种图版插画的观察短帖、带比例热条与关注开关的实时话题榜、迁徙话题页、本地图片上传与书签收藏持久化。"
+    }
+  },
   "category": "blog",
   "style": "minimal",
   "tags": [
     "microblog",
-    "social",
-    "feed",
+    "birdwatching",
+    "community",
     "trends",
-    "simulation",
-    "localstorage"
+    "local-first",
+    "social"
   ],
   "createdAt": "2026-12-22",
   "stack": [
@@ -31,8 +31,7 @@
     "ZCode:GLM-5.3-Flash"
   ],
   "source": {
-    "type": "inspired-by",
-    "url": "https://vibefather.ai/t/trending-topics-microblog"
+    "type": "original"
   },
   "license": "MIT",
   "entry": "index.html",

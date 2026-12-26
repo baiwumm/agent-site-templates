@@ -12,7 +12,7 @@ function ToastLine({ item, onDone }: { item: ToastItem; onDone: () => void }) {
   return (
     <div
       role="status"
-      className="toast-enter pointer-events-auto rounded-[12px] bg-ink px-4 py-2.5 text-sm font-medium text-surface shadow-lg"
+      className="toast-enter pointer-events-auto rounded-xl border border-teal/35 border-l-4 border-l-teal bg-forest px-4 py-2.5 text-sm font-medium text-surface shadow-[0_10px_28px_rgba(18,51,43,0.2)]"
     >
       {item.message}
     </div>
@@ -24,7 +24,7 @@ export function Toasts() {
   const { toasts, dismissToast } = useStore();
   return (
     <div
-      className="pointer-events-none fixed inset-x-4 bottom-20 z-80 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:items-end"
+      className="pointer-events-none fixed inset-x-4 bottom-20 z-80 flex flex-col items-center gap-2 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:items-end"
       aria-live="polite"
     >
       {toasts.map((item) => (

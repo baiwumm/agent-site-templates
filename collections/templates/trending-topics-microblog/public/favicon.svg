@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Proofpost mark: a speech bubble with three culture bubbles rising inside. -->
-  <path d="M16 2.5C8.5 2.5 2.5 7.6 2.5 14c0 3.7 2.1 7 5.4 9.1V29a1 1 0 0 0 1.7.7l4-4c.8.1 1.6.2 2.4.2 7.5 0 13.5-5.1 13.5-11.5S23.5 2.5 16 2.5Z" fill="#20231F"/>
-  <circle cx="10.6" cy="17.4" r="3" fill="#F1C75B"/>
-  <circle cx="16.6" cy="13.4" r="3.9" fill="#E86A4A"/>
-  <circle cx="22.4" cy="8.9" r="2.4" fill="#DCE8D8"/>
+  <!-- FieldNote mark: binoculars over a field feather. -->
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="#12332B"/>
+  <path d="M8 25.5C11.5 18.5 17.5 11.5 25 7c-0.8 7.5-5.5 14.5-14 18.5H8Z" fill="#DCEAE3"/>
+  <path d="M6.5 27L23.5 9" stroke="#C96F2B" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="6" y="10" width="8" height="12" rx="3" fill="#FFFFFF"/>
+  <rect x="18" y="10" width="8" height="12" rx="3" fill="#FFFFFF"/>
+  <path d="M14 13.5h4" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="10" cy="21" r="3.2" fill="#197A6E"/>
+  <circle cx="22" cy="21" r="3.2" fill="#197A6E"/>
 </svg>

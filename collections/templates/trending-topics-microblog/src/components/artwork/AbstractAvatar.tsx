@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { INK, CORAL, FOREST, SAGE, SUN, CREAM } from './shared';
+import { INK, CREAM, TEAL, SPRUCE, AMBER, SAGE, MIST } from './shared';
 
 type Props = {
   seed: number;
@@ -7,7 +7,7 @@ type Props = {
   className?: string;
 };
 
-/** Tiny deterministic PRNG so each fictional account always renders the same face. */
+/** Tiny deterministic PRNG so each fictional account always renders the same avatar. */
 function mulberry32(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -18,14 +18,14 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-const FIELDS = [CREAM, SAGE, SUN];
-const SHAPES = [CORAL, FOREST, INK];
+const FIELDS = [CREAM, SAGE, MIST];
+const SHAPES = [TEAL, SPRUCE, AMBER];
 
 /**
- * Geometric avatars assembled from circles, arcs and offset color blocks — one stable
- * composition per seed, never initials-only circles or portraits.
+ * Geometric avatars assembled from circles, arcs and offset color blocks in naturalist
+ * tones — one stable composition per seed, never portraits or initials.
  */
-export function AbstractAvatar({ seed, size = 44, className }: Props) {
+export function AbstractAvatar({ seed, size = 42, className }: Props) {
   const clipId = useId();
   const rng = mulberry32(seed * 7349 + 17);
   const field = FIELDS[Math.floor(rng() * FIELDS.length)];
@@ -33,7 +33,6 @@ export function AbstractAvatar({ seed, size = 44, className }: Props) {
   const shapeB = SHAPES[Math.floor(rng() * SHAPES.length)];
   const accent = SHAPES[Math.floor(rng() * SHAPES.length)];
 
-  // Keep every shape inside the round field with breathing room.
   const bigX = 14 + rng() * 20;
   const bigY = 14 + rng() * 18;
   const bigR = 8 + rng() * 5;
@@ -61,9 +60,9 @@ export function AbstractAvatar({ seed, size = 44, className }: Props) {
         <circle cx="24" cy="24" r="23" />
       </clipPath>
       <g clipPath={`url(#${clipId})`}>
-        <rect x={blockX} y={blockY} width="18" height="18" rx="5" fill={shapeA} opacity="0.28" />
+        <rect x={blockX} y={blockY} width="18" height="18" rx="5" fill={shapeA} opacity="0.22" />
         <circle cx={bigX} cy={bigY} r={bigR} fill={shapeB} opacity="0.9" />
-        <circle cx={smallX} cy={smallY} r="4" fill={accent} opacity="0.55" />
+        <circle cx={smallX} cy={smallY} r="4" fill={accent} opacity="0.7" />
         <path
           d={`M ${arcX - arcR} ${arcY} A ${arcR} ${arcR} 0 0 1 ${arcX + arcR} ${arcY}`}
           fill="none"
@@ -71,9 +70,9 @@ export function AbstractAvatar({ seed, size = 44, className }: Props) {
           strokeWidth="2.5"
           strokeLinecap="round"
         />
-        <circle cx={dotX} cy={dotY} r="2.4" fill={INK} opacity="0.8" />
+        <circle cx={dotX} cy={dotY} r="2.4" fill={INK} opacity="0.75" />
       </g>
-      <circle cx="24" cy="24" r="23" fill="none" stroke={INK} strokeWidth="1.5" opacity="0.5" />
+      <circle cx="24" cy="24" r="23" fill="none" stroke={INK} strokeWidth="1.4" opacity="0.3" />
     </svg>
   );
 }

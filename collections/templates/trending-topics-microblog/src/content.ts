@@ -1,10 +1,10 @@
 /*
  * Every brand value, label, account, post, comment, topic and count lives here so the
- * sample world can be swapped for another subject without touching components.
- * All people, posts, counts and heat scores are fictional sample data.
+ * sample world stays in one module. All birders, sightings, counts and heat scores are
+ * fictional sample data.
  */
 
-export type ArtworkId = 'starter-shelf' | 'oven-map' | 'night-bake' | 'ferment-bench';
+export type ArtworkId = 'kingfisher-perch' | 'dawn-canopy' | 'estuary-waders' | 'migration-sky';
 
 export type ArtworkCrop = 'full' | 'top' | 'bottom';
 
@@ -57,7 +57,7 @@ export type Topic = {
   description: string;
   /** Base heat score before the local simulation adjusts it. */
   heat: number;
-  /** Sample post volume label, e.g. '15.2K'. */
+  /** Sample post volume label, e.g. '12.8K'. */
   postsLabel: string;
   badge?: 'HOT' | 'NEW';
   /** Rank delta shown before the simulation runs. */
@@ -67,59 +67,61 @@ export type Topic = {
 };
 
 export const brand = {
-  name: 'Proofpost',
-  /** Lowercase slug drives the wordmark context and the localStorage namespace. */
-  slug: 'proofpost',
-  communityTopic: 'home baking and wild fermentation',
-  audience: 'home bakers, sourdough keepers, and fermentation tinkerers',
-  pageTitle: 'Proofpost — a sample microblog for home bakers',
+  name: 'FieldNote',
+  /** Lowercase slug drives the wordmark context and the browser-storage namespace. */
+  slug: 'fieldnote',
+  communityTopic: 'birdwatching and seasonal migration',
+  audience: 'birders, patch regulars and dawn-chorus listeners',
+  pageTitle: 'FieldNote — a sample microblog for birders',
   pageDescription:
-    'A fictional local-first microblog where home bakers scan rising conversations, publish short posts, and follow trend heat.',
-  composerPrompt: "What's rising in your kitchen today?",
-  fictionNote: 'Fictional people, posts, and counts · Local demo',
-  simulationLabel: 'Local live simulation',
-  tagline: 'Made for slow bakes and small discoveries.',
+    'A fictional local-first birdwatching microblog where field notes rise through topic heat, migration trends and local community discussion.',
+  composerPrompt: 'What did you spot on your patch today?',
+  fictionNote: 'Fictional birders, records, and counts · Local-first demo',
+  simulationLabel: 'Local field-heat simulation',
+  tagline: 'Quiet mornings, sharp eyes, good company.',
 };
 
 export const navigation = {
   home: { label: 'Home', href: './index.html' },
   trends: { label: 'Trends', href: './index.html#/trends' },
-  featuredTopic: { label: 'Sourdough Starters', href: './index.html#/topic' },
+  featuredTopic: { label: 'Dawn Chorus', href: './index.html#/topic/dawn-chorus' },
 };
 
 export const homeIntro = {
-  eyebrow: 'YOUR COMMUNITY',
-  heading: 'Short notes from slow kitchens.',
-  support: 'Posts and rising ideas from home bakers, sourdough keepers, and fermentation tinkerers.',
+  eyebrow: 'FIELD LOG · LIVE SAMPLE',
+  heading: 'Field notes from quiet mornings.',
+  support:
+    'Morning sightings, migration counts and call notes from backyard birders, estuary regulars and dawn-chorus listeners.',
 };
 
 export const trendsIntro = {
-  eyebrow: 'DISCOVER',
-  heading: "Tonight's rising conversations.",
-  support: 'A browser-generated ranking of fictional conversations across home baking and wild fermentation.',
-  legendTitle: 'How heat works',
+  eyebrow: 'OBSERVATION BOARD',
+  heading: 'Live topic board.',
+  support:
+    'Six birdwatching conversations ranked by field-note velocity and discussion depth in a deterministic browser simulation.',
+  legendTitle: 'How field heat works',
   legend:
-    'Heat combines sample post velocity and discussion depth; it is not real network data.',
+    'Heat combines sample note velocity and discussion depth. It is generated locally for demonstration — never measured from a real network.',
 };
 
 export const trendsFooter = {
   localNote: 'Activity stays in this browser',
-  leadingLink: { label: 'Read the leading conversation', href: './index.html#/topic' },
+  leadingLink: { label: 'Open the leading topic', href: './index.html#/topic/dawn-chorus' },
 };
 
 export const heatBoardCopy = {
-  heading: 'Heat by topic',
+  heading: 'Session summary',
   biggestMover: 'Biggest mover',
   newest: 'Newest',
 };
 
 export const topicPageCopy = {
   backLabel: 'All trends',
-  eyebrow: 'LEADING CONVERSATION',
-  composerPlaceholder: 'Add to this conversation…',
-  resultCountTemplate: (count: number) => `${count} sample ${count === 1 ? 'post' : 'posts'}`,
-  aboutHeading: 'About this trend',
-  relatedHeading: 'Related conversations',
+  eyebrow: 'TOPIC FIELD LOG',
+  composerPlaceholder: 'Log a sighting for this topic…',
+  resultCountTemplate: (count: number) => `${count} sample ${count === 1 ? 'field note' : 'field notes'}`,
+  aboutHeading: 'About this topic',
+  relatedHeading: 'Related topics',
   followersLabel: 'fictional followers',
   postsLabel: 'sample posts',
   heatLabel: 'Heat',
@@ -128,156 +130,151 @@ export const topicPageCopy = {
 };
 
 export const composerCopy = {
-  addFeatured: 'Add #SourdoughStarters',
-  image: 'Image',
-  post: 'Post',
+  addFeatured: 'Add #DawnChorus',
+  image: 'Photo',
+  post: 'Log note',
   removeImage: 'Remove image',
-  imageAltLabel: 'Describe the image for screen readers',
-  imageAltPlaceholder: 'A jar of starter on a sunny shelf…',
+  imageAltLabel: 'Describe the photo for screen readers',
+  imageAltPlaceholder: 'A kingfisher on the willow branch at the millpond…',
   limit: 280,
   warnAt: 260,
-  tooLargeError: 'That image is over 1 MB. Pick a smaller file.',
+  tooLargeError: 'That image is over 1 MB. Choose a smaller photo so it can be saved locally.',
   typeError: 'Only PNG, JPEG, or WebP images work here.',
   imageTooBig: 'Image over 1 MB',
-  publishToast: 'Post added to your local feed',
+  publishToast: 'Field note added to your local log',
   shareToast: 'Post link copied to clipboard',
   shareFailedToast: 'Could not copy the link — select the address bar instead',
 };
 
 export const searchCopy = {
-  placeholder: 'Search posts and topics',
+  placeholder: 'Search sightings, calls and topics',
   clearLabel: 'Clear search',
   openLabel: 'Search',
   closeLabel: 'Close search',
   shortcutHint: 'Press / to search',
-  resultsHeading: 'Results',
-  postsLabel: (count: number) => `${count} ${count === 1 ? 'post' : 'posts'}`,
+  resultsHeading: 'Field log results',
+  postsLabel: (count: number) => `${count} ${count === 1 ? 'note' : 'notes'}`,
   topicsLabel: (count: number) => `${count} ${count === 1 ? 'topic' : 'topics'}`,
-  empty: 'Nothing in the sample world matches that yet.',
+  empty: 'No field notes or topics match that search yet. Try a species, habitat or hashtag.',
 };
 
 export const drawerCopy = {
-  title: 'Saved for slow days.',
+  title: 'Saved field notes.',
   subtitle: 'Your bookmarks stay in this browser.',
-  countTemplate: (count: number) => `${count} saved ${count === 1 ? 'post' : 'posts'}`,
-  emptyTitle: 'Nothing on the shelf yet.',
-  empty: 'Tap the bookmark on any post and it will keep here between visits.',
-  backLabel: 'Back to the timeline',
+  countTemplate: (count: number) => `${count} saved ${count === 1 ? 'note' : 'notes'}`,
+  emptyTitle: 'Your notebook pocket is empty.',
+  empty: 'Bookmark any sighting and it will wait here for you between visits.',
+  backLabel: 'Back to the field log',
   openLabel: 'Saved posts',
   closeLabel: 'Close saved posts',
   unsave: 'Remove from saved',
 };
 
 export const toastCopy = {
-  announceTrends: 'Trend activity updated',
+  announceTrends: 'Topic heat updated',
 };
 
 export const activityCopy = {
-  risingHeading: 'Rising now',
-  pulseHeading: 'Community pulse',
-  pulseValue: '112 local interactions this session',
+  risingHeading: 'Live topic board',
+  pulseHeading: 'Field activity',
+  pulseValue: '131 local observations this session',
   pulseNote:
     'This sparkline and every heat score are generated in your browser for demonstration — nothing here is measured from a real network.',
-  viewAll: 'View all trends',
+  viewAll: 'Open full trend board',
   refresh: 'Refresh activity',
   follow: 'Follow',
   following: 'Following',
 };
 
 export const youAccount: Account = {
-  handle: '@you',
-  name: 'You',
+  handle: 'yourpatch',
+  name: 'Your Patch Notes',
   seed: 97,
 };
 
 export const accounts: Account[] = [
-  { handle: '@marisolvga', name: 'Marisol Vega', seed: 3 },
-  { handle: '@deshawnproofs', name: 'Deshawn Cole', seed: 11 },
-  { handle: '@ingridnoknead', name: 'Ingrid Halvorsen', seed: 19 },
-  { handle: '@rosabakeslate', name: 'Rosa Marin', seed: 27 },
-  { handle: '@kenjimills', name: 'Kenji Oda', seed: 35 },
-  { handle: '@naomiferments', name: 'Naomi Okafor', seed: 43 },
-  { handle: '@felixcollects', name: 'Felix Arnt', seed: 51 },
-  { handle: '@petrastarts', name: 'Petra Lindqvist', seed: 59 },
-  { handle: '@omaraboveoven', name: 'Omar Haddad', seed: 67 },
-  { handle: '@anaruizbakes', name: 'Ana Ruiz', seed: 75 },
-  { handle: '@tomasbeckbakes', name: 'Tomás Beck', seed: 83 },
-  { handle: '@wrenwildyeast', name: 'Wren Delacroix', seed: 91 },
+  { handle: 'marshwren', name: 'Lena Marsh', seed: 14 },
+  { handle: 'kestrelridge', name: 'Dev Kapoor', seed: 29 },
+  { handle: 'nightjarhour', name: 'Noor Haddad', seed: 42 },
+  { handle: 'ploverpoint', name: 'Sam Whitfield', seed: 58 },
+  { handle: 'eiderdownbay', name: 'Freya Lind', seed: 71 },
+  { handle: 'owlwalks', name: 'Mateo Reyes', seed: 86 },
+  { handle: 'redpollfield', name: 'Aya Mori', seed: 103 },
 ];
 
 export const topics: Topic[] = [
   {
-    id: 'sourdough-starters',
-    title: 'Sourdough Starters',
-    hashtag: '#SourdoughStarters',
-    description: 'Feeding ratios, cold-stall rescues, and the small rituals that keep a culture alive.',
+    id: 'dawn-chorus',
+    title: 'Dawn Chorus',
+    hashtag: '#DawnChorus',
+    description: 'First light phrasing, overlapping territories and the swell before sunrise.',
     heat: 92,
-    postsLabel: '15.2K',
+    postsLabel: '12.8K',
     badge: 'HOT',
     delta: 3,
-    followers: 1690,
-    related: ['fermentation-lab', 'no-knead-notes', 'wild-yeasts'],
+    followers: 1840,
+    related: ['migration-watch', 'owl-identification', 'backyard-feeders'],
   },
   {
-    id: 'wild-yeasts',
-    title: 'Wild Yeasts',
-    hashtag: '#WildYeasts',
-    description: 'Captures, lab jars, and the mystery microbes that shape every bake.',
-    heat: 85,
-    postsLabel: '11.6K',
+    id: 'migration-watch',
+    title: 'Migration Watch',
+    hashtag: '#MigrationWatch',
+    description: 'Coastal counts, overhead passage and night-flight calls logged from headlands.',
+    heat: 86,
+    postsLabel: '11.4K',
+    delta: 2,
+    followers: 2310,
+    related: ['winter-waders', 'dawn-chorus', 'kingfisher-patch'],
+  },
+  {
+    id: 'kingfisher-patch',
+    title: 'Kingfisher Patch',
+    hashtag: '#KingfisherPatch',
+    description: 'River perches, sluice pools and quiet sessions beside clear, slow water.',
+    heat: 79,
+    postsLabel: '8.6K',
     delta: 1,
-    followers: 1240,
-    related: ['sourdough-starters', 'fermentation-lab', 'crumb-structure'],
+    followers: 1420,
+    related: ['dawn-chorus', 'winter-waders', 'migration-watch'],
   },
   {
-    id: 'no-knead-notes',
-    title: 'No-Knead Notes',
-    hashtag: '#NoKneadNotes',
-    description: 'Long rests, gentle folds, and recipes that forgive a busy week.',
-    heat: 78,
-    postsLabel: '9.1K',
+    id: 'winter-waders',
+    title: 'Winter Waders',
+    hashtag: '#WinterWaders',
+    description: 'High-tide roost counts, estuary channels and waders in low winter light.',
+    heat: 72,
+    postsLabel: '7.9K',
     badge: 'NEW',
     delta: 4,
-    followers: 980,
-    related: ['sourdough-starters', 'crumb-structure', 'oven-diaries'],
+    followers: 1180,
+    related: ['migration-watch', 'kingfisher-patch', 'dawn-chorus'],
   },
   {
-    id: 'oven-diaries',
-    title: 'Oven Diaries',
-    hashtag: '#OvenDiaries',
-    description: 'Bake logs from deck ovens, dutch ovens, and the firehouse across the street.',
-    heat: 71,
-    postsLabel: '7.4K',
-    delta: -1,
-    followers: 1110,
-    related: ['crumb-structure', 'no-knead-notes', 'sourdough-starters'],
-  },
-  {
-    id: 'fermentation-lab',
-    title: 'Fermentation Lab',
-    hashtag: '#FermentationLab',
-    description: 'Crocks, brines, and patient experiments measured in days, not minutes.',
+    id: 'backyard-feeders',
+    title: 'Backyard Feeders',
+    hashtag: '#BackyardBirds',
+    description: 'Nyjer tubes, garden hedges and small flocks visiting suburban plots.',
     heat: 64,
-    postsLabel: '6.2K',
-    delta: 2,
-    followers: 860,
-    related: ['wild-yeasts', 'sourdough-starters', 'no-knead-notes'],
+    postsLabel: '6.3K',
+    delta: -1,
+    followers: 1960,
+    related: ['dawn-chorus', 'owl-identification', 'winter-waders'],
   },
   {
-    id: 'crumb-structure',
-    title: 'Crumb Structure',
-    hashtag: '#CrumbStructure',
-    description: 'Open-crumb chasers comparing holes, hydration, and honest failures.',
-    heat: 57,
-    postsLabel: '4.8K',
+    id: 'owl-identification',
+    title: 'Owl Calls',
+    hashtag: '#OwlCalls',
+    description: 'Dusk contact calls, territorial hoots and patient, disturbance-free listening.',
+    heat: 56,
+    postsLabel: '4.7K',
     badge: 'NEW',
     delta: 2,
-    followers: 720,
-    related: ['oven-diaries', 'no-knead-notes', 'wild-yeasts'],
+    followers: 890,
+    related: ['dawn-chorus', 'backyard-feeders', 'migration-watch'],
   },
 ];
 
-export const featuredTopicId = topics[0].id;
+export const featuredTopicId = 'dawn-chorus';
 
 const comment = (id: string, authorHandle: string, body: string, time: string): Comment => ({
   id,
@@ -289,193 +286,379 @@ const comment = (id: string, authorHandle: string, body: string, time: string): 
 export const posts: Post[] = [
   {
     id: 'p1',
-    authorHandle: '@marisolvga',
-    body: 'The rye starter from our neighbors came back from its cold stall and is doubling in six hours again. Three jars now share the shelf, oldest to newest. #SourdoughStarters',
-    topics: ['sourdough-starters'],
-    likes: 31,
-    reposts: 7,
-    comments: 5,
-    time: '8m',
-    ageMinutes: 8,
-    artwork: 'starter-shelf',
-    imageAlt: 'Illustration of three glass starter jars on a wooden shelf, bubbles rising toward a warm window.',
+    authorHandle: 'marshwren',
+    body: '06:40 at the millpond sluice: a kingfisher landed on the willow stub four metres away, bobbed twice and took a minnow on the second dive. That electric blue back in low mist never gets ordinary.',
+    topics: ['kingfisher-patch', 'dawn-chorus'],
+    likes: 68,
+    reposts: 14,
+    comments: 6,
+    time: '12m',
+    ageMinutes: 12,
+    artwork: 'kingfisher-perch',
+    imageAlt:
+      'Illustration of a kingfisher in cobalt, azure and chestnut plumage perched on a diagonal branch above concentric river ripples.',
   },
   {
     id: 'p2',
-    authorHandle: '@deshawnproofs',
-    body: 'I mapped every community oven within a twenty-minute walk of the co-op. The firehouse oven wins on crust, the library deck wins on schedule. #OvenDiaries',
-    topics: ['oven-diaries'],
-    likes: 27,
-    reposts: 9,
+    authorHandle: 'kestrelridge',
+    body: 'Curlew roost count before high tide: 214 birds packed along the inner spit, still settling as water covered the outer channel. Scanned twice from the path with scope on minimum zoom — count stayed at 214 plus three late arrivals over the marsh.',
+    topics: ['winter-waders', 'migration-watch'],
+    likes: 52,
+    reposts: 19,
     comments: 8,
-    time: '21m',
-    ageMinutes: 21,
-    artwork: 'oven-map',
-    imageAlt: 'Illustration of an abstract neighborhood map with streets, a walking path, and circular oven markers.',
+    time: '38m',
+    ageMinutes: 38,
+    artwork: 'estuary-waders',
+    imageAlt:
+      'Illustration of curlews with long curved bills standing and reflected in tidal channels between ochre sand flats at golden hour.',
   },
   {
     id: 'p3',
-    authorHandle: '@ingridnoknead',
-    body: 'Small victory: the tool library added a starter-lending drawer. Take a spoon of an established culture, leave a note on its temperament, return what you can. #NoKneadNotes',
-    topics: ['no-knead-notes'],
-    likes: 44,
-    reposts: 10,
-    comments: 12,
-    time: '36m',
-    ageMinutes: 36,
+    authorHandle: 'owlwalks',
+    repostedBy: 'nightjarhour',
+    body: 'Friendly reminder for new owl watchers: skip the pellets-under-roost treasure hunts. A pellet under a tree tells us what was eaten, not where a bird is roosting today, and repeated visits push owls off sheltered daytime perches.',
+    topics: ['owl-identification'],
+    likes: 94,
+    reposts: 37,
+    comments: 11,
+    time: '52m',
+    ageMinutes: 52,
   },
   {
     id: 'p4',
-    authorHandle: '@kenjimills',
-    repostedBy: '@rosabakeslate',
-    body: "Three loaves into tonight's bake and the oven window finally shows the curling bloom we chased all winter. The best bread happens after dark. #OvenDiaries",
-    topics: ['oven-diaries'],
-    likes: 29,
-    reposts: 12,
-    comments: 6,
-    time: '48m',
-    ageMinutes: 48,
-    artwork: 'night-bake',
-    imageAlt: 'Illustration of a kitchen at dusk with a glowing oven, a peel with loaves, and a deep ink sky outside.',
+    authorHandle: 'ploverpoint',
+    body: 'Night-flight log from the rooftop between 01:10 and 01:40: dozens of redwing contact calls moving south-west, plus two grey geese skeins picking the brighter cloud base low over the bay. Ears ringing, neck stiff, worth every minute.',
+    topics: ['migration-watch'],
+    likes: 45,
+    reposts: 11,
+    comments: 5,
+    time: '1h',
+    ageMinutes: 64,
+    artwork: 'migration-sky',
+    imageAlt:
+      'Illustration of a V-formation of nine migrating geese crossing a deep indigo night sky with a crescent moon, stars and wind contour arrows.',
   },
   {
     id: 'p5',
-    authorHandle: '@naomiferments',
-    body: 'Week three of the crock trial: the brine runs clear and the fizz holds steady at day five. The jar with the oak lid outperforms the plastic one by a full day. #FermentationLab',
-    topics: ['fermentation-lab'],
-    likes: 41,
+    authorHandle: 'redpollfield',
+    body: 'First redwing of winter underneath the lane hawthorn this morning, flicking leaf litter with a fieldfare twice its confidence. Heard the thin high seep overhead before I saw it drop into the berries.',
+    topics: ['migration-watch', 'backyard-feeders'],
+    likes: 39,
     reposts: 6,
-    comments: 9,
+    comments: 4,
     time: '1h',
-    ageMinutes: 60,
-    artwork: 'ferment-bench',
-    imageAlt: 'Illustration of a cutaway fermentation crock with brine layers, a stone weight, and measured bubbles.',
+    ageMinutes: 78,
   },
   {
     id: 'p6',
-    authorHandle: '@felixcollects',
-    body: 'What is one bake you would teach a beginner on a single page? I am collecting answers for a hand-stitched community recipe zine. #CrumbStructure',
-    topics: ['crumb-structure'],
-    likes: 33,
-    reposts: 4,
-    comments: 14,
+    authorHandle: 'nightjarhour',
+    body: 'Dawn chorus overlap at 05:52 is wild this week: three blackbirds within earshot, each singing over the last syllable of the neighbour. Left of the footbridge one male held a six-second phrase run without repeating once.',
+    topics: ['dawn-chorus'],
+    likes: 57,
+    reposts: 12,
+    comments: 9,
     time: '2h',
-    ageMinutes: 120,
+    ageMinutes: 96,
+    artwork: 'dawn-canopy',
+    imageAlt:
+      'Illustration of an oak woodland canopy at dawn with apricot sun, horizontal mist bands and three songbird silhouettes on branches.',
+  },
+  {
+    id: 'p7',
+    authorHandle: 'kestrelridge',
+    body: 'Mystery three-note call in the pine stand solved after ten patient minutes: Crossbill. A party of seven crossed from the older larches giving sharp jip-jip calls, completely different cadence from the distant mistle thrush I first wrote down.',
+    topics: ['dawn-chorus', 'migration-watch'],
+    likes: 61,
+    reposts: 9,
+    comments: 13,
+    time: '2h',
+    ageMinutes: 121,
+  },
+  {
+    id: 'p8',
+    authorHandle: 'redpollfield',
+    body: 'Counted 18 goldfinches on two nyjer tubes at once — a living golden haze of wing bars. Fresh seed made all the difference after a quiet week; also refilled the water dish while the kettle boiled.',
+    topics: ['backyard-feeders'],
+    likes: 47,
+    reposts: 5,
+    comments: 7,
+    time: '3h',
+    ageMinutes: 168,
+  },
+  {
+    id: 'p9',
+    authorHandle: 'eiderdownbay',
+    body: 'High-tide etiquette note from the bay hide: if waders stop preening and bunch tightly toward the top of the saltmarsh, something has already spooked them. Keep voices low and give the roost a wide margin along the sea wall.',
+    topics: ['winter-waders'],
+    likes: 73,
+    reposts: 28,
+    comments: 6,
+    time: '4h',
+    ageMinutes: 224,
+  },
+  {
+    id: 'p10',
+    authorHandle: 'yourpatch',
+    body: 'Two nuthatches working headfirst down the same oak without a quarrel, and a wren scolding my boots from the bramble bank. Patch list is only 19 species so far today, and every one felt like a gift.',
+    topics: ['backyard-feeders', 'dawn-chorus'],
+    likes: 34,
+    reposts: 3,
+    comments: 5,
+    time: '5h',
+    ageMinutes: 290,
+  },
+  {
+    id: 'p11',
+    authorHandle: 'owlwalks',
+    body: 'Tawny owl duet timing at dusk: female gave the sharp ke-wick about four seconds after the male finished his trembling hoot from the churchyard pines. Recorded from the lane gate on my phone — no playback, no spotlight.',
+    topics: ['owl-identification', 'dawn-chorus'],
+    likes: 49,
+    reposts: 8,
+    comments: 6,
+    time: '6h',
+    ageMinutes: 355,
+  },
+  {
+    id: 'p12',
+    authorHandle: 'marshwren',
+    body: 'Grey wagtail bobbing on the weir railing and a pair of grey herons arguing over the slow bend below the lock. Please skip call playback along this stretch in spring — riverside territories are close together here.',
+    topics: ['kingfisher-patch'],
+    likes: 41,
+    reposts: 10,
+    comments: 4,
+    time: '8h',
+    ageMinutes: 480,
   },
 ];
 
-/** Extra seeded posts that only appear inside a topic conversation. */
+/** Extra seeded field notes that only appear inside a topic conversation. */
 export const topicOnlyPosts: Post[] = [
   {
     id: 't1',
-    authorHandle: '@petrastarts',
-    body: 'A shallow proofing crate, two folds an hour, and a starter that does not mind a cold kitchen. My smallest shelf batch is finally reliable. #SourdoughStarters',
-    topics: ['sourdough-starters'],
-    likes: 26,
-    reposts: 5,
-    comments: 6,
-    time: '52m',
-    ageMinutes: 52,
-    artwork: 'starter-shelf',
-    imageAlt: 'Close crop of the top starter jar with bubbles reaching toward the window light.',
-    crop: 'top',
+    authorHandle: 'nightjarhour',
+    body: 'Dawn chorus notebook tip: write down what you hear before lifting the binoculars. Today I logged song thrush (repeated phrases in threes), robin, wren and a distant chiffchaff before I even focused on the canopy.',
+    topics: ['dawn-chorus'],
+    likes: 38,
+    reposts: 7,
+    comments: 4,
+    time: '28m',
+    ageMinutes: 28,
   },
   {
     id: 't2',
-    authorHandle: '@omaraboveoven',
-    body: 'Switched the last ten minutes to convection and the ear finally stands. The crust blistered exactly where the steam pooled. #SourdoughStarters',
-    topics: ['sourdough-starters'],
-    likes: 22,
+    authorHandle: 'ploverpoint',
+    body: 'Detail from this morning at the sluice: the piping call came from the upstream alder seconds before the bird streaked past at knee height. Hearing that whistle travel down the river is half the joy.',
+    topics: ['kingfisher-patch'],
+    likes: 44,
+    reposts: 8,
+    comments: 5,
+    time: '34m',
+    ageMinutes: 34,
+    artwork: 'kingfisher-perch',
+    imageAlt: 'Upper crop showing a kingfisher head, long dagger bill and cobalt wing perched on the willow branch.',
+    crop: 'top',
+  },
+  {
+    id: 't3',
+    authorHandle: 'redpollfield',
+    body: 'Siskin pair turned up with the goldfinches on the nyjer feeder, forked tails and all. Keeping the tubes a little further from the patio glass seems to have cut down on window collisions too.',
+    topics: ['backyard-feeders'],
+    likes: 31,
     reposts: 4,
+    comments: 5,
+    time: '48m',
+    ageMinutes: 48,
+  },
+  {
+    id: 't4',
+    authorHandle: 'owlwalks',
+    body: 'Long-eared owl gave a soft, evenly spaced series of hoots across the marsh fringe last night — barely carrying over twenty metres. Sat still until it finished and walked back in the dark. Never use playback to pull an owl closer.',
+    topics: ['owl-identification'],
+    likes: 56,
+    reposts: 12,
+    comments: 7,
+    time: '1h',
+    ageMinutes: 75,
+  },
+  {
+    id: 't5',
+    authorHandle: 'eiderdownbay',
+    body: 'Sixteen avocets sweeping their upturned bills side to side in the shallow lagoon channel while the curlews slept on the island bank. Wind dropping to almost nothing made the reflections glass-clear.',
+    topics: ['winter-waders'],
+    likes: 43,
+    reposts: 6,
     comments: 3,
-    time: '2h',
-    ageMinutes: 118,
-    artwork: 'starter-shelf',
-    imageAlt: 'Close crop of the lowest starter jar resting on the shelf boards.',
+    time: '1h',
+    ageMinutes: 88,
+    artwork: 'estuary-waders',
+    imageAlt: 'Lower crop of tidal estuary showing wading shorebird legs, long curved bills and reflections in blue-green water.',
     crop: 'bottom',
+  },
+  {
+    id: 't6',
+    authorHandle: 'owlwalks',
+    body: 'Heard a distant tawny owl answering itself across a valley — easy to mistake for two birds when the echo arrives a second later. Counting pauses rather than phrases helped separate call from echo.',
+    topics: ['owl-identification'],
+    likes: 29,
+    reposts: 4,
+    comments: 4,
+    time: '2h',
+    ageMinutes: 130,
+  },
+  {
+    id: 't7',
+    authorHandle: 'nightjarhour',
+    body: 'Low cloud over the bay and a steady trickle of redwing seep calls plus a few thrush-chuck notes around midnight. The migration forecast apps said quiet, yet the sky sounded busy — always trust the ears on the ground.',
+    topics: ['migration-watch'],
+    likes: 37,
+    reposts: 9,
+    comments: 6,
+    time: '2h',
+    ageMinutes: 150,
+  },
+  {
+    id: 't8',
+    authorHandle: 'kestrelridge',
+    body: 'Great tit tea-cher phrases sounding noticeably flatter in this cold mist, and a coal tit firing rapid high notes from the spruce edge. Twenty minutes with a thermos beats scrolling.',
+    topics: ['dawn-chorus', 'backyard-feeders'],
+    likes: 36,
+    reposts: 5,
+    comments: 4,
+    time: '22m',
+    ageMinutes: 22,
   },
 ];
 
 export const commentThreads: Record<string, Comment[]> = {
   p1: [
-    comment('p1c1', '@anaruizbakes', 'Six hours is quick for an all-rye feed. Are you keeping it by the window or on a heat mat?', '4m'),
-    comment('p1c2', '@tomasbeckbakes', 'Three generations on one shelf is a proper lineage. Save me a spoonful for the drawer.', '6m'),
+    comment('p1c1', 'ploverpoint', 'That sluice willow is the best perch on the whole stretch. Did it stay after the first fish?', '8m'),
+    comment('p1c2', 'marshwren', 'Yes — preened for a full minute on a higher twig, then went upstream toward the bridge.', '5m'),
   ],
   p2: [
-    comment('p2c1', '@wrenwildyeast', 'The firehouse oven schedule is public now? Last spring it was word-of-mouth only.', '9m'),
-    comment('p2c2', '@anaruizbakes', 'Adding the library deck to my Saturday loop. Crust beats convenience, mostly.', '14m'),
+    comment('p2c1', 'eiderdownbay', '214 is a strong inner-spit roost this winter. Were any bar-tailed godwits mixed in on the left edge?', '31m'),
+    comment('p2c2', 'kestrelridge', 'About forty on the far left, kept separate from the main curlew group in my notes.', '24m'),
   ],
   p3: [
-    comment('p3c1', '@petrastarts', 'Lending-drawer etiquette should be a pinned post. I would read that twice.', '20m'),
-    comment('p3c2', '@omaraboveoven', 'Took a rye spoon last month and left a note. It is thriving on the top shelf.', '25m'),
+    comment('p3c1', 'nightjarhour', 'Thank you for posting this. A quiet evening walk beats a disturbed roost every time.', '44m'),
+    comment('p3c2', 'redpollfield', 'Saving and sharing with our local patch group before the winter owl walks begin.', '36m'),
   ],
   p4: [
-    comment('p4c1', '@deshawnproofs', 'That oven glow at hour three is unbeatable. What temperature are you pulling at?', '30m'),
-    comment('p4c2', '@naomiferments', 'Saving this for my next late shift. The curling bloom is worth losing sleep over.', '38m'),
+    comment('p4c1', 'nightjarhour', 'Those redwing seep calls over rooftops are the best free night shift there is. Low cloud always concentrates them.', '51m'),
+    comment('p4c2', 'kestrelridge', 'We had good passage over the ridge around midnight too — mostly south-west.', '42m'),
   ],
   p5: [
-    comment('p5c1', '@ingridnoknead', 'The oak lid drinking the brine splash explains a lot. My plastic one never settles.', '42m'),
-    comment('p5c2', '@felixcollects', 'Day-five fizz should be on a poster. Salt percentage by weight?', '48m'),
+    comment('p5c1', 'marshwren', 'The thin seep overhead is always the giveaway before you spot them in the berries.', '1h'),
+    comment('p5c2', 'eiderdownbay', 'Hawthorn bushes along our lane are suddenly full of them this week.', '50m'),
   ],
   p6: [
-    comment('p6c1', '@anaruizbakes', 'One page: the fold, the wait, the score. Everything else is garnish.', '1h'),
-    comment('p6c2', '@wrenwildyeast', 'A hand-stitched zine deserves a hand-drawn crumb diagram. Volunteering.', '1h'),
+    comment('p6c1', 'redpollfield', 'That six-second run sounds glorious. Blackbirds always make 05:50 feel like a concert hall.', '1h'),
+    comment('p6c2', 'owlwalks', 'Do the neighbours ever answer with the same motif back?', '1h'),
+  ],
+  p7: [
+    comment('p7c1', 'ploverpoint', 'Crossbill flight calls really do sound like a three-note bell once you lock onto the rhythm.', '1h'),
+    comment('p7c2', 'owlwalks', 'The pine stand by the reservoir had the same party yesterday morning, moving west.', '1h'),
+  ],
+  p8: [
+    comment('p8c1', 'marshwren', 'Fresh nyjer is magic. Mine ignored an old tube for ten days and emptied a fresh one in a morning.', '2h'),
+    comment('p8c2', 'yourpatch', 'Adding a water dish next to mine after reading this.', '2h'),
+  ],
+  p9: [
+    comment('p9c1', 'ploverpoint', 'Preening is such a useful calm-behaviour cue. Wish every sea-wall visitor knew that.', '3h'),
+    comment('p9c2', 'kestrelridge', 'Sending this note to our estuary volunteer group — gentle wording helps.', '3h'),
+  ],
+  p10: [
+    comment('p10c1', 'redpollfield', 'Nuthatches on the same trunk and no drama — a proper morning on your patch.', '4h'),
+    comment('p10c2', 'owlwalks', '19 before lunch is a very respectable patch list.', '4h'),
+  ],
+  p11: [
+    comment('p11c1', 'nightjarhour', 'Four seconds is textbook tawny timing. Recording from the lane gate was the right call.', '5h'),
+    comment('p11c2', 'eiderdownbay', 'That ke-wick behind the hoot is my favourite sound after dark.', '5h'),
+  ],
+  p12: [
+    comment('p12c1', 'ploverpoint', 'Grey wagtails on the weir railings are such characters. Appreciate the playback note.', '6h'),
+    comment('p12c2', 'kestrelridge', 'Riverside territories are packed along that lock stretch — patience works far better.', '6h'),
   ],
   t1: [
-    comment('t1c1', '@marisolvga', 'Cold kitchens make patient starters. Two folds an hour is the discipline I needed.', '31m'),
-    comment('t1c2', '@tomasbeckbakes', 'A proofing crate on a shelf is the whole aesthetic. What wood is that?', '40m'),
+    comment('t1c1', 'kestrelridge', 'Song thrush in threes is the easiest anchor phrase once the chorus gets busy.', '18m'),
+    comment('t1c2', 'redpollfield', 'Writing before lifting binoculars is going straight into my field notebook cover.', '12m'),
   ],
   t2: [
-    comment('t2c1', '@rosabakeslate', 'Steam pooling under the ear is the detail most of us miss. Well spotted.', '1h'),
-    comment('t2c2', '@kenjimills', 'Convection for the last ten is how my aunt finishes hers. Keeps the blisters honest.', '1h'),
+    comment('t2c1', 'marshwren', 'Hearing the whistle upstream before seeing the blue streak is pure magic.', '24m'),
+    comment('t2c2', 'eiderdownbay', 'Knee height over water explains why they flash past so fast.', '19m'),
+  ],
+  t3: [
+    comment('t3c1', 'owlwalks', 'Siskin forked tails on a feeder are such a treat. Keeping mine clean too.', '33m'),
+  ],
+  t4: [
+    comment('t4c1', 'nightjarhour', 'Soft series at twenty metres is exactly how long-eared owls sound — so easy to walk past.', '1h'),
+    comment('t4c2', 'redpollfield', 'Walking back in the dark without playback is real fieldcraft.', '1h'),
+  ],
+  t5: [
+    comment('t5c1', 'ploverpoint', 'Sixteen avocets with glass reflections — that is a postcard morning.', '1h'),
+  ],
+  t6: [
+    comment('t6c1', 'owlwalks', 'Self-duetting against valley echoes fooled me for a whole winter once.', '1h'),
+  ],
+  t7: [
+    comment('t7c1', 'ploverpoint', 'Always trust the ears on the ground — overcast nights move birds we never see.', '1h'),
+  ],
+  t8: [
+    comment('t8c1', 'nightjarhour', 'Coal tit high notes cutting through cold mist is peak winter morning.', '14m'),
   ],
 };
 
 /*
- * A deterministic eight-step activity sequence. Each step nudges one to three topics by
- * one to three points; by step seven Crumb Structure overtakes Fermentation Lab, and the
- * board settles at a stable ranking instead of running forever.
+ * A deterministic eight-step activity sequence. Each step nudges one to four topics by
+ * a few points so Winter Waders climbs, Migration Watch overtakes Dawn Chorus and lower
+ * ranks trade places, then the board settles at a stable ranking until refreshed.
  */
 export type ActivityStep = Array<{ slug: string; delta: number }>;
 
 export const activitySteps: ActivityStep[] = [
   [
-    { slug: 'sourdough-starters', delta: 1 },
-    { slug: 'fermentation-lab', delta: 2 },
+    { slug: 'winter-waders', delta: 4 },
+    { slug: 'backyard-feeders', delta: 4 },
+    { slug: 'kingfisher-patch', delta: -4 },
+    { slug: 'owl-identification', delta: 3 },
   ],
   [
-    { slug: 'no-knead-notes', delta: 2 },
-    { slug: 'oven-diaries', delta: 1 },
-    { slug: 'crumb-structure', delta: 2 },
+    { slug: 'winter-waders', delta: 4 },
+    { slug: 'migration-watch', delta: -2 },
+    { slug: 'backyard-feeders', delta: 4 },
   ],
   [
-    { slug: 'wild-yeasts', delta: 3 },
-    { slug: 'fermentation-lab', delta: -1 },
+    { slug: 'winter-waders', delta: 4 },
+    { slug: 'dawn-chorus', delta: -2 },
+    { slug: 'owl-identification', delta: 4 },
+    { slug: 'kingfisher-patch', delta: -1 },
   ],
   [
-    { slug: 'sourdough-starters', delta: 2 },
-    { slug: 'crumb-structure', delta: 1 },
+    { slug: 'backyard-feeders', delta: 5 },
+    { slug: 'owl-identification', delta: 2 },
+    { slug: 'dawn-chorus', delta: -2 },
+    { slug: 'migration-watch', delta: -1 },
   ],
   [
-    { slug: 'oven-diaries', delta: 3 },
-    { slug: 'fermentation-lab', delta: 1 },
-    { slug: 'wild-yeasts', delta: 1 },
+    { slug: 'migration-watch', delta: 4 },
+    { slug: 'dawn-chorus', delta: -2 },
+    { slug: 'winter-waders', delta: 2 },
   ],
   [
-    { slug: 'fermentation-lab', delta: -3 },
-    { slug: 'crumb-structure', delta: 3 },
-    { slug: 'sourdough-starters', delta: -1 },
+    { slug: 'winter-waders', delta: 4 },
+    { slug: 'owl-identification', delta: 3 },
+    { slug: 'backyard-feeders', delta: 2 },
   ],
   [
-    { slug: 'no-knead-notes', delta: 2 },
-    { slug: 'oven-diaries', delta: 1 },
-    { slug: 'fermentation-lab', delta: -1 },
-    { slug: 'crumb-structure', delta: 1 },
+    { slug: 'migration-watch', delta: 3 },
+    { slug: 'winter-waders', delta: -2 },
+    { slug: 'backyard-feeders', delta: 2 },
+    { slug: 'owl-identification', delta: 3 },
   ],
   [
-    { slug: 'sourdough-starters', delta: 1 },
-    { slug: 'wild-yeasts', delta: 1 },
-    { slug: 'crumb-structure', delta: 1 },
+    { slug: 'kingfisher-patch', delta: 2 },
+    { slug: 'backyard-feeders', delta: -3 },
+    { slug: 'dawn-chorus', delta: 1 },
+    { slug: 'owl-identification', delta: -1 },
   ],
 ];
 
@@ -485,17 +668,13 @@ export const activityStepCount = activitySteps.length;
 /** Interval between automatic activity ticks, in milliseconds. */
 export const activityIntervalMs = 8000;
 
-/** Fixed series behind the community-pulse sparkline; the values sum to the sample label. */
-export const pulseSeries = [6, 8, 5, 9, 12, 7, 10, 13, 8, 11, 14, 9];
-
-export const footerCredit = {
-  label: 'Template by VibeFather',
-  href: 'https://vibefather.ai/t/trending-topics-microblog',
-};
+/** Fixed series behind the field-activity sparkline; the values sum to the sample label. */
+export const pulseSeries = [7, 10, 8, 11, 13, 9, 12, 14, 10, 12, 15, 10];
 
 export function accountByHandle(handle: string): Account | undefined {
-  if (handle === youAccount.handle) return youAccount;
-  return accounts.find((candidate) => candidate.handle === handle);
+  const normalized = handle.replace(/^@/, '').toLowerCase();
+  if (youAccount.handle.toLowerCase() === normalized) return youAccount;
+  return accounts.find((candidate) => candidate.handle.toLowerCase() === normalized);
 }
 
 export function topicById(id: string): Topic | undefined {
@@ -504,5 +683,9 @@ export function topicById(id: string): Topic | undefined {
 
 export function topicByHashtag(hashtag: string): Topic | undefined {
   const normalized = hashtag.replace(/^#/, '').toLowerCase();
-  return topics.find((topic) => topic.title.toLowerCase().replace(/\s+/g, '') === normalized);
+  return topics.find(
+    (topic) =>
+      topic.hashtag.replace(/^#/, '').toLowerCase() === normalized ||
+      topic.title.toLowerCase().replace(/\s+/g, '') === normalized,
+  );
 }

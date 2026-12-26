@@ -1,21 +1,24 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Oat-and-ferment palette: warm canvas, cream surfaces, coral heat, sage calm. */
-  --color-canvas: #f3f0e8;
-  --color-surface: #fffcf6;
-  --color-ink: #20231f;
-  --color-muted: #6f7269;
-  --color-line: #d9d6cc;
-  --color-coral: #e86a4a;
-  --color-coral-dark: #a63f2a;
-  --color-sage: #dce8d8;
-  --color-forest: #285846;
-  --color-sun: #f1c75b;
+  /* Cool misty morning field palette: eucalyptus mist, deep spruce ink, river teal and amber. */
+  --color-canvas: #edf3f0;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f6faf8;
+  --color-ink: #153a32;
+  --color-muted: #5b726b;
+  --color-line: #d3e0da;
+  --color-teal: #197a6e;
+  --color-teal-dark: #125e55;
+  --color-amber: #c96f2b;
+  --color-amber-dark: #934813;
+  --color-amber-soft: #f8e9da;
+  --color-sage: #dceae3;
+  --color-forest: #12332b;
 
-  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
-  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -27,9 +30,13 @@
 
   body {
     background-color: var(--color-canvas);
-    /* A very subtle dot texture keeps the open canvas from reading as flat white. */
-    background-image: radial-gradient(rgba(32, 35, 31, 0.03) 1px, transparent 1px);
-    background-size: 22px 22px;
+    background-image:
+      radial-gradient(rgba(25, 122, 110, 0.055) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(237, 243, 240, 0) 320px);
+    background-size:
+      24px 24px,
+      100% 320px;
+    background-repeat: repeat, no-repeat;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -39,13 +46,13 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-coral-dark);
+    outline: 2px solid var(--color-teal);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   ::selection {
-    background: var(--color-sun);
+    background: var(--color-sage);
     color: var(--color-ink);
   }
 
@@ -66,30 +73,20 @@
 }
 
 @layer components {
-  /* Feed and panel cards share one radius and border treatment. */
   .card {
-    @apply rounded-[18px] border border-line bg-surface;
+    @apply rounded-2xl border border-line bg-surface;
   }
 
   .icon-btn {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-canvas hover:text-ink;
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-sage/60 hover:text-ink;
   }
 
   .chip {
-    @apply inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 font-medium text-ink transition-colors duration-150;
+    @apply inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150;
   }
-
-  /* First-load reveal: shell, composer, first post and trend panel stagger by 40ms. */
-  .reveal {
-    animation: reveal-up 240ms var(--ease-settle) both;
-  }
-
-  .reveal-1 { animation-delay: 40ms; }
-  .reveal-2 { animation-delay: 80ms; }
-  .reveal-3 { animation-delay: 120ms; }
 
   .post-enter {
-    animation: post-enter 280ms var(--ease-settle) both;
+    animation: post-enter 260ms var(--ease-settle) both;
   }
 
   .comment-enter {
@@ -100,12 +97,10 @@
     animation: toast-enter 180ms ease-out both;
   }
 
-  /* Hash-route and feed-tab changes: the incoming column fades in and rises into place. */
   .page-fade {
-    animation: page-fade 240ms var(--ease-settle) both;
+    animation: page-fade 220ms var(--ease-settle) both;
   }
 
-  /* Saved-posts drawer: rises on mobile, slides in from the right on desktop. */
   .drawer-enter {
     animation: drawer-up 200ms ease-out both;
   }
@@ -114,7 +109,7 @@
 @keyframes drawer-up {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(20px);
   }
 
   to {
@@ -126,19 +121,7 @@
 @keyframes drawer-side {
   from {
     opacity: 0;
-    transform: translateX(24px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
+    transform: translateX(20px);
   }
 
   to {
@@ -150,7 +133,7 @@
 @keyframes post-enter {
   from {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translateY(-10px);
   }
 
   to {
@@ -195,7 +178,6 @@
   }
 }
 
-/* Brief tint on a heat delta that has just changed. */
 .delta-tint {
   animation: delta-tint 600ms ease-out both;
   border-radius: 4px;
@@ -203,12 +185,10 @@
 
 @keyframes delta-tint {
   from {
-    color: var(--color-coral-dark);
-    background-color: rgba(232, 106, 74, 0.16);
+    background-color: var(--color-sage);
   }
 
   to {
-    color: inherit;
     background-color: transparent;
   }
 }
@@ -224,5 +204,16 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .page-fade,
+  .post-enter,
+  .comment-enter,
+  .toast-enter,
+  .drawer-enter,
+  .delta-tint {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
